@@ -155,7 +155,7 @@ lemma toR_eq_zero_iff (x : Z5) : x.toR = 0 ↔ x = 0 := by
       have h1 : (x.a : ℝ) = -((x.b : ℝ) * Real.sqrt 5) := by linarith
       have h2 := congrArg (fun t => t ^ 2) h1
       have h5 : (Real.sqrt 5) ^ 2 = 5 := sqrt5_sq_R
-      linear_combination h2 - (x.b : ℝ) ^ 2 * h5
+      linear_combination h2 + (x.b : ℝ) ^ 2 * h5
     have hsqZ : x.a ^ 2 = 5 * x.b ^ 2 := by exact_mod_cast hsq
     have ⟨ha, hb⟩ := sq_eq_five_sq_zero (x.a.natAbs + x.b.natAbs) x.a x.b le_rfl hsqZ
     ext <;> assumption
@@ -355,7 +355,7 @@ lemma toR_eq_zero_iff (x : Z5_17) : x.toR = 0 ↔ x = 0 := by
           -(((x.c : ℝ) + (x.d : ℝ) * Real.sqrt 5) * Real.sqrt 17) := by linarith
       have h2 := congrArg (fun t => t ^ 2) h1
       have h17 : (Real.sqrt 17) ^ 2 = 17 := sqrt17_sq_R
-      linear_combination h2 - ((x.c : ℝ) + (x.d : ℝ) * Real.sqrt 5) ^ 2 * h17
+      linear_combination h2 + ((x.c : ℝ) + (x.d : ℝ) * Real.sqrt 5) ^ 2 * h17
     have h5 : (Real.sqrt 5) ^ 2 = 5 := Z5.sqrt5_sq_R
     have hz5 : (⟨x.a ^ 2 + 5 * x.b ^ 2 - 17 * (x.c ^ 2 + 5 * x.d ^ 2),
         2 * (x.a * x.b - 17 * (x.c * x.d))⟩ : Z5).toR = 0 := by
@@ -975,11 +975,10 @@ private lemma foldr_word_C (w : List Bool) (b : Fin 120) :
   induction w with
   | nil => simp [evalWordC, qmulC_idx_1_left]
   | cons bit tl ih =>
-    simp only [List.foldr_cons, evalWordC]
     cases bit
-    · dsimp only
+    · simp only [List.foldr_cons, evalWordC, Bool.false_eq_true, ↓reduceIte] at ih ⊢
       rw [G120_C_perm1, ih, qmulC_assoc]
-    · dsimp only
+    · simp only [List.foldr_cons, evalWordC, ↓reduceIte] at ih ⊢
       rw [G120_C_perm2, ih, qmulC_assoc]
 
 private lemma bfsWord_eq_self (a : Fin 120) :
