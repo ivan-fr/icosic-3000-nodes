@@ -89,7 +89,7 @@ private lemma p1_sumPowD_toC (k : ℕ) (hk : 1 ≤ k) (j : Fin 4) :
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Z5.toC_mul, Z5.toC_pow, ← p1_dot_Z5_toC i]
-    have hcoord : ((V60_Z5 i).coord j).toC = 4 * V60_C i j := by simp [V60_C, Q4Z5.toC4_eq]
+    have hcoord : ((V60_Z5 i).coord j).toC = 4 * V60_C i j := by rw [V60_C, Q4Z5.toC4_eq]; ring
     rw [hcoord, div_pow]
     have hk1 : (4 : ℂ) ^ k = (4 : ℂ) ^ (k - 1) * 4 := by
       conv_lhs => rw [← Nat.sub_add_cancel hk, pow_succ]
@@ -107,8 +107,8 @@ private lemma p1_sumPowDD_toC (k : ℕ) (hk : 2 ≤ k) (j l : Fin 4) :
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Z5.toC_mul, Z5.toC_mul, Z5.toC_pow, ← p1_dot_Z5_toC i]
-    have hcj : ((V60_Z5 i).coord j).toC = 4 * V60_C i j := by simp [V60_C, Q4Z5.toC4_eq]
-    have hcl : ((V60_Z5 i).coord l).toC = 4 * V60_C i l := by simp [V60_C, Q4Z5.toC4_eq]
+    have hcj : ((V60_Z5 i).coord j).toC = 4 * V60_C i j := by rw [V60_C, Q4Z5.toC4_eq]; ring
+    have hcl : ((V60_Z5 i).coord l).toC = 4 * V60_C i l := by rw [V60_C, Q4Z5.toC4_eq]; ring
     rw [hcj, hcl, div_pow]
     have hk2 : (4 : ℂ) ^ k = (4 : ℂ) ^ (k - 2) * 16 := by
       have : k = (k - 2) + 2 := by omega
@@ -345,7 +345,7 @@ private lemma p2_sumPowD_toC (k : ℕ) (hk : 1 ≤ k) (j : Fin 4) :
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Z5_17.toC_mul, Z5_17.toC_pow, Z5_17.toC_ofZ5, ← p2_dot_Z5_17_toC i]
-    have hcoord : ((V60_Z5 i).coord j).toC = 4 * V60_C i j := by simp [V60_C, Q4Z5.toC4_eq]
+    have hcoord : ((V60_Z5 i).coord j).toC = 4 * V60_C i j := by rw [V60_C, Q4Z5.toC4_eq]; ring
     rw [hcoord, div_pow]
     have hk1 : (4 : ℂ) ^ k = (4 : ℂ) ^ (k - 1) * 4 := by
       conv_lhs => rw [← Nat.sub_add_cancel hk, pow_succ]
@@ -363,8 +363,8 @@ private lemma p2_sumPowDD_toC (k : ℕ) (hk : 2 ≤ k) (j l : Fin 4) :
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Z5_17.toC_mul, Z5_17.toC_mul, Z5_17.toC_pow, Z5_17.toC_ofZ5, Z5_17.toC_ofZ5, ← p2_dot_Z5_17_toC i]
-    have hcj : ((V60_Z5 i).coord j).toC = 4 * V60_C i j := by simp [V60_C, Q4Z5.toC4_eq]
-    have hcl : ((V60_Z5 i).coord l).toC = 4 * V60_C i l := by simp [V60_C, Q4Z5.toC4_eq]
+    have hcj : ((V60_Z5 i).coord j).toC = 4 * V60_C i j := by rw [V60_C, Q4Z5.toC4_eq]; ring
+    have hcl : ((V60_Z5 i).coord l).toC = 4 * V60_C i l := by rw [V60_C, Q4Z5.toC4_eq]; ring
     rw [hcj, hcl, div_pow]
     have hk2 : (4 : ℂ) ^ k = (4 : ℂ) ^ (k - 2) * 16 := by
       have : k = (k - 2) + 2 := by omega
@@ -924,7 +924,8 @@ lemma orbitOf_card_mul_stab {p : C4} {k : ℕ}
     (f := f)
     (fun g _ => Finset.mem_image_of_mem f (Finset.mem_univ g))
   rw [Finset.sum_congr rfl hfib, Finset.sum_const, smul_eq_mul] at htot
-  have hcardG : (Finset.univ : Finset (Fin 120 × Fin 120)).card = 14400 := by decide
+  have hcardG : (Finset.univ : Finset (Fin 120 × Fin 120)).card = 14400 := by
+    simp [Fintype.card_prod]
   rw [hcardG] at htot
   exact htot.symm
 

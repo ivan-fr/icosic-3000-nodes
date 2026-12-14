@@ -677,9 +677,9 @@ private lemma evalHom3_R15_raw (n : ℕ) (x : C3) :
   rw [hfold, Z5.toC_zero, zero_add, ← Fin.sum_univ_def, Finset.mul_sum, Finset.sum_mul, Finset.sum_mul, Finset.sum_mul]
   refine Finset.sum_congr rfl fun idx _ => ?_
   simp only [Z5.toC_mul, Z5.toC_pow]
-  have h0 : (V60_Z5 (R15_idx idx)).c0.toC = 4 * R15_C idx 0 := by simp [R15_C, V60_C, Q4Z5.toC4_eq, Q4Z5.coord]
-  have h1 : (V60_Z5 (R15_idx idx)).c1.toC = 4 * R15_C idx 1 := by simp [R15_C, V60_C, Q4Z5.toC4_eq, Q4Z5.coord]
-  have h2 : (V60_Z5 (R15_idx idx)).c2.toC = 4 * R15_C idx 2 := by simp [R15_C, V60_C, Q4Z5.toC4_eq, Q4Z5.coord]
+  have h0 : (V60_Z5 (R15_idx idx)).c0.toC = 4 * R15_C idx 0 := by rw [R15_C, V60_C, Q4Z5.toC4_eq]; simp [Q4Z5.coord]
+  have h1 : (V60_Z5 (R15_idx idx)).c1.toC = 4 * R15_C idx 1 := by rw [R15_C, V60_C, Q4Z5.toC4_eq]; simp [Q4Z5.coord]
+  have h2 : (V60_Z5 (R15_idx idx)).c2.toC = 4 * R15_C idx 2 := by rw [R15_C, V60_C, Q4Z5.toC4_eq]; simp [Q4Z5.coord]
   rw [h0, h1, h2]
   have hpow4 : (4 : ℂ) ^ (2 * n) = ((4 : ℂ) ^ 2) ^ i * ((4 : ℂ) ^ 2) ^ (k - i) * ((4 : ℂ) ^ 2) ^ (n - k) := by
     rw [← pow_add, ← pow_add, ← pow_mul]
@@ -744,9 +744,9 @@ private lemma evalHom3_V60_raw (n : ℕ) (x : C3) :
   rw [hfold, Z5.toC_zero, zero_add, ← Fin.sum_univ_def, Finset.mul_sum, Finset.sum_mul, Finset.sum_mul, Finset.sum_mul]
   refine Finset.sum_congr rfl fun idx _ => ?_
   simp only [Z5.toC_mul, Z5.toC_pow]
-  have h0 : (V60_Z5 idx).c0.toC = 4 * V60_C idx 0 := by simp [V60_C, Q4Z5.toC4_eq, Q4Z5.coord]
-  have h1 : (V60_Z5 idx).c1.toC = 4 * V60_C idx 1 := by simp [V60_C, Q4Z5.toC4_eq, Q4Z5.coord]
-  have h2 : (V60_Z5 idx).c2.toC = 4 * V60_C idx 2 := by simp [V60_C, Q4Z5.toC4_eq, Q4Z5.coord]
+  have h0 : (V60_Z5 idx).c0.toC = 4 * V60_C idx 0 := by rw [V60_C, Q4Z5.toC4_eq]; simp [Q4Z5.coord]
+  have h1 : (V60_Z5 idx).c1.toC = 4 * V60_C idx 1 := by rw [V60_C, Q4Z5.toC4_eq]; simp [Q4Z5.coord]
+  have h2 : (V60_Z5 idx).c2.toC = 4 * V60_C idx 2 := by rw [V60_C, Q4Z5.toC4_eq]; simp [Q4Z5.coord]
   rw [h0, h1, h2]
   have hpow4 : (4 : ℂ) ^ (2 * n) = ((4 : ℂ) ^ 2) ^ i * ((4 : ℂ) ^ 2) ^ (k - i) * ((4 : ℂ) ^ 2) ^ (n - k) := by
     rw [← pow_add, ← pow_add, ← pow_mul]; congr 1; omega
@@ -773,32 +773,380 @@ theorem J10_3_eq_uvw (x : C3) : J10_3 x = J10_uvw (x 0 ^ 2) (x 1 ^ 2) (x 2 ^ 2) 
   unfold J10_3
   linear_combination -h1 / (4 : ℂ) ^ 10
 
--- Powers of J2, 32*J6, 128*J10 in Hom3Z5 for P12 and P20
-private def J2_2_hom : Hom3Z5 := mulHom3 1 1 J2_hom J2_hom
-private def J2_3_hom : Hom3Z5 := mulHom3 2 1 J2_2_hom J2_hom
-private def J2_4_hom : Hom3Z5 := mulHom3 2 2 J2_2_hom J2_2_hom
-private def J2_5_hom : Hom3Z5 := mulHom3 4 1 J2_4_hom J2_hom
-private def J2_6_hom : Hom3Z5 := mulHom3 3 3 J2_3_hom J2_3_hom
-private def J2_7_hom : Hom3Z5 := mulHom3 5 2 J2_5_hom J2_2_hom
-private def J2_10_hom : Hom3Z5 := mulHom3 5 5 J2_5_hom J2_5_hom
-private def J6_2_hom : Hom3Z5 := mulHom3 3 3 J6_32_hom J6_32_hom
-private def J6_3_hom : Hom3Z5 := mulHom3 6 3 J6_2_hom J6_32_hom
+-- Flat precomputed literal tables for intermediate powers of J2 and 32*J6 (O(1) lookup in kernel)
+private def J2_2_lit : Hom3Z5 := fun k i =>
+  match k, i with
+  | 0, 0 => ⟨1, 0⟩
+  | 1, 0 => ⟨2, 0⟩
+  | 1, 1 => ⟨2, 0⟩
+  | 2, 0 => ⟨1, 0⟩
+  | 2, 1 => ⟨2, 0⟩
+  | 2, 2 => ⟨1, 0⟩
+  | _, _ => 0
+
+private def J2_3_lit : Hom3Z5 := fun k i =>
+  match k, i with
+  | 0, 0 => ⟨1, 0⟩
+  | 1, 0 => ⟨3, 0⟩
+  | 1, 1 => ⟨3, 0⟩
+  | 2, 0 => ⟨3, 0⟩
+  | 2, 1 => ⟨6, 0⟩
+  | 2, 2 => ⟨3, 0⟩
+  | 3, 0 => ⟨1, 0⟩
+  | 3, 1 => ⟨3, 0⟩
+  | 3, 2 => ⟨3, 0⟩
+  | 3, 3 => ⟨1, 0⟩
+  | _, _ => 0
+
+private def J2_4_lit : Hom3Z5 := fun k i =>
+  match k, i with
+  | 0, 0 => ⟨1, 0⟩
+  | 1, 0 => ⟨4, 0⟩
+  | 1, 1 => ⟨4, 0⟩
+  | 2, 0 => ⟨6, 0⟩
+  | 2, 1 => ⟨12, 0⟩
+  | 2, 2 => ⟨6, 0⟩
+  | 3, 0 => ⟨4, 0⟩
+  | 3, 1 => ⟨12, 0⟩
+  | 3, 2 => ⟨12, 0⟩
+  | 3, 3 => ⟨4, 0⟩
+  | 4, 0 => ⟨1, 0⟩
+  | 4, 1 => ⟨4, 0⟩
+  | 4, 2 => ⟨6, 0⟩
+  | 4, 3 => ⟨4, 0⟩
+  | 4, 4 => ⟨1, 0⟩
+  | _, _ => 0
+
+private def J2_5_lit : Hom3Z5 := fun k i =>
+  match k, i with
+  | 0, 0 => ⟨1, 0⟩
+  | 1, 0 => ⟨5, 0⟩
+  | 1, 1 => ⟨5, 0⟩
+  | 2, 0 => ⟨10, 0⟩
+  | 2, 1 => ⟨20, 0⟩
+  | 2, 2 => ⟨10, 0⟩
+  | 3, 0 => ⟨10, 0⟩
+  | 3, 1 => ⟨30, 0⟩
+  | 3, 2 => ⟨30, 0⟩
+  | 3, 3 => ⟨10, 0⟩
+  | 4, 0 => ⟨5, 0⟩
+  | 4, 1 => ⟨20, 0⟩
+  | 4, 2 => ⟨30, 0⟩
+  | 4, 3 => ⟨20, 0⟩
+  | 4, 4 => ⟨5, 0⟩
+  | 5, 0 => ⟨1, 0⟩
+  | 5, 1 => ⟨5, 0⟩
+  | 5, 2 => ⟨10, 0⟩
+  | 5, 3 => ⟨10, 0⟩
+  | 5, 4 => ⟨5, 0⟩
+  | 5, 5 => ⟨1, 0⟩
+  | _, _ => 0
+
+private def J2_6_lit : Hom3Z5 := fun k i =>
+  match k, i with
+  | 0, 0 => ⟨1, 0⟩
+  | 1, 0 => ⟨6, 0⟩
+  | 1, 1 => ⟨6, 0⟩
+  | 2, 0 => ⟨15, 0⟩
+  | 2, 1 => ⟨30, 0⟩
+  | 2, 2 => ⟨15, 0⟩
+  | 3, 0 => ⟨20, 0⟩
+  | 3, 1 => ⟨60, 0⟩
+  | 3, 2 => ⟨60, 0⟩
+  | 3, 3 => ⟨20, 0⟩
+  | 4, 0 => ⟨15, 0⟩
+  | 4, 1 => ⟨60, 0⟩
+  | 4, 2 => ⟨90, 0⟩
+  | 4, 3 => ⟨60, 0⟩
+  | 4, 4 => ⟨15, 0⟩
+  | 5, 0 => ⟨6, 0⟩
+  | 5, 1 => ⟨30, 0⟩
+  | 5, 2 => ⟨60, 0⟩
+  | 5, 3 => ⟨60, 0⟩
+  | 5, 4 => ⟨30, 0⟩
+  | 5, 5 => ⟨6, 0⟩
+  | 6, 0 => ⟨1, 0⟩
+  | 6, 1 => ⟨6, 0⟩
+  | 6, 2 => ⟨15, 0⟩
+  | 6, 3 => ⟨20, 0⟩
+  | 6, 4 => ⟨15, 0⟩
+  | 6, 5 => ⟨6, 0⟩
+  | 6, 6 => ⟨1, 0⟩
+  | _, _ => 0
+
+private def J2_7_lit : Hom3Z5 := fun k i =>
+  match k, i with
+  | 0, 0 => ⟨1, 0⟩
+  | 1, 0 => ⟨7, 0⟩
+  | 1, 1 => ⟨7, 0⟩
+  | 2, 0 => ⟨21, 0⟩
+  | 2, 1 => ⟨42, 0⟩
+  | 2, 2 => ⟨21, 0⟩
+  | 3, 0 => ⟨35, 0⟩
+  | 3, 1 => ⟨105, 0⟩
+  | 3, 2 => ⟨105, 0⟩
+  | 3, 3 => ⟨35, 0⟩
+  | 4, 0 => ⟨35, 0⟩
+  | 4, 1 => ⟨140, 0⟩
+  | 4, 2 => ⟨210, 0⟩
+  | 4, 3 => ⟨140, 0⟩
+  | 4, 4 => ⟨35, 0⟩
+  | 5, 0 => ⟨21, 0⟩
+  | 5, 1 => ⟨105, 0⟩
+  | 5, 2 => ⟨210, 0⟩
+  | 5, 3 => ⟨210, 0⟩
+  | 5, 4 => ⟨105, 0⟩
+  | 5, 5 => ⟨21, 0⟩
+  | 6, 0 => ⟨7, 0⟩
+  | 6, 1 => ⟨42, 0⟩
+  | 6, 2 => ⟨105, 0⟩
+  | 6, 3 => ⟨140, 0⟩
+  | 6, 4 => ⟨105, 0⟩
+  | 6, 5 => ⟨42, 0⟩
+  | 6, 6 => ⟨7, 0⟩
+  | 7, 0 => ⟨1, 0⟩
+  | 7, 1 => ⟨7, 0⟩
+  | 7, 2 => ⟨21, 0⟩
+  | 7, 3 => ⟨35, 0⟩
+  | 7, 4 => ⟨35, 0⟩
+  | 7, 5 => ⟨21, 0⟩
+  | 7, 6 => ⟨7, 0⟩
+  | 7, 7 => ⟨1, 0⟩
+  | _, _ => 0
+
+private def J2_10_lit : Hom3Z5 := fun k i =>
+  match k, i with
+  | 0, 0 => ⟨1, 0⟩
+  | 1, 0 => ⟨10, 0⟩
+  | 1, 1 => ⟨10, 0⟩
+  | 2, 0 => ⟨45, 0⟩
+  | 2, 1 => ⟨90, 0⟩
+  | 2, 2 => ⟨45, 0⟩
+  | 3, 0 => ⟨120, 0⟩
+  | 3, 1 => ⟨360, 0⟩
+  | 3, 2 => ⟨360, 0⟩
+  | 3, 3 => ⟨120, 0⟩
+  | 4, 0 => ⟨210, 0⟩
+  | 4, 1 => ⟨840, 0⟩
+  | 4, 2 => ⟨1260, 0⟩
+  | 4, 3 => ⟨840, 0⟩
+  | 4, 4 => ⟨210, 0⟩
+  | 5, 0 => ⟨252, 0⟩
+  | 5, 1 => ⟨1260, 0⟩
+  | 5, 2 => ⟨2520, 0⟩
+  | 5, 3 => ⟨2520, 0⟩
+  | 5, 4 => ⟨1260, 0⟩
+  | 5, 5 => ⟨252, 0⟩
+  | 6, 0 => ⟨210, 0⟩
+  | 6, 1 => ⟨1260, 0⟩
+  | 6, 2 => ⟨3150, 0⟩
+  | 6, 3 => ⟨4200, 0⟩
+  | 6, 4 => ⟨3150, 0⟩
+  | 6, 5 => ⟨1260, 0⟩
+  | 6, 6 => ⟨210, 0⟩
+  | 7, 0 => ⟨120, 0⟩
+  | 7, 1 => ⟨840, 0⟩
+  | 7, 2 => ⟨2520, 0⟩
+  | 7, 3 => ⟨4200, 0⟩
+  | 7, 4 => ⟨4200, 0⟩
+  | 7, 5 => ⟨2520, 0⟩
+  | 7, 6 => ⟨840, 0⟩
+  | 7, 7 => ⟨120, 0⟩
+  | 8, 0 => ⟨45, 0⟩
+  | 8, 1 => ⟨360, 0⟩
+  | 8, 2 => ⟨1260, 0⟩
+  | 8, 3 => ⟨2520, 0⟩
+  | 8, 4 => ⟨3150, 0⟩
+  | 8, 5 => ⟨2520, 0⟩
+  | 8, 6 => ⟨1260, 0⟩
+  | 8, 7 => ⟨360, 0⟩
+  | 8, 8 => ⟨45, 0⟩
+  | 9, 0 => ⟨10, 0⟩
+  | 9, 1 => ⟨90, 0⟩
+  | 9, 2 => ⟨360, 0⟩
+  | 9, 3 => ⟨840, 0⟩
+  | 9, 4 => ⟨1260, 0⟩
+  | 9, 5 => ⟨1260, 0⟩
+  | 9, 6 => ⟨840, 0⟩
+  | 9, 7 => ⟨360, 0⟩
+  | 9, 8 => ⟨90, 0⟩
+  | 9, 9 => ⟨10, 0⟩
+  | 10, 0 => ⟨1, 0⟩
+  | 10, 1 => ⟨10, 0⟩
+  | 10, 2 => ⟨45, 0⟩
+  | 10, 3 => ⟨120, 0⟩
+  | 10, 4 => ⟨210, 0⟩
+  | 10, 5 => ⟨252, 0⟩
+  | 10, 6 => ⟨210, 0⟩
+  | 10, 7 => ⟨120, 0⟩
+  | 10, 8 => ⟨45, 0⟩
+  | 10, 9 => ⟨10, 0⟩
+  | 10, 10 => ⟨1, 0⟩
+  | _, _ => 0
+
+private def J6_2_lit : Hom3Z5 := fun k i =>
+  match k, i with
+  | 0, 0 => ⟨4900, 0⟩
+  | 1, 0 => ⟨27300, -2100⟩
+  | 1, 1 => ⟨27300, 2100⟩
+  | 2, 0 => ⟨66450, -3750⟩
+  | 2, 1 => ⟨149400, 0⟩
+  | 2, 2 => ⟨66450, 3750⟩
+  | 3, 0 => ⟨83600, 0⟩
+  | 3, 1 => ⟨316200, -6600⟩
+  | 3, 2 => ⟨316200, 6600⟩
+  | 3, 3 => ⟨83600, 0⟩
+  | 4, 0 => ⟨66450, 3750⟩
+  | 4, 1 => ⟨316200, 6600⟩
+  | 4, 2 => ⟨513000, 0⟩
+  | 4, 3 => ⟨316200, -6600⟩
+  | 4, 4 => ⟨66450, -3750⟩
+  | 5, 0 => ⟨27300, 2100⟩
+  | 5, 1 => ⟨149400, 0⟩
+  | 5, 2 => ⟨316200, -6600⟩
+  | 5, 3 => ⟨316200, 6600⟩
+  | 5, 4 => ⟨149400, 0⟩
+  | 5, 5 => ⟨27300, -2100⟩
+  | 6, 0 => ⟨4900, 0⟩
+  | 6, 1 => ⟨27300, -2100⟩
+  | 6, 2 => ⟨66450, -3750⟩
+  | 6, 3 => ⟨83600, 0⟩
+  | 6, 4 => ⟨66450, 3750⟩
+  | 6, 5 => ⟨27300, 2100⟩
+  | 6, 6 => ⟨4900, 0⟩
+  | _, _ => 0
+
+private def J6_3_lit : Hom3Z5 := fun k i =>
+  match k, i with
+  | 0, 0 => ⟨343000, 0⟩
+  | 1, 0 => ⟨2866500, -220500⟩
+  | 1, 1 => ⟨2866500, 220500⟩
+  | 2, 0 => ⟨11088000, -1008000⟩
+  | 2, 1 => ⟨23436000, 0⟩
+  | 2, 2 => ⟨11088000, 1008000⟩
+  | 3, 0 => ⟨24600000, -1728000⟩
+  | 3, 1 => ⟨85122000, -2826000⟩
+  | 3, 2 => ⟨85122000, 2826000⟩
+  | 3, 3 => ⟨24600000, 1728000⟩
+  | 4, 0 => ⟨35541000, -873000⟩
+  | 4, 1 => ⟨172998000, -4770000⟩
+  | 4, 2 => ⟨275724000, 0⟩
+  | 4, 3 => ⟨172998000, 4770000⟩
+  | 4, 4 => ⟨35541000, 873000⟩
+  | 5, 0 => ⟨35541000, 873000⟩
+  | 5, 1 => ⟨214866000, 0⟩
+  | 5, 2 => ⟨479988000, -2628000⟩
+  | 5, 3 => ⟨479988000, 2628000⟩
+  | 5, 4 => ⟨214866000, 0⟩
+  | 5, 5 => ⟨35541000, -873000⟩
+  | 6, 0 => ⟨24600000, 1728000⟩
+  | 6, 1 => ⟨172998000, 4770000⟩
+  | 6, 2 => ⟨479988000, 2628000⟩
+  | 6, 3 => ⟨661560000, 0⟩
+  | 6, 4 => ⟨479988000, -2628000⟩
+  | 6, 5 => ⟨172998000, -4770000⟩
+  | 6, 6 => ⟨24600000, -1728000⟩
+  | 7, 0 => ⟨11088000, 1008000⟩
+  | 7, 1 => ⟨85122000, 2826000⟩
+  | 7, 2 => ⟨275724000, 0⟩
+  | 7, 3 => ⟨479988000, -2628000⟩
+  | 7, 4 => ⟨479988000, 2628000⟩
+  | 7, 5 => ⟨275724000, 0⟩
+  | 7, 6 => ⟨85122000, -2826000⟩
+  | 7, 7 => ⟨11088000, -1008000⟩
+  | 8, 0 => ⟨2866500, 220500⟩
+  | 8, 1 => ⟨23436000, 0⟩
+  | 8, 2 => ⟨85122000, -2826000⟩
+  | 8, 3 => ⟨172998000, -4770000⟩
+  | 8, 4 => ⟨214866000, 0⟩
+  | 8, 5 => ⟨172998000, 4770000⟩
+  | 8, 6 => ⟨85122000, 2826000⟩
+  | 8, 7 => ⟨23436000, 0⟩
+  | 8, 8 => ⟨2866500, -220500⟩
+  | 9, 0 => ⟨343000, 0⟩
+  | 9, 1 => ⟨2866500, -220500⟩
+  | 9, 2 => ⟨11088000, -1008000⟩
+  | 9, 3 => ⟨24600000, -1728000⟩
+  | 9, 4 => ⟨35541000, -873000⟩
+  | 9, 5 => ⟨35541000, 873000⟩
+  | 9, 6 => ⟨24600000, 1728000⟩
+  | 9, 7 => ⟨11088000, 1008000⟩
+  | 9, 8 => ⟨2866500, 220500⟩
+  | 9, 9 => ⟨343000, 0⟩
+  | _, _ => 0
+
+private def J2_2_J6_lit : Hom3Z5 := fun k i =>
+  match k, i with
+  | 0, 0 => ⟨70, 0⟩
+  | 1, 0 => ⟨335, -15⟩
+  | 1, 1 => ⟨335, 15⟩
+  | 2, 0 => ⟨655, -15⟩
+  | 2, 1 => ⟨1460, 0⟩
+  | 2, 2 => ⟨655, 15⟩
+  | 3, 0 => ⟨655, 15⟩
+  | 3, 1 => ⟨2250, 0⟩
+  | 3, 2 => ⟨2250, 0⟩
+  | 3, 3 => ⟨655, -15⟩
+  | 4, 0 => ⟨335, 15⟩
+  | 4, 1 => ⟨1460, 0⟩
+  | 4, 2 => ⟨2250, 0⟩
+  | 4, 3 => ⟨1460, 0⟩
+  | 4, 4 => ⟨335, -15⟩
+  | 5, 0 => ⟨70, 0⟩
+  | 5, 1 => ⟨335, -15⟩
+  | 5, 2 => ⟨655, -15⟩
+  | 5, 3 => ⟨655, 15⟩
+  | 5, 4 => ⟨335, 15⟩
+  | 5, 5 => ⟨70, 0⟩
+  | _, _ => 0
+
+private lemma J2_2_lit_eq : ∀ k : Fin 3, ∀ i : Fin (k.val + 1), J2_2_lit k.val i.val = mulHom3 1 1 J2_hom J2_hom k.val i.val := by decide
+private lemma J2_3_lit_eq : ∀ k : Fin 4, ∀ i : Fin (k.val + 1), J2_3_lit k.val i.val = mulHom3 2 1 J2_2_lit J2_hom k.val i.val := by decide
+private lemma J2_4_lit_eq : ∀ k : Fin 5, ∀ i : Fin (k.val + 1), J2_4_lit k.val i.val = mulHom3 2 2 J2_2_lit J2_2_lit k.val i.val := by decide
+private lemma J2_5_lit_eq : ∀ k : Fin 6, ∀ i : Fin (k.val + 1), J2_5_lit k.val i.val = mulHom3 4 1 J2_4_lit J2_hom k.val i.val := by decide
+private lemma J2_6_lit_eq : ∀ k : Fin 7, ∀ i : Fin (k.val + 1), J2_6_lit k.val i.val = mulHom3 3 3 J2_3_lit J2_3_lit k.val i.val := by decide
+private lemma J2_7_lit_eq : ∀ k : Fin 8, ∀ i : Fin (k.val + 1), J2_7_lit k.val i.val = mulHom3 5 2 J2_5_lit J2_2_lit k.val i.val := by decide
+private lemma J2_10_lit_eq : ∀ k : Fin 11, ∀ i : Fin (k.val + 1), J2_10_lit k.val i.val = mulHom3 5 5 J2_5_lit J2_5_lit k.val i.val := by decide
+private lemma J6_2_lit_eq : ∀ k : Fin 7, ∀ i : Fin (k.val + 1), J6_2_lit k.val i.val = mulHom3 3 3 J6_32_hom J6_32_hom k.val i.val := by decide
+private lemma J6_3_lit_eq : ∀ k : Fin 10, ∀ i : Fin (k.val + 1), J6_3_lit k.val i.val = mulHom3 6 3 J6_2_lit J6_32_hom k.val i.val := by decide
+private lemma J2_2_J6_lit_eq : ∀ k : Fin 6, ∀ i : Fin (k.val + 1), J2_2_J6_lit k.val i.val = mulHom3 2 3 J2_2_lit J6_32_hom k.val i.val := by decide
+
+private lemma evalHom3_J2_2 (u v w : ℂ) : evalHom3 2 J2_2_lit u v w = (u + v + w) ^ 2 := by
+  rw [evalHom3_congr 2 J2_2_lit _ J2_2_lit_eq, evalHom3_mul, evalHom3_J2]; ring
+private lemma evalHom3_J2_3 (u v w : ℂ) : evalHom3 3 J2_3_lit u v w = (u + v + w) ^ 3 := by
+  rw [evalHom3_congr 3 J2_3_lit _ J2_3_lit_eq, evalHom3_mul, evalHom3_J2_2, evalHom3_J2]; ring
+private lemma evalHom3_J2_4 (u v w : ℂ) : evalHom3 4 J2_4_lit u v w = (u + v + w) ^ 4 := by
+  rw [evalHom3_congr 4 J2_4_lit _ J2_4_lit_eq, evalHom3_mul, evalHom3_J2_2]; ring
+private lemma evalHom3_J2_5 (u v w : ℂ) : evalHom3 5 J2_5_lit u v w = (u + v + w) ^ 5 := by
+  rw [evalHom3_congr 5 J2_5_lit _ J2_5_lit_eq, evalHom3_mul, evalHom3_J2_4, evalHom3_J2]; ring
+private lemma evalHom3_J2_6 (u v w : ℂ) : evalHom3 6 J2_6_lit u v w = (u + v + w) ^ 6 := by
+  rw [evalHom3_congr 6 J2_6_lit _ J2_6_lit_eq, evalHom3_mul, evalHom3_J2_3]; ring
+private lemma evalHom3_J2_7 (u v w : ℂ) : evalHom3 7 J2_7_lit u v w = (u + v + w) ^ 7 := by
+  rw [evalHom3_congr 7 J2_7_lit _ J2_7_lit_eq, evalHom3_mul, evalHom3_J2_5, evalHom3_J2_2]; ring
+private lemma evalHom3_J2_10 (u v w : ℂ) : evalHom3 10 J2_10_lit u v w = (u + v + w) ^ 10 := by
+  rw [evalHom3_congr 10 J2_10_lit _ J2_10_lit_eq, evalHom3_mul, evalHom3_J2_5]; ring
+private lemma evalHom3_J6_2 (u v w : ℂ) : evalHom3 6 J6_2_lit u v w = (32 * J6_uvw u v w) ^ 2 := by
+  rw [evalHom3_congr 6 J6_2_lit _ J6_2_lit_eq, evalHom3_mul, evalHom3_J6_32]; ring
+private lemma evalHom3_J6_3 (u v w : ℂ) : evalHom3 9 J6_3_lit u v w = (32 * J6_uvw u v w) ^ 3 := by
+  rw [evalHom3_congr 9 J6_3_lit _ J6_3_lit_eq, evalHom3_mul, evalHom3_J6_2, evalHom3_J6_32]; ring
+private lemma evalHom3_J2_2_J6 (u v w : ℂ) : evalHom3 5 J2_2_J6_lit u v w = (u + v + w) ^ 2 * (32 * J6_uvw u v w) := by
+  rw [evalHom3_congr 5 J2_2_J6_lit _ J2_2_J6_lit_eq, evalHom3_mul, evalHom3_J2_2, evalHom3_J6_32]
 
 private def P12_H3_hom : Hom3Z5 :=
   addHom3
-    (addHom3 (smulHom3 1028177920 J2_6_hom) (smulHom3 (-22249472) (mulHom3 3 3 J2_3_hom J6_32_hom)))
-    (addHom3 (smulHom3 114688 J6_2_hom) (smulHom3 688128 (mulHom3 1 5 J2_hom J10_128_hom)))
+    (addHom3 (smulHom3 1028177920 J2_6_lit) (smulHom3 (-22249472) (mulHom3 3 3 J2_3_lit J6_32_hom)))
+    (addHom3 (smulHom3 114688 J6_2_lit) (smulHom3 688128 (mulHom3 1 5 J2_hom J10_128_hom)))
 
 private def P20_H3_hom : Hom3Z5 :=
   addHom3
     (addHom3
-      (addHom3 (smulHom3 188901832314060800 J2_10_hom)
-               (smulHom3 (-4859904141557760) (mulHom3 7 3 J2_7_hom J6_32_hom)))
-      (addHom3 (smulHom3 25132655443968 (mulHom3 4 6 J2_4_hom J6_2_hom))
-               (smulHom3 7843348480 (mulHom3 1 9 J2_hom J6_3_hom))))
+      (addHom3 (smulHom3 188901832314060800 J2_10_lit)
+               (smulHom3 (-4859904141557760) (mulHom3 7 3 J2_7_lit J6_32_hom)))
+      (addHom3 (smulHom3 25132655443968 (mulHom3 4 6 J2_4_lit J6_2_lit))
+               (smulHom3 7843348480 (mulHom3 1 9 J2_hom J6_3_lit))))
     (addHom3
-      (addHom3 (smulHom3 171803557232640 (mulHom3 5 5 J2_5_hom J10_128_hom))
-               (smulHom3 (-508248981504) (mulHom3 5 5 (mulHom3 2 3 J2_2_hom J6_32_hom) J10_128_hom)))
+      (addHom3 (smulHom3 171803557232640 (mulHom3 5 5 J2_5_lit J10_128_hom))
+               (smulHom3 (-508248981504) (mulHom3 5 5 J2_2_J6_lit J10_128_hom)))
       (smulHom3 28236054528 (mulHom3 5 5 J10_128_hom J10_128_hom)))
 
 private lemma P12_raw_eq : ∀ k : Fin 7, ∀ i : Fin (k.val + 1),
@@ -812,8 +1160,9 @@ theorem P12_embed3 (x : C3) :
   have h1 := evalHom3_V60_raw 6 x
   have h2 := evalHom3_congr 6 (smulHom3 5 (V60_raw_hom 6)) P12_H3_hom P12_raw_eq (x 0 ^ 2) (x 1 ^ 2) (x 2 ^ 2)
   rw [evalHom3_smul, h1] at h2
-  unfold P12_H3_hom J2_6_hom J2_3_hom J2_2_hom J6_2_hom at h2
-  simp only [evalHom3_add, evalHom3_smul, evalHom3_mul, evalHom3_J2, evalHom3_J6_32, evalHom3_J10_128] at h2
+  unfold P12_H3_hom at h2
+  simp only [evalHom3_add, evalHom3_smul, evalHom3_mul, evalHom3_J2, evalHom3_J6_32, evalHom3_J10_128,
+    evalHom3_J2_6, evalHom3_J2_3, evalHom3_J6_2] at h2
   rw [← J6_3_eq_uvw, ← J10_3_eq_uvw] at h2
   have hJ2 : x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2 = J2_3 x := rfl
   rw [hJ2] at h2
@@ -826,8 +1175,10 @@ theorem P20_embed3 (x : C3) :
   have h1 := evalHom3_V60_raw 10 x
   have h2 := evalHom3_congr 10 (smulHom3 1125 (V60_raw_hom 10)) P20_H3_hom P20_raw_eq (x 0 ^ 2) (x 1 ^ 2) (x 2 ^ 2)
   rw [evalHom3_smul, h1] at h2
-  unfold P20_H3_hom J2_10_hom J2_7_hom J2_5_hom J2_4_hom J2_2_hom J6_3_hom J6_2_hom at h2
-  simp only [evalHom3_add, evalHom3_smul, evalHom3_mul, evalHom3_J2, evalHom3_J6_32, evalHom3_J10_128] at h2
+  unfold P20_H3_hom at h2
+  simp only [evalHom3_add, evalHom3_smul, evalHom3_mul, evalHom3_J2, evalHom3_J6_32, evalHom3_J10_128,
+    evalHom3_J2_10, evalHom3_J2_7, evalHom3_J2_4, evalHom3_J6_2, evalHom3_J6_3,
+    evalHom3_J2_5, evalHom3_J2_2_J6] at h2
   rw [← J6_3_eq_uvw, ← J10_3_eq_uvw] at h2
   have hJ2 : x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2 = J2_3 x := rfl
   rw [hJ2] at h2
@@ -1057,11 +1408,11 @@ private lemma refl3_R15_C (i j : Fin 15) :
   have hs := r15_refl_spec i j
   dsimp only at hs
   have hcoord : ∀ l : Fin 3, ((V60_Z5 (R15_idx i)).coord ⟨l.val, by omega⟩).toC = 4 * R15_C i l := fun l => by
-    simp [R15_C, V60_C, Q4Z5.toC4_eq]
+    rw [R15_C, V60_C, Q4Z5.toC4_eq]; ring
   have hcoord_j : ∀ l : Fin 3, ((V60_Z5 (R15_idx j)).coord ⟨l.val, by omega⟩).toC = 4 * R15_C j l := fun l => by
-    simp [R15_C, V60_C, Q4Z5.toC4_eq]
+    rw [R15_C, V60_C, Q4Z5.toC4_eq]; ring
   have hcoord_t : ∀ l : Fin 3, ((V60_Z5 (R15_idx (r15_refl_perm i j))).coord ⟨l.val, by omega⟩).toC = 4 * R15_C (r15_refl_perm i j) l := fun l => by
-    simp [R15_C, V60_C, Q4Z5.toC4_eq]
+    rw [R15_C, V60_C, Q4Z5.toC4_eq]; ring
   cases hb : r15_refl_neg i j <;> simp only [hb, Bool.false_eq_true, ↓reduceIte] at hs ⊢
   · rcases hs with ⟨h0, h1, h2⟩
     ext l
@@ -1168,8 +1519,7 @@ lemma J_H3_det_smul (c : ℂ) (x : C3) :
           c ^ 9 * ((qdot3 (R15_C i) x) ^ 9 * R15_C i j) := fun i => by unfold qdot3; ring
       simp_rw [hterm, ← Finset.mul_sum]; ring
   rw [hrow, Matrix.det_mul, Matrix.det_diagonal]
-  simp only [Fin.prod_univ_three, scale, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.head_cons, Matrix.cons_val_two]
+  simp [Fin.prod_univ_three, scale]
   ring
 
 -- 1-point evaluation at y0_3 = (1, 2, 3) in Z5
@@ -1211,7 +1561,7 @@ private lemma sum3_pow_d_Z5_toC (k : ℕ) (hk : 1 ≤ k) (j : Fin 3) :
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [Z5.toC_mul, Z5.toC_pow, ← y0_3_dot_Z5_toC i]
   have hcoord : ((V60_Z5 (R15_idx i)).coord ⟨j.val, by omega⟩).toC = 4 * R15_C i j := by
-    simp [R15_C, V60_C, Q4Z5.toC4_eq]
+    rw [R15_C, V60_C, Q4Z5.toC4_eq]; ring
   rw [hcoord, div_pow]
   have hk1 : (4 : ℂ) ^ k = (4 : ℂ) ^ (k - 1) * 4 := by conv_lhs => rw [← Nat.sub_add_cancel hk, pow_succ]
   rw [hk1]
@@ -1268,13 +1618,17 @@ noncomputable def J_H3_mat_poly (p : Fin 3 → Polynomial ℂ) : Matrix (Fin 3) 
   | 1, j => C 6 * ∑ i : Fin 15, (∑ m : Fin 3, C (R15_C i m) * p m) ^ 5 * C (R15_C i j)
   | 2, j => C 10 * ∑ i : Fin 15, (∑ m : Fin 3, C (R15_C i m) * p m) ^ 9 * C (R15_C i j)
 
+private lemma eval_finset_sum_poly3 {ι : Type*} (s : Finset ι) (f : ι → Polynomial ℂ) (t : ℂ) :
+    (∑ i ∈ s, f i).eval t = ∑ i ∈ s, (f i).eval t := by
+  simpa [Polynomial.coe_evalRingHom] using map_sum (Polynomial.evalRingHom t) f s
+
 private lemma eval_J_H3_mat_poly (p : Fin 3 → Polynomial ℂ) (t : ℂ) :
     (J_H3_mat_poly p).det.eval t = (J_H3_mat (fun i => (p i).eval t)).det := by
   have hmap : (J_H3_mat_poly p).det.eval t = ((J_H3_mat_poly p).map (Polynomial.evalRingHom t)).det :=
     RingHom.map_det (Polynomial.evalRingHom t) (J_H3_mat_poly p)
   rw [hmap]
   congr 1; ext r j
-  fin_cases r <;> simp [J_H3_mat_poly, J_H3_mat, J2_3_d, J6_3_d, J10_3_d, qdot3, Fin.sum_univ_three]
+  fin_cases r <;> simp [J_H3_mat_poly, J_H3_mat, J2_3_d, J6_3_d, J10_3_d, qdot3, Fin.sum_univ_three, eval_finset_sum_poly3]
 
 private lemma natDegree_linear3_le_one (a b r : C3) :
     (∑ m : Fin 3, C (r m) * (C (a m) + C (b m) * X)).natDegree ≤ 1 := by
@@ -1300,12 +1654,12 @@ private lemma natDegree_J_H3_line_le (a b : C3) :
       refine le_trans Polynomial.natDegree_mul_le ?_; simp only [natDegree_C, zero_add]
       refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun i _ => ?_
       refine le_trans Polynomial.natDegree_mul_le ?_; simp only [natDegree_C, add_zero]
-      exact le_trans Polynomial.natDegree_pow_le (by have := natDegree_linear3_le_one a b (R15_C i); omega)
+      exact le_trans Polynomial.natDegree_pow_le (by dsimp only [p]; have := natDegree_linear3_le_one a b (R15_C i); omega)
     · simp only [J_H3_mat_poly, Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons]
       refine le_trans Polynomial.natDegree_mul_le ?_; simp only [natDegree_C, zero_add]
       refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun i _ => ?_
       refine le_trans Polynomial.natDegree_mul_le ?_; simp only [natDegree_C, add_zero]
-      exact le_trans Polynomial.natDegree_pow_le (by have := natDegree_linear3_le_one a b (R15_C i); omega)
+      exact le_trans Polynomial.natDegree_pow_le (by dsimp only [p]; have := natDegree_linear3_le_one a b (R15_C i); omega)
   rw [Matrix.det_apply]
   refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun σ _ => ?_
   calc (Equiv.Perm.sign σ • ∏ r : Fin 3, J_H3_mat_poly p (σ r) r).natDegree
@@ -1319,12 +1673,12 @@ private lemma natDegree_J_H3_line_le (a b : C3) :
     _ = 15 := by decide
 
 private noncomputable def yCurve3Poly : Fin 3 → Polynomial ℂ
-  | 0 => C 1 + X
-  | 1 => C 2 + X ^ 2
-  | 2 => C 3 + X ^ 3
+  | 0 => C (y0_3C 0) + X
+  | 1 => C (y0_3C 1) + X ^ 2
+  | 2 => C (y0_3C 2) + X ^ 3
 
 private lemma yCurve3Poly_eval_zero (m : Fin 3) : (yCurve3Poly m).eval 0 = y0_3C m := by
-  fin_cases m <;> simp [yCurve3Poly, y0_3C]
+  fin_cases m <;> simp [yCurve3Poly]
 
 private lemma coeff_yCurve3Poly_linear (v : C3) (j : Fin 3) :
     (∑ m : Fin 3, C (v m) * yCurve3Poly m).coeff (j.val + 1) = v j := by
@@ -1349,7 +1703,7 @@ theorem det_J_H3_eq_zero_imp_mirror {x : C3} (hdet : (J_H3_mat x).det = 0) :
   let P_mir : Fin 15 → Polynomial ℂ := fun w => ∑ m : Fin 3, C (R15_C w m) * yCurve3Poly m
   have hP_mir_ne : ∀ w : Fin 15, P_mir w ≠ 0 := fun w h0 => by
     have he := congrArg (fun q => Polynomial.eval 0 q) h0
-    simp only [P_mir, eval_finset_sum, eval_mul, eval_C, yCurve3Poly_eval_zero, eval_zero] at he
+    simp only [P_mir, eval_finset_sum_poly3, eval_mul, eval_C, yCurve3Poly_eval_zero, eval_zero] at he
     have hq : ∑ m : Fin 3, R15_C w m * y0_3C m = qdot3 (R15_C w) y0_3C := by simp [Fin.sum_univ_three, qdot3]
     rw [hq] at he
     exact y0_3_mirror_ne_zero w he
@@ -1360,14 +1714,14 @@ theorem det_J_H3_eq_zero_imp_mirror {x : C3} (hdet : (J_H3_mat x).det = 0) :
     have hcoeff : ∀ j : Fin 3,
         qdot3 (R15_C w1) x * R15_C w2 j - qdot3 (R15_C w2) x * R15_C w1 j = 0 := by
       intro j
-      have hc := congrArg (fun q => Polynomial.coeff q (j.val + 1)) h0
+      have hc := congrArg (fun q : Polynomial ℂ => q.coeff (j.val + 1)) h0
       rw [coeff_yCurve3Poly_linear, coeff_zero] at hc
       exact hc
     apply R15_pairwise_noncollinear w2 w1 hne.symm
     refine ⟨qdot3 (R15_C w2) x / qdot3 (R15_C w1) x, fun j => ?_⟩
     have hj := hcoeff j; have h1ne := hno w1
     field_simp [h1ne]; linear_combination hj
-  haveI : Infinite ℂ := Infinite.of_injective (Nat.cast : ℕ → ℂ) Nat.cast_injective
+  have : Infinite ℂ := Infinite.of_injective (Nat.cast : ℕ → ℂ) Nat.cast_injective
   let badFinset : Finset ℂ :=
     P_det.roots.toFinset
       ∪ Finset.univ.biUnion (fun w : Fin 15 => (P_mir w).roots.toFinset)
@@ -1381,8 +1735,8 @@ theorem det_J_H3_eq_zero_imp_mirror {x : C3} (hdet : (J_H3_mat x).det = 0) :
   have hs_mir : ∀ w : Fin 15, (P_mir w).eval s ≠ 0 := by
     intro w h0; apply hs
     simp only [badFinset, Finset.mem_union, Finset.mem_biUnion, Finset.mem_univ, true_and,
-      Multiset.mem_toFinset, Polynomial.mem_roots (hP_mir_ne w)]
-    left; right; exact ⟨w, h0⟩
+      Multiset.mem_toFinset]
+    left; right; exact ⟨w, (Polynomial.mem_roots (hP_mir_ne w)).mpr h0⟩
   have hs_pair : ∀ w1 w2 : Fin 15, w1 ≠ w2 → (P_pair w1 w2).eval s ≠ 0 := by
     intro w1 w2 hne h0; apply hs
     simp only [badFinset, Finset.mem_union, Finset.mem_biUnion, Finset.mem_univ, true_and]
@@ -1391,12 +1745,12 @@ theorem det_J_H3_eq_zero_imp_mirror {x : C3} (hdet : (J_H3_mat x).det = 0) :
   let y : C3 := fun m => (yCurve3Poly m).eval s
   have hy_det : (J_H3_mat y).det ≠ 0 := by simpa [P_det, eval_J_H3_mat_poly, y] using hs_det
   have hy_mir : ∀ w : Fin 15, qdot3 (R15_C w) y ≠ 0 := fun w => by
-    simpa [P_mir, eval_finset_sum, y, qdot3, Fin.sum_univ_three] using hs_mir w
+    simpa [P_mir, eval_finset_sum_poly3, y, qdot3, Fin.sum_univ_three] using hs_mir w
   have hy_pair : ∀ w1 w2 : Fin 15, w1 ≠ w2 →
       qdot3 (R15_C w1) x * qdot3 (R15_C w2) y ≠ qdot3 (R15_C w2) x * qdot3 (R15_C w1) y := by
     intro w1 w2 hne heq
     apply hs_pair w1 w2 hne
-    simp only [P_pair, eval_finset_sum, eval_mul, eval_C]
+    simp only [P_pair, eval_finset_sum_poly3, eval_mul, eval_C]
     have hexp : ∑ m : Fin 3,
         (qdot3 (R15_C w1) x * R15_C w2 m - qdot3 (R15_C w2) x * R15_C w1 m) * y m =
         qdot3 (R15_C w1) x * qdot3 (R15_C w2) y - qdot3 (R15_C w2) x * qdot3 (R15_C w1) y := by
@@ -1406,7 +1760,7 @@ theorem det_J_H3_eq_zero_imp_mirror {x : C3} (hdet : (J_H3_mat x).det = 0) :
     rw [hexp, heq, sub_self]
   let Q : Polynomial ℂ := (J_H3_mat_poly (fun m => C (x m) + C (y m) * X)).det
   have hQ_eval : ∀ u : ℂ, Q.eval u = (J_H3_mat (fun m => x m + u * y m)).det := fun u => by
-    rw [eval_J_H3_mat_poly]; congr 1; ext m; simp [mul_comm]
+    rw [eval_J_H3_mat_poly]; congr 1; ext m; simp only [eval_add, eval_mul, eval_C, eval_X]; ring
   have hQ_deg : Q.natDegree ≤ 15 := natDegree_J_H3_line_le x y
   let uRoot : Fin 15 → ℂ := fun w => -qdot3 (R15_C w) x / qdot3 (R15_C w) y
   have huRoot_ne0 : ∀ w : Fin 15, uRoot w ≠ 0 := fun w =>
@@ -1442,7 +1796,7 @@ theorem det_J_H3_eq_zero_imp_mirror {x : C3} (hdet : (J_H3_mat x).det = 0) :
     omega
   let P : Polynomial ℂ := (J_H3_mat_poly (fun m => C (y m) + C (x m) * X)).det
   have hP_eval : ∀ t : ℂ, P.eval t = (J_H3_mat (fun m => y m + t * x m)).det := fun t => by
-    rw [eval_J_H3_mat_poly]; congr 1; ext m; simp [mul_comm]
+    rw [eval_J_H3_mat_poly]; congr 1; ext m; simp only [eval_add, eval_mul, eval_C, eval_X]; ring
   have hP_vanish : ∀ t : ℂ, t ≠ 0 → P.eval t = 0 := fun t ht => by
     rw [hP_eval]
     have hscale : (fun m => y m + t * x m) = fun m => t * (x m + t⁻¹ * y m) := by

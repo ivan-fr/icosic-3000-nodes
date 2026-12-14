@@ -446,7 +446,9 @@ theorem case2B_mem_orbit2 {x : C3} (hsing : IsProjSingular (embed3 x))
     ext j
     have hj := hsing_y.2.2 ⟨j.val, by omega⟩
     rw [S20_d_embed3 y j] at hj
-    simpa [Matrix.mulVec, dotProduct, Matrix.transpose_apply, J_H3_mat, dvec, Fin.sum_univ_three, mul_comm] using hj
+    simp only [Matrix.mulVec, dotProduct, Matrix.transpose_apply, J_H3_mat, dvec, Fin.sum_univ_three,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, Matrix.cons_val_two]
+    linear_combination hj
   have hdetT : (J_H3_mat y)ᵀ.det ≠ 0 := by rw [Matrix.det_transpose]; exact hdet_y
   have hdvec0 : dvec = 0 := by
     have hinv := isUnit_iff_ne_zero.mpr hdetT

@@ -44,8 +44,7 @@ lemma J_H4_mat_smul (c : ℂ) (x : C4) :
     · simp [J_H4_mat, scale, P20_d, Pk_d_homog 20 (by omega)]
     · simp [J_H4_mat, scale, P30_d, Pk_d_homog 30 (by omega)]
   rw [hrow, Matrix.det_mul, Matrix.det_diagonal]
-  simp only [Fin.prod_univ_four, scale, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.head_cons, Matrix.cons_val_two, Matrix.cons_val]
+  simp [Fin.prod_univ_four, scale]
   ring
 
 lemma J_H4_mat_reflC (w : Fin 60) (x : C4) :
@@ -136,7 +135,7 @@ private lemma sum_pow_d_Z5_toC (k : ℕ) (hk : 1 ≤ k) (j : Fin 4) :
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [Z5.toC_mul, Z5.toC_pow, ← y0_dot_Z5_toC i]
   have hcoord : ((V60_Z5 i).coord j).toC = 4 * V60_C i j := by
-    simp [V60_C, Q4Z5.toC4_eq]
+    rw [V60_C, Q4Z5.toC4_eq]; ring
   rw [hcoord, div_pow]
   have hk1 : (4 : ℂ) ^ k = (4 : ℂ) ^ (k - 1) * 4 := by
     conv_lhs => rw [← Nat.sub_add_cancel hk, pow_succ]
@@ -190,6 +189,10 @@ noncomputable def J_H4_mat_poly (p : Fin 4 → Polynomial ℂ) : Matrix (Fin 4) 
   | 2, j => C 20 * ∑ i : Fin 60, (∑ m : Fin 4, C (V60_C i m) * p m) ^ 19 * C (V60_C i j)
   | 3, j => C 30 * ∑ i : Fin 60, (∑ m : Fin 4, C (V60_C i m) * p m) ^ 29 * C (V60_C i j)
 
+private lemma eval_finset_sum_poly {ι : Type*} (s : Finset ι) (f : ι → Polynomial ℂ) (t : ℂ) :
+    (∑ i ∈ s, f i).eval t = ∑ i ∈ s, (f i).eval t := by
+  simpa [Polynomial.coe_evalRingHom] using map_sum (Polynomial.evalRingHom t) f s
+
 lemma eval_J_H4_mat_poly (p : Fin 4 → Polynomial ℂ) (t : ℂ) :
     (J_H4_mat_poly p).det.eval t = (J_H4_mat (fun i => (p i).eval t)).det := by
   have hmap : (J_H4_mat_poly p).det.eval t =
@@ -199,7 +202,8 @@ lemma eval_J_H4_mat_poly (p : Fin 4 → Polynomial ℂ) (t : ℂ) :
   congr 1
   ext r j
   fin_cases r <;>
-    simp [J_H4_mat_poly, J_H4_mat, I2_d, P12_d, P20_d, P30_d, Pk_d, qdotC, Fin.sum_univ_four]
+    simp [J_H4_mat_poly, J_H4_mat, I2_d, P12_d, P20_d, P30_d, Pk_d, qdotC,
+      Fin.sum_univ_four, eval_finset_sum_poly]
 
 private lemma natDegree_linear_combo_le_one (a b : C4) (w : C4) :
     (∑ m : Fin 4, C (w m) * (C (a m) + C (b m) * X)).natDegree ≤ 1 := by
@@ -232,21 +236,21 @@ lemma natDegree_J_H4_line_le (a b : C4) :
       refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun i _ => ?_
       refine le_trans Polynomial.natDegree_mul_le ?_
       simp only [natDegree_C, add_zero]
-      exact le_trans Polynomial.natDegree_pow_le (by have := natDegree_linear_combo_le_one a b (V60_C i); omega)
+      exact le_trans Polynomial.natDegree_pow_le (by dsimp only [p]; have := natDegree_linear_combo_le_one a b (V60_C i); omega)
     · simp only [J_H4_mat_poly, Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons]
       refine le_trans Polynomial.natDegree_mul_le ?_
       simp only [natDegree_C, zero_add]
       refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun i _ => ?_
       refine le_trans Polynomial.natDegree_mul_le ?_
       simp only [natDegree_C, add_zero]
-      exact le_trans Polynomial.natDegree_pow_le (by have := natDegree_linear_combo_le_one a b (V60_C i); omega)
+      exact le_trans Polynomial.natDegree_pow_le (by dsimp only [p]; have := natDegree_linear_combo_le_one a b (V60_C i); omega)
     · simp only [J_H4_mat_poly, Matrix.cons_val]
       refine le_trans Polynomial.natDegree_mul_le ?_
       simp only [natDegree_C, zero_add]
       refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun i _ => ?_
       refine le_trans Polynomial.natDegree_mul_le ?_
       simp only [natDegree_C, add_zero]
-      exact le_trans Polynomial.natDegree_pow_le (by have := natDegree_linear_combo_le_one a b (V60_C i); omega)
+      exact le_trans Polynomial.natDegree_pow_le (by dsimp only [p]; have := natDegree_linear_combo_le_one a b (V60_C i); omega)
   rw [Matrix.det_apply]
   refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun σ _ => ?_
   calc (Equiv.Perm.sign σ • ∏ r : Fin 4, J_H4_mat_poly p (σ r) r).natDegree
@@ -260,13 +264,13 @@ lemma natDegree_J_H4_line_le (a b : C4) :
     _ = 60 := by decide
 
 private noncomputable def yCurvePoly : Fin 4 → Polynomial ℂ
-  | 0 => C 1 + X
-  | 1 => C 2 + X ^ 2
-  | 2 => C 3 + X ^ 3
-  | 3 => C 5 + X ^ 4
+  | 0 => C (y0_C 0) + X
+  | 1 => C (y0_C 1) + X ^ 2
+  | 2 => C (y0_C 2) + X ^ 3
+  | 3 => C (y0_C 3) + X ^ 4
 
 private lemma yCurvePoly_eval_zero (m : Fin 4) : (yCurvePoly m).eval 0 = y0_C m := by
-  fin_cases m <;> simp [yCurvePoly, y0_C]
+  fin_cases m <;> simp [yCurvePoly]
 
 private lemma coeff_yCurvePoly_linear (v : C4) (j : Fin 4) :
     (∑ m : Fin 4, C (v m) * yCurvePoly m).coeff (j.val + 1) = v j := by
@@ -292,7 +296,7 @@ theorem det_J_H4_eq_zero_imp_mirror {x : C4} (hdet : (J_H4_mat x).det = 0) :
   let P_mir : Fin 60 → Polynomial ℂ := fun w => ∑ m : Fin 4, C (V60_C w m) * yCurvePoly m
   have hP_mir_ne : ∀ w : Fin 60, P_mir w ≠ 0 := fun w h0 => by
     have he := congrArg (fun q => Polynomial.eval 0 q) h0
-    simp only [P_mir, eval_finset_sum, eval_mul, eval_C, yCurvePoly_eval_zero, eval_zero] at he
+    simp only [P_mir, eval_finset_sum_poly, eval_mul, eval_C, yCurvePoly_eval_zero, eval_zero] at he
     have hq : ∑ m : Fin 4, V60_C w m * y0_C m = qdotC (V60_C w) y0_C := by
       simp [Fin.sum_univ_four, qdotC]
     rw [hq] at he
@@ -304,7 +308,7 @@ theorem det_J_H4_eq_zero_imp_mirror {x : C4} (hdet : (J_H4_mat x).det = 0) :
     have hcoeff : ∀ j : Fin 4,
         qdotC (V60_C w1) x * V60_C w2 j - qdotC (V60_C w2) x * V60_C w1 j = 0 := by
       intro j
-      have hc := congrArg (fun q => Polynomial.coeff q (j.val + 1)) h0
+      have hc := congrArg (fun q : Polynomial ℂ => q.coeff (j.val + 1)) h0
       rw [coeff_yCurvePoly_linear, coeff_zero] at hc
       exact hc
     apply V60_pairwise_noncollinear w2 w1 hne.symm
@@ -314,7 +318,7 @@ theorem det_J_H4_eq_zero_imp_mirror {x : C4} (hdet : (J_H4_mat x).det = 0) :
     field_simp [h1ne]
     linear_combination hj
   -- Form the finite union of all roots in ℂ
-  haveI : Infinite ℂ := Infinite.of_injective (Nat.cast : ℕ → ℂ) Nat.cast_injective
+  have : Infinite ℂ := Infinite.of_injective (Nat.cast : ℕ → ℂ) Nat.cast_injective
   let badFinset : Finset ℂ :=
     P_det.roots.toFinset
       ∪ Finset.univ.biUnion (fun w : Fin 60 => (P_mir w).roots.toFinset)
@@ -330,8 +334,8 @@ theorem det_J_H4_eq_zero_imp_mirror {x : C4} (hdet : (J_H4_mat x).det = 0) :
     intro w h0
     apply hs
     simp only [badFinset, Finset.mem_union, Finset.mem_biUnion, Finset.mem_univ, true_and,
-      Multiset.mem_toFinset, Polynomial.mem_roots (hP_mir_ne w)]
-    left; right; exact ⟨w, h0⟩
+      Multiset.mem_toFinset]
+    left; right; exact ⟨w, (Polynomial.mem_roots (hP_mir_ne w)).mpr h0⟩
   have hs_pair : ∀ w1 w2 : Fin 60, w1 ≠ w2 → (P_pair w1 w2).eval s ≠ 0 := by
     intro w1 w2 hne h0
     apply hs
@@ -343,12 +347,12 @@ theorem det_J_H4_eq_zero_imp_mirror {x : C4} (hdet : (J_H4_mat x).det = 0) :
   have hy_det : (J_H4_mat y).det ≠ 0 := by
     simpa [P_det, eval_J_H4_mat_poly, y] using hs_det
   have hy_mir : ∀ w : Fin 60, qdotC (V60_C w) y ≠ 0 := fun w => by
-    simpa [P_mir, eval_finset_sum, y, qdotC, Fin.sum_univ_four] using hs_mir w
+    simpa [P_mir, eval_finset_sum_poly, y, qdotC, Fin.sum_univ_four] using hs_mir w
   have hy_pair : ∀ w1 w2 : Fin 60, w1 ≠ w2 →
       qdotC (V60_C w1) x * qdotC (V60_C w2) y ≠ qdotC (V60_C w2) x * qdotC (V60_C w1) y := by
     intro w1 w2 hne heq
     apply hs_pair w1 w2 hne
-    simp only [P_pair, eval_finset_sum, eval_mul, eval_C]
+    simp only [P_pair, eval_finset_sum_poly, eval_mul, eval_C]
     have hexp : ∑ m : Fin 4,
         (qdotC (V60_C w1) x * V60_C w2 m - qdotC (V60_C w2) x * V60_C w1 m) * y m =
         qdotC (V60_C w1) x * qdotC (V60_C w2) y - qdotC (V60_C w2) x * qdotC (V60_C w1) y := by
@@ -360,7 +364,7 @@ theorem det_J_H4_eq_zero_imp_mirror {x : C4} (hdet : (J_H4_mat x).det = 0) :
   have hQ_eval : ∀ u : ℂ, Q.eval u = (J_H4_mat (fun m => x m + u * y m)).det := by
     intro u
     rw [eval_J_H4_mat_poly]
-    congr 1; ext m; simp [mul_comm]
+    congr 1; ext m; simp only [eval_add, eval_mul, eval_C, eval_X]; ring
   have hQ_deg : Q.natDegree ≤ 60 := natDegree_J_H4_line_le x y
   -- Step 3: Q has 61 pairwise distinct roots {0} ∪ {-w·x / w·y}
   let uRoot : Fin 60 → ℂ := fun w => -qdotC (V60_C w) x / qdotC (V60_C w) y
@@ -414,7 +418,7 @@ theorem det_J_H4_eq_zero_imp_mirror {x : C4} (hdet : (J_H4_mat x).det = 0) :
   have hP_eval : ∀ t : ℂ, P.eval t = (J_H4_mat (fun m => y m + t * x m)).det := by
     intro t
     rw [eval_J_H4_mat_poly]
-    congr 1; ext m; simp [mul_comm]
+    congr 1; ext m; simp only [eval_add, eval_mul, eval_C, eval_X]; ring
   have hP_vanish : ∀ t : ℂ, t ≠ 0 → P.eval t = 0 := by
     intro t ht
     rw [hP_eval]
