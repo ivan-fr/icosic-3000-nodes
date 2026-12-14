@@ -1177,17 +1177,24 @@ lemma IsRealConicalA1Node_of_ProjEq {x y : C4} (h : ProjEq x y) (hx : IsRealConi
   rcases hx with ⟨ha1, pR, hpR, v1, v2, v3, hv⟩
   exact ⟨IsA1Node_of_ProjEq h ha1, pR, h.symm.trans hpR, v1, v2, v3, hv⟩
 
+private lemma conical_transport {f : R4 → R4 → R4 → ℝ} {T : R4 → R4}
+    (hf : ∀ p a b, f (T p) (T a) (T b) = f p a b)
+    {p v1 v2 v3 : R4}
+    (h : f p v1 v1 > 0 ∧ f p v2 v2 > 0 ∧ f p v3 v3 < 0 ∧
+         f p v1 v2 = 0 ∧ f p v1 v3 = 0 ∧ f p v2 v3 = 0) :
+    f (T p) (T v1) (T v1) > 0 ∧ f (T p) (T v2) (T v2) > 0 ∧ f (T p) (T v3) (T v3) < 0 ∧
+    f (T p) (T v1) (T v2) = 0 ∧ f (T p) (T v1) (T v3) = 0 ∧ f (T p) (T v2) (T v3) = 0 := by
+  rcases h with ⟨h1, h2, h3, h12, h13, h23⟩
+  rw [hf, hf, hf, hf, hf, hf]
+  exact ⟨h1, h2, h3, h12, h13, h23⟩
+
 lemma IsRealConicalA1Node_T_act (u v : Fin 120) {x : C4} (hx : IsRealConicalA1Node x) :
     IsRealConicalA1Node (T_act u v x) := by
-  rcases hx with ⟨ha1, pR, hpR, v1, v2, v3, h1, h2, h3, h12, h13, h23⟩
-  refine ⟨IsA1Node_T_act u v ha1, T_actR u v pR, ?_, T_actR u v v1, T_actR u v v2, T_actR u v v3, ?_⟩
-  · exact Eq.mp (congrArg (ProjEq (T_act u v x)) (toC4_T_actR u v pR).symm) (ProjEq_T_act hpR)
-  · exact ⟨lt_of_lt_of_eq h1 (hessBilinR_T_actR u v pR v1 v1).symm,
-      lt_of_lt_of_eq h2 (hessBilinR_T_actR u v pR v2 v2).symm,
-      lt_of_eq_of_lt (hessBilinR_T_actR u v pR v3 v3) h3,
-      (hessBilinR_T_actR u v pR v1 v2).trans h12,
-      (hessBilinR_T_actR u v pR v1 v3).trans h13,
-      (hessBilinR_T_actR u v pR v2 v3).trans h23⟩
+  rcases hx with ⟨ha1, pR, hpR, v1, v2, v3, hv⟩
+  exact ⟨IsA1Node_T_act u v ha1, T_actR u v pR,
+    Eq.mp (congrArg (ProjEq (T_act u v x)) (toC4_T_actR u v pR).symm) (ProjEq_T_act (u := u) (v := v) hpR),
+    T_actR u v v1, T_actR u v v2, T_actR u v v3,
+    conical_transport (hessBilinR_T_actR u v) hv⟩
 
 /-- Projective predicates well-defined on `Proj3`. -/
 def Proj3.IsA1Node : Proj3 → Prop :=
