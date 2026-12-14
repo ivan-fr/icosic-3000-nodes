@@ -1,0 +1,16 @@
+# Proprietary local discovery engines & private experiments (NEVER publish)
+rust/
+engine/
+private/
+search/
+scratch/
+*.local.*
+
+# Build & tool caches
+/lean/.lake
+*.aux
+*.log
+*.out
+*.toc
+.DS_Store
+__pycache__/

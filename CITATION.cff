@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this formalization or verification code, please cite it as below."
+title: "A Projective Icosic Surface with 3,000 Real Conical Ordinary Double Points"
+type: software
+authors:
+  - family-names: "Bešević"
+    given-names: "Ivan"
+    affiliation: "Independent Researcher"
+    orcid: "https://orcid.org/0009-0004-4124-1465"
+    email: "b.ivan.fr@gmail.com"
+repository-code: "https://github.com/ivan-fr/icosic-3000-nodes"
+license: MIT
+year: 2026
+keywords:
+  - algebraic geometry
+  - nodal surfaces
+  - ordinary double points
+  - Coxeter group H4
+  - 600-cell
+  - Lean 4
+  - formal verification

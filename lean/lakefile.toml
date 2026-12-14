@@ -1,0 +1,10 @@
+name = "Icosic3000"
+version = "0.1.0"
+defaultTargets = ["Icosic3000"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+
+[[lean_lib]]
+name = "Icosic3000"
