@@ -46,6 +46,9 @@ lemma R15_qnorm2 (i : Fin 15) : qdot3 (R15_C i) (R15_C i) = 1 := by
   unfold qnorm2C qdotC at h
   rw [h3] at h
   unfold qdot3 R15_C
+  change V60_C (R15_idx i) 0 * V60_C (R15_idx i) 0 +
+    V60_C (R15_idx i) 1 * V60_C (R15_idx i) 1 +
+    V60_C (R15_idx i) 2 * V60_C (R15_idx i) 2 = 1
   linear_combination h
 
 lemma qdotC_V60_embed3 (i : Fin 60) (x : C3) :
@@ -84,17 +87,17 @@ noncomputable def J10_uvw (u v w : ℂ) : ℂ :=
 lemma J6_uvw_cyc (u v w : ℂ) : J6_uvw v w u = J6_uvw u v w := by unfold J6_uvw; ring
 lemma J10_uvw_cyc (u v w : ℂ) : J10_uvw v w u = J10_uvw u v w := by unfold J10_uvw; ring
 
-def P12_H3 (j2 j6 j10 : ℂ) : ℂ :=
+noncomputable def P12_H3 (j2 j6 j10 : ℂ) : ℂ :=
   (12551 / 1024 : ℂ) * j2 ^ 6 - (679 / 80 : ℂ) * j2 ^ 3 * j6
     + (7 / 5 : ℂ) * j6 ^ 2 + (21 / 20 : ℂ) * j2 * j10
 
-def P20_H3 (j2 j6 j10 : ℂ) : ℂ :=
+noncomputable def P20_H3 (j2 j6 j10 : ℂ) : ℂ :=
   (900754129 / 5898240 : ℂ) * j2 ^ 10 - (4827881 / 38400 : ℂ) * j2 ^ 7 * j6
     + (166447 / 8000 : ℂ) * j2 ^ 4 * j6 ^ 2 + (187 / 900 : ℂ) * j2 * j6 ^ 3
     + (113781 / 6400 : ℂ) * j2 ^ 5 * j10 - (1683 / 1000 : ℂ) * j2 ^ 2 * j6 * j10
     + (187 / 500 : ℂ) * j10 ^ 2
 
-def S20_H3 (j2 j6 j10 : ℂ) : ℂ :=
+noncomputable def S20_H3 (j2 j6 j10 : ℂ) : ℂ :=
   P20_H3 j2 j6 j10 - c1_val * P12_H3 j2 j6 j10 * j2 ^ 4 + c2_val * j2 ^ 10
 
 lemma S20_H3_expanded (j2 j6 j10 : ℂ) :
@@ -107,16 +110,16 @@ lemma S20_H3_expanded (j2 j6 j10 : ℂ) :
       + (187 / 900 : ℂ) * j2 * j6 ^ 3 := by
   unfold S20_H3 P20_H3 P12_H3 c1_val c2_val; ring
 
-def S20_H3_d2 (j2 j6 j10 : ℂ) : ℂ :=
+noncomputable def S20_H3_d2 (j2 j6 j10 : ℂ) : ℂ :=
   (25993 / 2000 : ℂ) * j10 * j2 ^ 4 - (1683 / 500 : ℂ) * j10 * j2 * j6
   + (145160588023 / 5760000000 : ℂ) * j2 ^ 9 - (40713827 / 1920000 : ℂ) * j2 ^ 6 * j6
   + (17017 / 7500 : ℂ) * j2 ^ 3 * j6 ^ 2 + (187 / 900 : ℂ) * j6 ^ 3
 
-def S20_H3_d6 (j2 j6 j10 : ℂ) : ℂ :=
+noncomputable def S20_H3_d6 (j2 j6 j10 : ℂ) : ℂ :=
   -(1683 / 1000 : ℂ) * j10 * j2 ^ 2 - (5816261 / 1920000 : ℂ) * j2 ^ 7
   + (17017 / 15000 : ℂ) * j2 ^ 4 * j6 + (187 / 300 : ℂ) * j2 * j6 ^ 2
 
-def S20_H3_d10 (j2 j6 j10 : ℂ) : ℂ :=
+noncomputable def S20_H3_d10 (j2 j6 j10 : ℂ) : ℂ :=
   (187 / 250 : ℂ) * j10 + (25993 / 10000 : ℂ) * j2 ^ 5 - (1683 / 1000 : ℂ) * j2 ^ 2 * j6
 
 /-! ### 2. Sign-flip trinomial expansion and exact `Z5` convolution engine -/
@@ -159,7 +162,7 @@ lemma even_binomial_sum (m : ℕ) (p q : ℂ) :
     rw [hsub]
     have hp : p ^ r = (p ^ 2) ^ (r / 2) := by rw [← pow_mul, h2]
     have hq : q ^ (2 * (m - r / 2)) = (q ^ 2) ^ (m - r / 2) := by rw [← pow_mul]
-    rw [hp, hq, h2]; ring
+    rw [hp, hq, h2]
 
 lemma even_trinomial_sum (n : ℕ) (a b c : ℂ) :
     (a + b + c) ^ (2 * n) + (a + b - c) ^ (2 * n)
@@ -184,12 +187,12 @@ lemma even_trinomial_sum (n : ℕ) (a b c : ℂ) :
   have hinner : ∀ k : ℕ, ((a + b) ^ 2) ^ k + ((a - b) ^ 2) ^ k =
       2 * ∑ i ∈ Finset.range (k + 1),
         (Nat.choose (2 * k) (2 * i) : ℂ) * (a ^ 2) ^ i * (b ^ 2) ^ (k - i) := fun k => by
-    rw [← pow_mul, ← pow_mul, mul_comm 2 k]
+    rw [← pow_mul, ← pow_mul]
     exact even_binomial_sum k a b
   simp_rw [hinner]
   rw [Finset.mul_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun k _ => ?_
-  rw [Finset.mul_sum, Finset.sum_mul, Finset.mul_sum]
+  simp only [Finset.mul_sum, Finset.sum_mul]
   refine Finset.sum_congr rfl fun i _ => ?_
   push_cast; ring
 
@@ -215,11 +218,15 @@ lemma T_act_signFlip (b1 b2 b3 : Bool) (x : C3) :
         | 0 => if b1 then -x 0 else x 0
         | 1 => if b2 then -x 1 else x 1
         | 2 => if b3 then -x 2 else x 2) := by
+  have h59 : G120_C ⟨59, by decide⟩ = fun i => if i = 0 then 1 else 0 := G120_C_idx_1
+  have h119 : G120_C ⟨119, by decide⟩ = fun i => if i = 0 then -1 else 0 := G120_C_idx_neg1
+  have h14 : G120_C ⟨14, by decide⟩ = fun i => if i = 1 then 1 else 0 := G120_C_idx_i
+  have h1 : G120_C ⟨1, by decide⟩ = fun i => if i = 2 then 1 else 0 := G120_C_idx_j
+  have h0 : G120_C ⟨0, by decide⟩ = fun i => if i = 3 then 1 else 0 := G120_C_idx_k
   cases b1 <;> cases b2 <;> cases b3 <;>
     (dsimp only [signFlip_pair]; unfold T_act;
      ext j; fin_cases j <;>
-       simp [G120_C_idx_1, G120_C_idx_neg1, G120_C_idx_i, G120_C_idx_j, G120_C_idx_k,
-         G120_C_60, G120_C_61, G120_C_74, idx_1, idx_neg1, idx_i, idx_j, idx_k,
+       simp [h59, h119, h14, h1, h0, G120_C_60, G120_C_61, G120_C_74,
          qmulC, qconjC, embed3] <;> ring)
 
 private def r15_neg1_perm_arr : Array (Fin 15) := #[⟨0, by decide⟩, ⟨1, by decide⟩, ⟨4, by decide⟩, ⟨5, by decide⟩, ⟨2, by decide⟩, ⟨3, by decide⟩, ⟨8, by decide⟩, ⟨9, by decide⟩, ⟨6, by decide⟩, ⟨7, by decide⟩, ⟨12, by decide⟩, ⟨13, by decide⟩, ⟨10, by decide⟩, ⟨11, by decide⟩, ⟨14, by decide⟩]
@@ -416,10 +423,11 @@ private lemma evalHom3_mul (d1 d2 : ℕ) (p q : Hom3Z5) (u v w : ℂ) :
     refine Finset.sum_congr rfl fun k1 _ => ?_
     by_cases hk : k1 ≤ k ∧ k - k1 ≤ d2
     · simp only [hk, true_and, ↓reduceIte]
-    · simp only [hk, false_and, ↓reduceIte, Finset.sum_const_zero]
+    · have hneg : ∀ i1, ¬(k1 ≤ k ∧ k - k1 ≤ d2 ∧ i1 ≤ i ∧ i - i1 ≤ k - k1) :=
+        fun _ h => hk ⟨h.1, h.2.1⟩
+      simp [hk, hneg]
   unfold evalHom3
-  simp_rw [hcoeff, Finset.sum_mul]
-  rw [Finset.sum_comm]
+  simp_rw [hcoeff]
   have hswap1 :
       (∑ x ∈ Finset.range (d1 + 1), ∑ k ∈ Finset.range (d1 + d2 + 1), ∑ i ∈ Finset.range (k + 1),
         ∑ i1 ∈ Finset.range (x + 1),
@@ -502,7 +510,6 @@ private lemma evalHom3_mul (d1 d2 : ℕ) (p q : Hom3Z5) (u v w : ℂ) :
         have hw : w ^ (d1 + d2 - k) = w ^ (d1 - k1) * w ^ (d2 - (k - k1)) := by
           rw [← pow_add]; congr 1; omega
         rw [hu, hv, hw]; ring
-  rw [Finset.sum_mul]
   have hL :
       (∑ x ∈ Finset.range (d1 + d2 + 1), ∑ x_1 ∈ Finset.range (x + 1),
         (∑ k1 ∈ Finset.range (d1 + 1), ∑ i1 ∈ Finset.range (k1 + 1),
@@ -532,7 +539,7 @@ private lemma evalHom3_mul (d1 d2 : ℕ) (p q : Hom3Z5) (u v w : ℂ) :
         intro i _; simp only [Finset.sum_mul]
       rw [Finset.sum_congr rfl hin, Finset.sum_comm]
     rw [Finset.sum_congr rfl hpull, Finset.sum_comm]
-  rw [hL, hswap1]
+  rw [hL, hswap1, Finset.sum_mul]
   refine Finset.sum_congr rfl fun k1 _ => ?_
   rw [Finset.sum_mul]
 
@@ -621,7 +628,7 @@ private def V60_raw_hom (n : ℕ) : Hom3Z5 := fun k i =>
 private lemma evalHom3_R15_raw (n : ℕ) (x : C3) :
     evalHom3 n (R15_raw_hom n) (x 0 ^ 2) (x 1 ^ 2) (x 2 ^ 2) =
       (4 : ℂ) ^ (2 * n) * ∑ i : Fin 15, (qdot3 (R15_C i) x) ^ (2 * n) := by
-  have hinv : 4 * ∑ i : Fin 15, (qdot3 (R15_C i) x) ^ (2 * n) =
+  have hinv : (4 : ℂ) * ∑ i : Fin 15, (qdot3 (R15_C i) x) ^ (2 * n) =
       ∑ i : Fin 15,
         ((R15_C i 0 * x 0 + R15_C i 1 * x 1 + R15_C i 2 * x 2) ^ (2 * n)
          + (R15_C i 0 * x 0 + R15_C i 1 * x 1 - R15_C i 2 * x 2) ^ (2 * n)
@@ -631,7 +638,7 @@ private lemma evalHom3_R15_raw (n : ℕ) (x : C3) :
     have h2 := Jk_3_neg1 n x
     have h3 := Jk_3_neg2 n (fun j => match j with | 0 => x 0 | 1 => -x 1 | 2 => x 2)
     rw [h2] at h3
-    have hsum : 4 * ∑ i : Fin 15, (qdot3 (R15_C i) x) ^ (2 * n) =
+    have hsum : (4 : ℂ) * ∑ i : Fin 15, (qdot3 (R15_C i) x) ^ (2 * n) =
         (∑ i : Fin 15, (qdot3 (R15_C i) x) ^ (2 * n))
         + (∑ i : Fin 15, (qdot3 (R15_C i) (fun j => match j with | 0 => x 0 | 1 => x 1 | 2 => -x 2)) ^ (2 * n))
         + (∑ i : Fin 15, (qdot3 (R15_C i) (fun j => match j with | 0 => x 0 | 1 => -x 1 | 2 => x 2)) ^ (2 * n))
@@ -652,15 +659,16 @@ private lemma evalHom3_R15_raw (n : ℕ) (x : C3) :
         ((Nat.choose (2 * n) (2 * k) * Nat.choose (2 * k) (2 * i) : ℕ) : ℂ) *
           ((R15_C idx 0 * x 0) ^ 2) ^ i * ((R15_C idx 1 * x 1) ^ 2) ^ (k - i) * ((R15_C idx 2 * x 2) ^ 2) ^ (n - k) := by
     linear_combination hinv / 4
-  rw [hdiv, Finset.mul_sum]
+  rw [hdiv]
+  simp_rw [Finset.mul_sum]
   rw [Finset.sum_comm]
   unfold evalHom3 R15_raw_hom
   refine Finset.sum_congr rfl fun k hk => ?_
   simp only [Finset.mem_range] at hk
-  rw [Finset.mul_sum, Finset.sum_comm]
+  rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun i hi => ?_
   simp only [Finset.mem_range] at hi
-  rw [Z5.toC_smul, Finset.mul_sum]
+  rw [Z5.toC_smul]
   have hfold : ∀ (l : List (Fin 15)) (init : Z5),
       (l.foldl (fun acc idx => acc +
         ((V60_Z5 (R15_idx idx)).c0 * (V60_Z5 (R15_idx idx)).c0).pow i *
@@ -677,9 +685,9 @@ private lemma evalHom3_R15_raw (n : ℕ) (x : C3) :
   rw [hfold, Z5.toC_zero, zero_add, ← Fin.sum_univ_def, Finset.mul_sum, Finset.sum_mul, Finset.sum_mul, Finset.sum_mul]
   refine Finset.sum_congr rfl fun idx _ => ?_
   simp only [Z5.toC_mul, Z5.toC_pow]
-  have h0 : (V60_Z5 (R15_idx idx)).c0.toC = 4 * R15_C idx 0 := by rw [R15_C, V60_C, Q4Z5.toC4_eq]; simp [Q4Z5.coord]
-  have h1 : (V60_Z5 (R15_idx idx)).c1.toC = 4 * R15_C idx 1 := by rw [R15_C, V60_C, Q4Z5.toC4_eq]; simp [Q4Z5.coord]
-  have h2 : (V60_Z5 (R15_idx idx)).c2.toC = 4 * R15_C idx 2 := by rw [R15_C, V60_C, Q4Z5.toC4_eq]; simp [Q4Z5.coord]
+  have h0 : (V60_Z5 (R15_idx idx)).c0.toC = 4 * R15_C idx 0 := by rw [R15_C, V60_C, Q4Z5.toC4_eq]; simp [Q4Z5.coord]; ring
+  have h1 : (V60_Z5 (R15_idx idx)).c1.toC = 4 * R15_C idx 1 := by rw [R15_C, V60_C, Q4Z5.toC4_eq]; simp [Q4Z5.coord]; ring
+  have h2 : (V60_Z5 (R15_idx idx)).c2.toC = 4 * R15_C idx 2 := by rw [R15_C, V60_C, Q4Z5.toC4_eq]; simp [Q4Z5.coord]; ring
   rw [h0, h1, h2]
   have hpow4 : (4 : ℂ) ^ (2 * n) = ((4 : ℂ) ^ 2) ^ i * ((4 : ℂ) ^ 2) ^ (k - i) * ((4 : ℂ) ^ 2) ^ (n - k) := by
     rw [← pow_add, ← pow_add, ← pow_mul]
@@ -694,21 +702,21 @@ private lemma evalHom3_V60_raw (n : ℕ) (x : C3) :
         | 0 => x 0 | 1 => if b2 then -x 1 else x 1 | 2 => if b3 then -x 2 else x 2)) =
       Pk (2 * n) (embed3 x) := fun b2 b3 => by
     have h := T_act_signFlip false b2 b3 x
-    dsimp only at h
+    simp only [Bool.false_eq_true, ↓reduceIte] at h
     rw [← h, Pk_even_T_act]
-  have hinv : 4 * Pk (2 * n) (embed3 x) =
+  have hinv : (4 : ℂ) * Pk (2 * n) (embed3 x) =
       ∑ i : Fin 60,
         ((V60_C i 0 * x 0 + V60_C i 1 * x 1 + V60_C i 2 * x 2) ^ (2 * n)
          + (V60_C i 0 * x 0 + V60_C i 1 * x 1 - V60_C i 2 * x 2) ^ (2 * n)
          + (V60_C i 0 * x 0 - V60_C i 1 * x 1 + V60_C i 2 * x 2) ^ (2 * n)
          + (V60_C i 0 * x 0 - V60_C i 1 * x 1 - V60_C i 2 * x 2) ^ (2 * n)) := by
-    have hsum : 4 * Pk (2 * n) (embed3 x) =
+    have hsum : (4 : ℂ) * Pk (2 * n) (embed3 x) =
         Pk (2 * n) (embed3 x)
         + Pk (2 * n) (embed3 (fun j => match j with | 0 => x 0 | 1 => x 1 | 2 => -x 2))
         + Pk (2 * n) (embed3 (fun j => match j with | 0 => x 0 | 1 => -x 1 | 2 => x 2))
         + Pk (2 * n) (embed3 (fun j => match j with | 0 => x 0 | 1 => -x 1 | 2 => -x 2)) := by
       have hft := hsf false true; have htf := hsf true false; have htt := hsf true true
-      dsimp only at hft htf htt
+      simp only [Bool.false_eq_true, ↓reduceIte] at hft htf htt
       rw [hft, htf, htt]; ring
     rw [hsum]; unfold Pk
     rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
@@ -720,14 +728,16 @@ private lemma evalHom3_V60_raw (n : ℕ) (x : C3) :
         ((Nat.choose (2 * n) (2 * k) * Nat.choose (2 * k) (2 * i) : ℕ) : ℂ) *
           ((V60_C idx 0 * x 0) ^ 2) ^ i * ((V60_C idx 1 * x 1) ^ 2) ^ (k - i) * ((V60_C idx 2 * x 2) ^ 2) ^ (n - k) := by
     linear_combination hinv / 4
-  rw [hdiv, Finset.mul_sum, Finset.sum_comm]
+  rw [hdiv]
+  simp_rw [Finset.mul_sum]
+  rw [Finset.sum_comm]
   unfold evalHom3 V60_raw_hom
   refine Finset.sum_congr rfl fun k hk => ?_
   simp only [Finset.mem_range] at hk
-  rw [Finset.mul_sum, Finset.sum_comm]
+  rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun i hi => ?_
   simp only [Finset.mem_range] at hi
-  rw [Z5.toC_smul, Finset.mul_sum]
+  rw [Z5.toC_smul]
   have hfold : ∀ (l : List (Fin 60)) (init : Z5),
       (l.foldl (fun acc idx => acc +
         ((V60_Z5 idx).c0 * (V60_Z5 idx).c0).pow i *
@@ -744,9 +754,9 @@ private lemma evalHom3_V60_raw (n : ℕ) (x : C3) :
   rw [hfold, Z5.toC_zero, zero_add, ← Fin.sum_univ_def, Finset.mul_sum, Finset.sum_mul, Finset.sum_mul, Finset.sum_mul]
   refine Finset.sum_congr rfl fun idx _ => ?_
   simp only [Z5.toC_mul, Z5.toC_pow]
-  have h0 : (V60_Z5 idx).c0.toC = 4 * V60_C idx 0 := by rw [V60_C, Q4Z5.toC4_eq]; simp [Q4Z5.coord]
-  have h1 : (V60_Z5 idx).c1.toC = 4 * V60_C idx 1 := by rw [V60_C, Q4Z5.toC4_eq]; simp [Q4Z5.coord]
-  have h2 : (V60_Z5 idx).c2.toC = 4 * V60_C idx 2 := by rw [V60_C, Q4Z5.toC4_eq]; simp [Q4Z5.coord]
+  have h0 : (V60_Z5 idx).c0.toC = 4 * V60_C idx 0 := by rw [V60_C, Q4Z5.toC4_eq]; simp [Q4Z5.coord]; ring
+  have h1 : (V60_Z5 idx).c1.toC = 4 * V60_C idx 1 := by rw [V60_C, Q4Z5.toC4_eq]; simp [Q4Z5.coord]; ring
+  have h2 : (V60_Z5 idx).c2.toC = 4 * V60_C idx 2 := by rw [V60_C, Q4Z5.toC4_eq]; simp [Q4Z5.coord]; ring
   rw [h0, h1, h2]
   have hpow4 : (4 : ℂ) ^ (2 * n) = ((4 : ℂ) ^ 2) ^ i * ((4 : ℂ) ^ 2) ^ (k - i) * ((4 : ℂ) ^ 2) ^ (n - k) := by
     rw [← pow_add, ← pow_add, ← pow_mul]; congr 1; omega
@@ -1111,26 +1121,30 @@ private lemma J6_2_lit_eq : ∀ k : Fin 7, ∀ i : Fin (k.val + 1), J6_2_lit k.v
 private lemma J6_3_lit_eq : ∀ k : Fin 10, ∀ i : Fin (k.val + 1), J6_3_lit k.val i.val = mulHom3 6 3 J6_2_lit J6_32_hom k.val i.val := by decide
 private lemma J2_2_J6_lit_eq : ∀ k : Fin 6, ∀ i : Fin (k.val + 1), J2_2_J6_lit k.val i.val = mulHom3 2 3 J2_2_lit J6_32_hom k.val i.val := by decide
 
+private lemma evalHom3_mul_eq {d d1 d2 : ℕ} (hd : d = d1 + d2) (p q : Hom3Z5) (u v w : ℂ) :
+    evalHom3 d (mulHom3 d1 d2 p q) u v w = evalHom3 d1 p u v w * evalHom3 d2 q u v w := by
+  subst hd; exact evalHom3_mul d1 d2 p q u v w
+
 private lemma evalHom3_J2_2 (u v w : ℂ) : evalHom3 2 J2_2_lit u v w = (u + v + w) ^ 2 := by
-  rw [evalHom3_congr 2 J2_2_lit _ J2_2_lit_eq, evalHom3_mul, evalHom3_J2]; ring
+  rw [evalHom3_congr 2 J2_2_lit _ J2_2_lit_eq, evalHom3_mul_eq rfl, evalHom3_J2]; ring
 private lemma evalHom3_J2_3 (u v w : ℂ) : evalHom3 3 J2_3_lit u v w = (u + v + w) ^ 3 := by
-  rw [evalHom3_congr 3 J2_3_lit _ J2_3_lit_eq, evalHom3_mul, evalHom3_J2_2, evalHom3_J2]; ring
+  rw [evalHom3_congr 3 J2_3_lit _ J2_3_lit_eq, evalHom3_mul_eq rfl, evalHom3_J2_2, evalHom3_J2]; ring
 private lemma evalHom3_J2_4 (u v w : ℂ) : evalHom3 4 J2_4_lit u v w = (u + v + w) ^ 4 := by
-  rw [evalHom3_congr 4 J2_4_lit _ J2_4_lit_eq, evalHom3_mul, evalHom3_J2_2]; ring
+  rw [evalHom3_congr 4 J2_4_lit _ J2_4_lit_eq, evalHom3_mul_eq rfl, evalHom3_J2_2]; ring
 private lemma evalHom3_J2_5 (u v w : ℂ) : evalHom3 5 J2_5_lit u v w = (u + v + w) ^ 5 := by
-  rw [evalHom3_congr 5 J2_5_lit _ J2_5_lit_eq, evalHom3_mul, evalHom3_J2_4, evalHom3_J2]; ring
+  rw [evalHom3_congr 5 J2_5_lit _ J2_5_lit_eq, evalHom3_mul_eq rfl, evalHom3_J2_4, evalHom3_J2]; ring
 private lemma evalHom3_J2_6 (u v w : ℂ) : evalHom3 6 J2_6_lit u v w = (u + v + w) ^ 6 := by
-  rw [evalHom3_congr 6 J2_6_lit _ J2_6_lit_eq, evalHom3_mul, evalHom3_J2_3]; ring
+  rw [evalHom3_congr 6 J2_6_lit _ J2_6_lit_eq, evalHom3_mul_eq rfl, evalHom3_J2_3]; ring
 private lemma evalHom3_J2_7 (u v w : ℂ) : evalHom3 7 J2_7_lit u v w = (u + v + w) ^ 7 := by
-  rw [evalHom3_congr 7 J2_7_lit _ J2_7_lit_eq, evalHom3_mul, evalHom3_J2_5, evalHom3_J2_2]; ring
+  rw [evalHom3_congr 7 J2_7_lit _ J2_7_lit_eq, evalHom3_mul_eq rfl, evalHom3_J2_5, evalHom3_J2_2]; ring
 private lemma evalHom3_J2_10 (u v w : ℂ) : evalHom3 10 J2_10_lit u v w = (u + v + w) ^ 10 := by
-  rw [evalHom3_congr 10 J2_10_lit _ J2_10_lit_eq, evalHom3_mul, evalHom3_J2_5]; ring
+  rw [evalHom3_congr 10 J2_10_lit _ J2_10_lit_eq, evalHom3_mul_eq rfl, evalHom3_J2_5]; ring
 private lemma evalHom3_J6_2 (u v w : ℂ) : evalHom3 6 J6_2_lit u v w = (32 * J6_uvw u v w) ^ 2 := by
-  rw [evalHom3_congr 6 J6_2_lit _ J6_2_lit_eq, evalHom3_mul, evalHom3_J6_32]; ring
+  rw [evalHom3_congr 6 J6_2_lit _ J6_2_lit_eq, evalHom3_mul_eq rfl, evalHom3_J6_32]; ring
 private lemma evalHom3_J6_3 (u v w : ℂ) : evalHom3 9 J6_3_lit u v w = (32 * J6_uvw u v w) ^ 3 := by
-  rw [evalHom3_congr 9 J6_3_lit _ J6_3_lit_eq, evalHom3_mul, evalHom3_J6_2, evalHom3_J6_32]; ring
+  rw [evalHom3_congr 9 J6_3_lit _ J6_3_lit_eq, evalHom3_mul_eq rfl, evalHom3_J6_2, evalHom3_J6_32]; ring
 private lemma evalHom3_J2_2_J6 (u v w : ℂ) : evalHom3 5 J2_2_J6_lit u v w = (u + v + w) ^ 2 * (32 * J6_uvw u v w) := by
-  rw [evalHom3_congr 5 J2_2_J6_lit _ J2_2_J6_lit_eq, evalHom3_mul, evalHom3_J2_2, evalHom3_J6_32]
+  rw [evalHom3_congr 5 J2_2_J6_lit _ J2_2_J6_lit_eq, evalHom3_mul_eq rfl, evalHom3_J2_2, evalHom3_J6_32]
 
 private def P12_H3_hom : Hom3Z5 :=
   addHom3
@@ -1161,7 +1175,8 @@ theorem P12_embed3 (x : C3) :
   have h2 := evalHom3_congr 6 (smulHom3 5 (V60_raw_hom 6)) P12_H3_hom P12_raw_eq (x 0 ^ 2) (x 1 ^ 2) (x 2 ^ 2)
   rw [evalHom3_smul, h1] at h2
   unfold P12_H3_hom at h2
-  simp only [evalHom3_add, evalHom3_smul, evalHom3_mul, evalHom3_J2, evalHom3_J6_32, evalHom3_J10_128,
+  simp only [evalHom3_add, evalHom3_smul, evalHom3_mul_eq (rfl : 6 = 3 + 3),
+    evalHom3_mul_eq (rfl : 6 = 1 + 5), evalHom3_J2, evalHom3_J6_32, evalHom3_J10_128,
     evalHom3_J2_6, evalHom3_J2_3, evalHom3_J6_2] at h2
   rw [← J6_3_eq_uvw, ← J10_3_eq_uvw] at h2
   have hJ2 : x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2 = J2_3 x := rfl
@@ -1176,7 +1191,10 @@ theorem P20_embed3 (x : C3) :
   have h2 := evalHom3_congr 10 (smulHom3 1125 (V60_raw_hom 10)) P20_H3_hom P20_raw_eq (x 0 ^ 2) (x 1 ^ 2) (x 2 ^ 2)
   rw [evalHom3_smul, h1] at h2
   unfold P20_H3_hom at h2
-  simp only [evalHom3_add, evalHom3_smul, evalHom3_mul, evalHom3_J2, evalHom3_J6_32, evalHom3_J10_128,
+  simp only [evalHom3_add, evalHom3_smul,
+    evalHom3_mul_eq (rfl : 10 = 7 + 3), evalHom3_mul_eq (rfl : 10 = 4 + 6),
+    evalHom3_mul_eq (rfl : 10 = 1 + 9), evalHom3_mul_eq (rfl : 10 = 5 + 5),
+    evalHom3_J2, evalHom3_J6_32, evalHom3_J10_128,
     evalHom3_J2_10, evalHom3_J2_7, evalHom3_J2_4, evalHom3_J6_2, evalHom3_J6_3,
     evalHom3_J2_5, evalHom3_J2_2_J6] at h2
   rw [← J6_3_eq_uvw, ← J10_3_eq_uvw] at h2
@@ -1463,24 +1481,28 @@ private lemma Jk_3_d_refl3 (m : ℕ) (hm : 1 ≤ m) (i : Fin 15) (x : C3) (j : F
     rw [qdot3_refl3, refl3_R15_C i a]
     have hodd : Odd (2 * m - 1) := ⟨m - 1, by omega⟩
     cases hb : r15_refl_neg i a <;> simp only [hb, Bool.false_eq_true, ↓reduceIte]
-    · have hback : refl3 i (R15_C (e a)) = R15_C a := by
+    · have hback : refl3 i (R15_C (r15_refl_perm i a)) = R15_C a := by
         have h1 := congrArg (refl3 i) (refl3_R15_C i a)
         rw [refl3_invol, hb] at h1; simpa using h1.symm
+      change (qdot3 (R15_C (r15_refl_perm i a)) x) ^ (2 * m - 1) * R15_C a j =
+        (qdot3 (R15_C (r15_refl_perm i a)) x) ^ (2 * m - 1) * refl3 i (R15_C (r15_refl_perm i a)) j
       rw [hback]
-    · have hback : refl3 i (R15_C (e a)) = fun l => -R15_C a l := by
+    · have hback : refl3 i (R15_C (r15_refl_perm i a)) = fun l => -R15_C a l := by
         have h1 := congrArg (refl3 i) (refl3_R15_C i a)
         rw [refl3_invol, hb] at h1
-        have hneg : refl3 i (fun l => -R15_C (e a) l) = fun l => -refl3 i (R15_C (e a)) l := by
+        have hneg : refl3 i (fun l => -R15_C (r15_refl_perm i a) l) = fun l => -refl3 i (R15_C (r15_refl_perm i a)) l := by
           ext l; unfold refl3 qdot3; ring
         simp only [↓reduceIte, hneg] at h1
         ext l; have := congrFun h1 l; linear_combination -this
-      have hdn : qdot3 (fun l => -R15_C (e a) l) x = -qdot3 (R15_C (e a)) x := by unfold qdot3; ring
+      have hdn : qdot3 (fun l => -R15_C (r15_refl_perm i a) l) x = -qdot3 (R15_C (r15_refl_perm i a)) x := by unfold qdot3; ring
+      change (qdot3 (fun l => -R15_C (r15_refl_perm i a) l) x) ^ (2 * m - 1) * R15_C a j =
+        (qdot3 (R15_C (r15_refl_perm i a)) x) ^ (2 * m - 1) * refl3 i (R15_C (r15_refl_perm i a)) j
       rw [hdn, Odd.neg_pow hodd, hback]; ring
   rw [hsum]
   simp_rw [refl3_eq_mulVec, Finset.mul_sum]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun l _ => ?_
-  rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun a _ => by ring
+  refine Finset.sum_congr rfl fun a _ => by ring
 
 lemma J_H3_det_refl3 (i : Fin 15) (x : C3) :
     (J_H3_mat (refl3 i x)).det = -(J_H3_mat x).det := by
@@ -1510,11 +1532,13 @@ lemma J_H3_det_smul (c : ℂ) (x : C3) :
     rw [Matrix.diagonal_mul]
     fin_cases r
     · simp [J_H3_mat, scale, J2_3_d]; ring
-    · simp only [J_H3_mat, scale, J6_3_d, Matrix.cons_val_one, Matrix.head_cons]
+    · change J6_3_d j (fun l => c * x l) = c ^ 5 * J6_3_d j x
+      unfold J6_3_d
       have hterm : ∀ i : Fin 15, (qdot3 (R15_C i) (fun l => c * x l)) ^ 5 * R15_C i j =
           c ^ 5 * ((qdot3 (R15_C i) x) ^ 5 * R15_C i j) := fun i => by unfold qdot3; ring
       simp_rw [hterm, ← Finset.mul_sum]; ring
-    · simp only [J_H3_mat, scale, J10_3_d, Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons]
+    · change J10_3_d j (fun l => c * x l) = c ^ 9 * J10_3_d j x
+      unfold J10_3_d
       have hterm : ∀ i : Fin 15, (qdot3 (R15_C i) (fun l => c * x l)) ^ 9 * R15_C i j =
           c ^ 9 * ((qdot3 (R15_C i) x) ^ 9 * R15_C i j) := fun i => by unfold qdot3; ring
       simp_rw [hterm, ← Finset.mul_sum]; ring
@@ -1611,7 +1635,8 @@ private lemma R15_pairwise_noncollinear :
   · exact hc 0
   · exact hc 1
   · exact hc 2
-  · rw [R15_C_coord3_zero i, R15_C_coord3_zero j, mul_zero]
+  · change V60_C (R15_idx i) 3 = c * V60_C (R15_idx j) 3
+    rw [R15_C_coord3_zero i, R15_C_coord3_zero j, mul_zero]
 
 noncomputable def J_H3_mat_poly (p : Fin 3 → Polynomial ℂ) : Matrix (Fin 3) (Fin 3) (Polynomial ℂ)
   | 0, j => C 2 * p j

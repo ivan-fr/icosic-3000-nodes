@@ -121,7 +121,7 @@ private noncomputable def A1_p (u : ℂ) : ℂ :=
 private noncomputable def B1_p (u : ℂ) : ℂ :=
   (((-292864 : ℂ) / 225) + ((-22528 : ℂ) / 225) * s5C) * u ^ 9 + (((13205504 : ℂ) / 45) + ((950272 : ℂ) / 45) * s5C) * u ^ 8 + (((-231735296 : ℂ) / 9) + ((-5242880 : ℂ) / 3) * s5C) * u ^ 7 + (((85087485952 : ℂ) / 75) + ((949747712 : ℂ) / 15) * s5C) * u ^ 6 + (((-1208899076096 : ℂ) / 45) + (-713031680 : ℂ) * s5C) * u ^ 5 + (((3122910986240 : ℂ) / 9) + (-8858370048 : ℂ) * s5C) * u ^ 4 + (((-63532389367808 : ℂ) / 25) + ((42589776510976 : ℂ) / 225) * s5C) * u ^ 3 + (((438365434413056 : ℂ) / 45) + ((-9468926492672 : ℂ) / 9) * s5C) * u ^ 2 + (((-136369506615296 : ℂ) / 9) + ((5196910428160 : ℂ) / 3) * s5C) * u + (((48790828482560 : ℂ) / 9) + ((-2611340115968 : ℂ) / 75) * s5C)
 
-private def lc2_p (u : ℂ) : ℂ := 44 * u ^ 3 - 1285 * u ^ 2 + 8800 * u - 23360
+private noncomputable def lc2_p (u : ℂ) : ℂ := 44 * u ^ 3 - 1285 * u ^ 2 + 8800 * u - 23360
 
 private noncomputable def R15_p (u : ℂ) : ℂ :=
   (1 : ℂ) * u ^ 15 + (-400 : ℂ) * u ^ 14 + (70400 : ℂ) * u ^ 13 + (-7179520 : ℂ) * u ^ 12 + (470261760 : ℂ) * u ^ 11 + (-20726988800 : ℂ) * u ^ 10 + (626455830528 : ℂ) * u ^ 9 + (-13000303575040 : ℂ) * u ^ 8 + (182974021632000 : ℂ) * u ^ 7 + (-1705314555527168 : ℂ) * u ^ 6 + (10167574729850880 : ℂ) * u ^ 5 + (-37020277669888000 : ℂ) * u ^ 4 + (77281684914962432 : ℂ) * u ^ 3 + (-82778173053337600 : ℂ) * u ^ 2 + (34915936632832000 : ℂ) * u + (-168225279049728 : ℂ)
@@ -433,7 +433,7 @@ private lemma orb15_T_raw_toC (k : Fin 15) :
         simp [Q4Z5_17'.ofQ4Z5, Q4Z5_17'.toC4, Q4Z5.qconj, qconjC, G120_C, Q4Z5.toC4_eq, Q4Z5.coord,
           Z5_17.toC_ofZ5, Z5.toC_neg] <;> ring
     have hp2 : (⟨⟨0, 0, 2, 0⟩, ⟨-1, 1, 0, 0⟩, ⟨1, 1, 0, 0⟩, ⟨0, 0, 0, 0⟩⟩ : Q4Z5_17').toC4 = p2C := by
-      ext i; fin_cases i <;> simp [Q4Z5_17'.toC4, p2C_val, Z5_17.toC, Z5_17.toR] <;> ring
+      ext i; fin_cases i <;> simp [Q4Z5_17'.toC4, p2C_val, Z5_17.toC, Z5_17.toR, s5C, s17C] <;> ring
     rw [hg1, hg2, hp2, qmulC_smul_left, qmulC_smul_left, qmulC_smul_right]
     ext i; ring
   refine ⟨?_, ?_, ?_, ?_⟩
@@ -480,9 +480,9 @@ theorem case2B_mem_orbit2 {x : C3} (hsing : IsProjSingular (embed3 x))
     rw [Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ hinv, Matrix.one_mulVec, Matrix.mulVec_zero] at h1
     exact h1
   have hd6 : S20_H3_d6 80 (J6_3 y) (J10_3 y) = 0 := by
-    have := congrFun hdvec0 1; rw [hJ2_y] at this; exact this
+    simpa [dvec, hJ2_y] using congrFun hdvec0 1
   have hd10 : S20_H3_d10 80 (J6_3 y) (J10_3 y) = 0 := by
-    have := congrFun hdvec0 2; rw [hJ2_y] at this; exact this
+    simpa [dvec, hJ2_y] using congrFun hdvec0 2
   have hS : S20_H3 80 (J6_3 y) (J10_3 y) = 0 := by
     have h := hsing_y.2.1; rw [S20_embed3, hJ2_y] at h; exact h
   -- Uniquely solve for J6_3 y = 1058560 and J10_3 y = 3856384000!
@@ -580,10 +580,15 @@ theorem case2B_mem_orbit2 {x : C3} (hsing : IsProjSingular (embed3 x))
       ext i; fin_cases i <;> simp [embed3, hq3C]
     change embed3 y = T_act sf.1 sf.2 q
     rw [hq_emb, T_act_signFlip]
-    ext i; fin_cases i <;> simp [embed3, hb1, hb2, hb3]
+    ext i; fin_cases i
+    · change y 0 = if b1 then -q 0 else q 0; exact hb1
+    · change y 1 = if b2 then -q 1 else q 1; exact hb2
+    · change y 2 = if b3 then -q 2 else q 2; exact hb3
+    · rfl
   have hmk : mkProj (embed3 x) = mkProj (T_act (gmul sf.1 (orb15_g k).1) (gmul sf.2 (orb15_g k).2) p2C) := by
     rw [← hy_eq_T, mkProj_eq_iff]; exact hpeq.symm
   rw [hmk]
+  unfold orbit2 orbitOf
   exact Finset.mem_image.mpr ⟨(gmul sf.1 (orb15_g k).1, gmul sf.2 (orb15_g k).2), Finset.mem_univ _, rfl⟩
 
 
@@ -615,10 +620,10 @@ private lemma S20_line_factored (y : ℂ) :
     Matrix.head_cons, Matrix.cons_val_two, Matrix.tail_cons]
   linear_combination (((1683 : ℂ) / 204800) * y ^ 16 + (((-156519 : ℂ) / 3276800) + ((-2805 : ℂ) / 131072) * s5C) * y ^ 14 + (((196911 : ℂ) / 1638400) + ((2805 : ℂ) / 65536) * s5C) * y ^ 12 + ((-264231 : ℂ) / 1638400) * y ^ 10 + (((196911 : ℂ) / 1638400) + ((-2805 : ℂ) / 65536) * s5C) * y ^ 8 + (((-156519 : ℂ) / 3276800) + ((2805 : ℂ) / 131072) * s5C) * y ^ 6 + ((1683 : ℂ) / 204800) * y ^ 4) * s5C_sq
 
-private def F3_p (t : ℂ) : ℂ := 13 * t ^ 3 - 131 * t ^ 2 + 174 * t - 57
-private def F3_d (t : ℂ) : ℂ := 39 * t ^ 2 - 262 * t + 174
-private def G3_p (t : ℂ) : ℂ := 57 * t ^ 3 - 174 * t ^ 2 + 131 * t - 13
-private def G3_d (t : ℂ) : ℂ := 171 * t ^ 2 - 348 * t + 131
+private noncomputable def F3_p (t : ℂ) : ℂ := 13 * t ^ 3 - 131 * t ^ 2 + 174 * t - 57
+private noncomputable def F3_d (t : ℂ) : ℂ := 39 * t ^ 2 - 262 * t + 174
+private noncomputable def G3_p (t : ℂ) : ℂ := 57 * t ^ 3 - 174 * t ^ 2 + 131 * t - 13
+private noncomputable def G3_d (t : ℂ) : ℂ := 171 * t ^ 2 - 348 * t + 131
 
 private lemma bezout_F3_F3d (t : ℂ) :
     (38461 / 178125 - 2158 / 59375 * t) * F3_p t
@@ -665,7 +670,7 @@ private lemma line_singular_roots {y : ℂ} (hsing : IsProjSingular (embed3 ![1,
       have hupd : (fun t => upd (embed3 ![1, y, 0]) 1 t) = fun t => embed3 ![1, t, 0] := by
         ext t i; fin_cases i <;> simp [upd, embed3, Function.update]
       rw [hupd] at h
-      simpa [embed3] using h
+      exact h
     have hR : HasDerivAt (fun t => A t * C t) (A' y * C y + A y * C' y) y := by
       have hdA : HasDerivAt A (A' y) y := by
         unfold A A'
@@ -774,7 +779,7 @@ theorem case2C_mem_orbit1 {x : C3} (hsing : IsProjSingular (embed3 x))
   have hz0_ne : z 0 ≠ 0 := by
     intro hz0
     have hz1_ne : z 1 ≠ 0 := by
-      intro hz1; apply hsing_z.1; ext l; fin_cases l <;> assumption
+      intro hz1; apply hsing_z.1; ext l; fin_cases l <;> simp only [Pi.zero_apply] <;> assumption
     have hz_eq : z = fun l => z 1 * embed3 ![0, 1, 0] l := by
       ext l; fin_cases l <;> simp [embed3, hz0, hz2, hz3]
     have hS0 : S20 (embed3 ![0, 1, 0]) = 0 := by
@@ -819,6 +824,7 @@ theorem case2C_mem_orbit1 {x : C3} (hsing : IsProjSingular (embed3 x))
   have hmk : mkProj (embed3 x) = mkProj (T_act (gmul (gconj g.1) a) (gmul (gconj g.2) b) p1C) :=
     mkProj_eq_iff.mpr hzx
   rw [hmk]
+  unfold orbit1 orbitOf
   exact Finset.mem_image.mpr ⟨(gmul (gconj g.1) a, gmul (gconj g.2) b), Finset.mem_univ _, rfl⟩
 
 /-- **Complete Classification on `{x₄ = 0}`:** every singular point on `{x₄ = 0}` lies in `all3000Nodes`. -/
