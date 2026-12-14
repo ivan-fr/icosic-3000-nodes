@@ -55,14 +55,35 @@ private lemma p1_dot_Z5_toC (i : Fin 60) :
   simp only [p1C_val, Q4Z5.toC4_eq, Q4Z5.coord, Z5.toC_add, Z5.toC_smul]
   push_cast; ring
 
+private def z5_powFast (x : Z5) (n : ℕ) : Z5 :=
+  match n with
+  | 10 => let x2 := x * x; let x4 := x2 * x2; let x8 := x4 * x4; x8 * x2
+  | 11 => let x2 := x * x; let x4 := x2 * x2; let x8 := x4 * x4; (x8 * x2) * x
+  | 12 => let x2 := x * x; let x4 := x2 * x2; (x4 * x4) * x4
+  | 18 => let x2 := x * x; let x4 := x2 * x2; let x8 := x4 * x4; (x8 * x8) * x2
+  | 19 => let x2 := x * x; let x4 := x2 * x2; let x8 := x4 * x4; (x8 * x8) * (x2 * x)
+  | 20 => let x2 := x * x; let x4 := x2 * x2; let x8 := x4 * x4; (x8 * x8) * x4
+  | k => x.pow k
+
+private lemma z5_powFast_toC (x : Z5) (n : ℕ) : (z5_powFast x n).toC = x.toC ^ n := by
+  unfold z5_powFast
+  split
+  · simp [Z5.toC_mul]; ring
+  · simp [Z5.toC_mul]; ring
+  · simp [Z5.toC_mul]; ring
+  · simp [Z5.toC_mul]; ring
+  · simp [Z5.toC_mul]; ring
+  · simp [Z5.toC_mul]; ring
+  · exact Z5.toC_pow x _
+
 private def p1_sumPow (k : ℕ) : Z5 :=
-  (List.finRange 60).foldl (fun acc i => acc + (p1_dot_Z5 i).pow k) 0
+  (List.finRange 60).foldl (fun acc i => acc + z5_powFast (p1_dot_Z5 i) k) 0
 
 private def p1_sumPowD (k : ℕ) (j : Fin 4) : Z5 :=
-  (List.finRange 60).foldl (fun acc i => acc + (p1_dot_Z5 i).pow (k - 1) * (V60_Z5 i).coord j) 0
+  (List.finRange 60).foldl (fun acc i => acc + z5_powFast (p1_dot_Z5 i) (k - 1) * (V60_Z5 i).coord j) 0
 
 private def p1_sumPowDD (k : ℕ) (j l : Fin 4) : Z5 :=
-  (List.finRange 60).foldl (fun acc i => acc + (p1_dot_Z5 i).pow (k - 2) * (V60_Z5 i).coord j * (V60_Z5 i).coord l) 0
+  (List.finRange 60).foldl (fun acc i => acc + z5_powFast (p1_dot_Z5 i) (k - 2) * (V60_Z5 i).coord j * (V60_Z5 i).coord l) 0
 
 private lemma foldl_add_Z5_toC {α : Type*} (f : α → Z5) (l : List α) (init : Z5) :
     (l.foldl (fun acc i => acc + f i) init).toC = init.toC + (l.map (fun i => (f i).toC)).sum := by
@@ -76,7 +97,7 @@ private lemma p1_sumPow_toC (k : ℕ) :
   unfold p1_sumPow Pk
   rw [foldl_add_Z5_toC, Z5.toC_zero, zero_add, ← Fin.sum_univ_def, Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Z5.toC_pow, ← p1_dot_Z5_toC i, div_pow]
+  rw [z5_powFast_toC, ← p1_dot_Z5_toC i, div_pow]
   have h4ne : (4 : ℂ) ^ k ≠ 0 := pow_ne_zero _ (by norm_num)
   field_simp [h4ne]
 
@@ -84,11 +105,11 @@ private lemma p1_sumPowD_toC (k : ℕ) (hk : 1 ≤ k) (j : Fin 4) :
     (k : ℂ) * (p1_sumPowD k j).toC = (4 : ℂ) ^ k * Pk_d k j p1C := by
   unfold p1_sumPowD Pk_d
   rw [foldl_add_Z5_toC, Z5.toC_zero, zero_add, ← Fin.sum_univ_def]
-  have hterm : ∑ i : Fin 60, ((p1_dot_Z5 i).pow (k - 1) * (V60_Z5 i).coord j).toC =
+  have hterm : ∑ i : Fin 60, (z5_powFast (p1_dot_Z5 i) (k - 1) * (V60_Z5 i).coord j).toC =
       (4 : ℂ) ^ k * ∑ i : Fin 60, (qdotC (V60_C i) p1C) ^ (k - 1) * V60_C i j := by
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
-    rw [Z5.toC_mul, Z5.toC_pow, ← p1_dot_Z5_toC i]
+    rw [Z5.toC_mul, z5_powFast_toC, ← p1_dot_Z5_toC i]
     have hcoord : ((V60_Z5 i).coord j).toC = 4 * V60_C i j := by rw [V60_C, Q4Z5.toC4_eq]; ring
     rw [hcoord, div_pow]
     have hk1 : (4 : ℂ) ^ k = (4 : ℂ) ^ (k - 1) * 4 := by
@@ -102,11 +123,11 @@ private lemma p1_sumPowDD_toC (k : ℕ) (hk : 2 ≤ k) (j l : Fin 4) :
     ((k * (k - 1) : ℕ) : ℂ) * (p1_sumPowDD k j l).toC = (4 : ℂ) ^ k * Pk_dd k j l p1C := by
   unfold p1_sumPowDD Pk_dd
   rw [foldl_add_Z5_toC, Z5.toC_zero, zero_add, ← Fin.sum_univ_def]
-  have hterm : ∑ i : Fin 60, ((p1_dot_Z5 i).pow (k - 2) * (V60_Z5 i).coord j * (V60_Z5 i).coord l).toC =
+  have hterm : ∑ i : Fin 60, (z5_powFast (p1_dot_Z5 i) (k - 2) * (V60_Z5 i).coord j * (V60_Z5 i).coord l).toC =
       (4 : ℂ) ^ k * ∑ i : Fin 60, (qdotC (V60_C i) p1C) ^ (k - 2) * V60_C i j * V60_C i l := by
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
-    rw [Z5.toC_mul, Z5.toC_mul, Z5.toC_pow, ← p1_dot_Z5_toC i]
+    rw [Z5.toC_mul, Z5.toC_mul, z5_powFast_toC, ← p1_dot_Z5_toC i]
     have hcj : ((V60_Z5 i).coord j).toC = 4 * V60_C i j := by rw [V60_C, Q4Z5.toC4_eq]; ring
     have hcl : ((V60_Z5 i).coord l).toC = 4 * V60_C i l := by rw [V60_C, Q4Z5.toC4_eq]; ring
     rw [hcj, hcl, div_pow]
@@ -310,15 +331,36 @@ private lemma p2_dot_Z5_17_toC (i : Fin 60) :
   simp only [Z5_17.toC, Z5_17.toR]
   push_cast; ring
 
+private def z17_powFast (x : Z5_17) (n : ℕ) : Z5_17 :=
+  match n with
+  | 10 => let x2 := x * x; let x4 := x2 * x2; let x8 := x4 * x4; x8 * x2
+  | 11 => let x2 := x * x; let x4 := x2 * x2; let x8 := x4 * x4; (x8 * x2) * x
+  | 12 => let x2 := x * x; let x4 := x2 * x2; (x4 * x4) * x4
+  | 18 => let x2 := x * x; let x4 := x2 * x2; let x8 := x4 * x4; (x8 * x8) * x2
+  | 19 => let x2 := x * x; let x4 := x2 * x2; let x8 := x4 * x4; (x8 * x8) * (x2 * x)
+  | 20 => let x2 := x * x; let x4 := x2 * x2; let x8 := x4 * x4; (x8 * x8) * x4
+  | k => x.pow k
+
+private lemma z17_powFast_toC (x : Z5_17) (n : ℕ) : (z17_powFast x n).toC = x.toC ^ n := by
+  unfold z17_powFast
+  split
+  · simp [Z5_17.toC_mul]; ring
+  · simp [Z5_17.toC_mul]; ring
+  · simp [Z5_17.toC_mul]; ring
+  · simp [Z5_17.toC_mul]; ring
+  · simp [Z5_17.toC_mul]; ring
+  · simp [Z5_17.toC_mul]; ring
+  · exact Z5_17.toC_pow x _
+
 private def p2_sumPow (k : ℕ) : Z5_17 :=
-  (List.finRange 60).foldl (fun acc i => acc + (p2_dot_Z5_17 i).pow k) 0
+  (List.finRange 60).foldl (fun acc i => acc + z17_powFast (p2_dot_Z5_17 i) k) 0
 
 private def p2_sumPowD (k : ℕ) (j : Fin 4) : Z5_17 :=
-  (List.finRange 60).foldl (fun acc i => acc + (p2_dot_Z5_17 i).pow (k - 1) * Z5_17.ofZ5 ((V60_Z5 i).coord j)) 0
+  (List.finRange 60).foldl (fun acc i => acc + z17_powFast (p2_dot_Z5_17 i) (k - 1) * Z5_17.ofZ5 ((V60_Z5 i).coord j)) 0
 
 private def p2_sumPowDD (k : ℕ) (j l : Fin 4) : Z5_17 :=
   (List.finRange 60).foldl (fun acc i =>
-    acc + (p2_dot_Z5_17 i).pow (k - 2) * Z5_17.ofZ5 ((V60_Z5 i).coord j) * Z5_17.ofZ5 ((V60_Z5 i).coord l)) 0
+    acc + z17_powFast (p2_dot_Z5_17 i) (k - 2) * Z5_17.ofZ5 ((V60_Z5 i).coord j) * Z5_17.ofZ5 ((V60_Z5 i).coord l)) 0
 
 private lemma foldl_add_Z5_17_toC {α : Type*} (f : α → Z5_17) (l : List α) (init : Z5_17) :
     (l.foldl (fun acc i => acc + f i) init).toC = init.toC + (l.map (fun i => (f i).toC)).sum := by
@@ -332,7 +374,7 @@ private lemma p2_sumPow_toC (k : ℕ) :
   unfold p2_sumPow Pk
   rw [foldl_add_Z5_17_toC, Z5_17.toC_zero, zero_add, ← Fin.sum_univ_def, Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Z5_17.toC_pow, ← p2_dot_Z5_17_toC i, div_pow]
+  rw [z17_powFast_toC, ← p2_dot_Z5_17_toC i, div_pow]
   have h4ne : (4 : ℂ) ^ k ≠ 0 := pow_ne_zero _ (by norm_num)
   field_simp [h4ne]
 
@@ -340,11 +382,11 @@ private lemma p2_sumPowD_toC (k : ℕ) (hk : 1 ≤ k) (j : Fin 4) :
     (k : ℂ) * (p2_sumPowD k j).toC = (4 : ℂ) ^ k * Pk_d k j p2C := by
   unfold p2_sumPowD Pk_d
   rw [foldl_add_Z5_17_toC, Z5_17.toC_zero, zero_add, ← Fin.sum_univ_def]
-  have hterm : ∑ i : Fin 60, ((p2_dot_Z5_17 i).pow (k - 1) * Z5_17.ofZ5 ((V60_Z5 i).coord j)).toC =
+  have hterm : ∑ i : Fin 60, (z17_powFast (p2_dot_Z5_17 i) (k - 1) * Z5_17.ofZ5 ((V60_Z5 i).coord j)).toC =
       (4 : ℂ) ^ k * ∑ i : Fin 60, (qdotC (V60_C i) p2C) ^ (k - 1) * V60_C i j := by
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
-    rw [Z5_17.toC_mul, Z5_17.toC_pow, Z5_17.toC_ofZ5, ← p2_dot_Z5_17_toC i]
+    rw [Z5_17.toC_mul, z17_powFast_toC, Z5_17.toC_ofZ5, ← p2_dot_Z5_17_toC i]
     have hcoord : ((V60_Z5 i).coord j).toC = 4 * V60_C i j := by rw [V60_C, Q4Z5.toC4_eq]; ring
     rw [hcoord, div_pow]
     have hk1 : (4 : ℂ) ^ k = (4 : ℂ) ^ (k - 1) * 4 := by
@@ -358,11 +400,11 @@ private lemma p2_sumPowDD_toC (k : ℕ) (hk : 2 ≤ k) (j l : Fin 4) :
     ((k * (k - 1) : ℕ) : ℂ) * (p2_sumPowDD k j l).toC = (4 : ℂ) ^ k * Pk_dd k j l p2C := by
   unfold p2_sumPowDD Pk_dd
   rw [foldl_add_Z5_17_toC, Z5_17.toC_zero, zero_add, ← Fin.sum_univ_def]
-  have hterm : ∑ i : Fin 60, ((p2_dot_Z5_17 i).pow (k - 2) * Z5_17.ofZ5 ((V60_Z5 i).coord j) * Z5_17.ofZ5 ((V60_Z5 i).coord l)).toC =
+  have hterm : ∑ i : Fin 60, (z17_powFast (p2_dot_Z5_17 i) (k - 2) * Z5_17.ofZ5 ((V60_Z5 i).coord j) * Z5_17.ofZ5 ((V60_Z5 i).coord l)).toC =
       (4 : ℂ) ^ k * ∑ i : Fin 60, (qdotC (V60_C i) p2C) ^ (k - 2) * V60_C i j * V60_C i l := by
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
-    rw [Z5_17.toC_mul, Z5_17.toC_mul, Z5_17.toC_pow, Z5_17.toC_ofZ5, Z5_17.toC_ofZ5, ← p2_dot_Z5_17_toC i]
+    rw [Z5_17.toC_mul, Z5_17.toC_mul, z17_powFast_toC, Z5_17.toC_ofZ5, Z5_17.toC_ofZ5, ← p2_dot_Z5_17_toC i]
     have hcj : ((V60_Z5 i).coord j).toC = 4 * V60_C i j := by rw [V60_C, Q4Z5.toC4_eq]; ring
     have hcl : ((V60_Z5 i).coord l).toC = 4 * V60_C i l := by rw [V60_C, Q4Z5.toC4_eq]; ring
     rw [hcj, hcl, div_pow]
@@ -606,12 +648,26 @@ private lemma p1_conj_comm_of_mem (u : Fin 120) (hu : u ∈ stab1U_list) :
                     Z5.smul 5 (G120_Z5 u).c2, Z5.smul 5 (G120_Z5 u).c3⟩ := by
   revert u; decide
 
+private lemma Q4Z5_qmulRaw_toC (a b : Q4Z5) :
+    (fun i => ((Q4Z5.qmulRaw a b).coord i).toC) = qmulC (fun i => (a.coord i).toC) (fun i => (b.coord i).toC) := by
+  ext i
+  fin_cases i <;> simp [Q4Z5.qmulRaw, Q4Z5.coord, qmulC, Z5.toC_add, Z5.toC_sub, Z5.toC_mul]
+
 private lemma p1_conj_Z5_toC (u : Fin 120) (i : Fin 4) :
     ((p1_conj_Z5 u).coord i).toC / 4 = qmulC (qmulC (qconjC p1C) (G120_C u)) p1C i := by
-  unfold p1_conj_Z5 Q4Z5.qmulRaw Q4Z5.qconj G120_C
-  fin_cases i <;>
-    simp [Q4Z5.coord, Q4Z5.toC4_eq, qmulC, qconjC, p1C_val, Z5.toC_add, Z5.toC_sub, Z5.toC_mul,
-      Z5.toC_neg, Z5.toC, Z5.toR] <;> ring
+  have hraw : (fun k => ((p1_conj_Z5 u).coord k).toC) =
+      fun k => 4 * qmulC (qmulC (qconjC p1C) (G120_C u)) p1C k := by
+    unfold p1_conj_Z5
+    rw [Q4Z5_qmulRaw_toC, Q4Z5_qmulRaw_toC]
+    have hp1 : (fun k => ((⟨⟨1, 0⟩, ⟨2, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩⟩ : Q4Z5).coord k).toC) = p1C := by
+      ext k; fin_cases k <;> simp [Q4Z5.coord, p1C_val, Z5.toC, Z5.toR]
+    have hp1c : (fun k => (((⟨⟨1, 0⟩, ⟨2, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩⟩ : Q4Z5).qconj).coord k).toC) = qconjC p1C := by
+      ext k; fin_cases k <;> simp [Q4Z5.qconj, Q4Z5.coord, qconjC, p1C_val, Z5.toC, Z5.toR]
+    have hu : (fun k => ((G120_Z5 u).coord k).toC) = fun k => 4 * G120_C u k := by
+      ext k; rw [G120_C, Q4Z5.toC4_eq]; ring
+    rw [hp1, hp1c, hu, qmulC_smul_right, qmulC_smul_left]
+  have hi := congrFun hraw i
+  linear_combination hi / 4
 
 lemma stab1_iff (u v : Fin 120) :
     ProjEq (T_act u v p1C) p1C ↔ u ∈ stab1U_list ∧ (v = u ∨ v = gneg u) := by
@@ -757,13 +813,27 @@ private lemma p2_conj_comm_of_mem (u : Fin 120) (hu : u ∈ stab2U_list) :
        Z5_17.smul 80 (Z5_17.ofZ5 (G120_Z5 u).c2), Z5_17.smul 80 (Z5_17.ofZ5 (G120_Z5 u).c3)⟩ := by
   revert u; decide
 
+private lemma Q4Z5_17_qmul_toC (a b : Q4Z5_17) :
+    (fun i => ((Q4Z5_17.qmul a b).coord i).toC) = qmulC (fun i => (a.coord i).toC) (fun i => (b.coord i).toC) := by
+  ext i
+  fin_cases i <;> simp [Q4Z5_17.qmul, Q4Z5_17.coord, qmulC, Z5_17.toC_add, Z5_17.toC_sub, Z5_17.toC_mul]
+
 private lemma p2_conj_Z5_17_toC (u : Fin 120) (i : Fin 4) :
     ((p2_conj_Z5_17 u).coord i).toC / 4 = qmulC (qmulC (qconjC p2C) (G120_C u)) p2C i := by
-  unfold p2_conj_Z5_17 Q4Z5_17.qmul Q4Z5_17.ofQ4Z5 G120_C
-  fin_cases i <;>
-    simp [Q4Z5_17.coord, Q4Z5.toC4_eq, Q4Z5.coord, qmulC, qconjC, p2C_val,
-      Z5_17.toC_add, Z5_17.toC_sub, Z5_17.toC_mul, Z5_17.toC_ofZ5] <;>
-    simp [Z5_17.toC, Z5_17.toR] <;> ring
+  have hraw : (fun k => ((p2_conj_Z5_17 u).coord k).toC) =
+      fun k => 4 * qmulC (qmulC (qconjC p2C) (G120_C u)) p2C k := by
+    unfold p2_conj_Z5_17
+    rw [Q4Z5_17_qmul_toC, Q4Z5_17_qmul_toC]
+    have hp2 : (fun k => ((⟨⟨0, 0, 2, 0⟩, ⟨-1, 1, 0, 0⟩, ⟨1, 1, 0, 0⟩, ⟨0, 0, 0, 0⟩⟩ : Q4Z5_17).coord k).toC) = p2C := by
+      ext k; fin_cases k <;> simp [Q4Z5_17.coord, p2C_val, Z5_17.toC, Z5_17.toR] <;> ring
+    have hp2c : (fun k => ((⟨⟨0, 0, 2, 0⟩, ⟨1, -1, 0, 0⟩, ⟨-1, -1, 0, 0⟩, ⟨0, 0, 0, 0⟩⟩ : Q4Z5_17).coord k).toC) = qconjC p2C := by
+      ext k; fin_cases k <;> simp [Q4Z5_17.coord, qconjC, p2C_val, Z5_17.toC, Z5_17.toR] <;> ring
+    have hu : (fun k => ((Q4Z5_17.ofQ4Z5 (G120_Z5 u)).coord k).toC) = fun k => 4 * G120_C u k := by
+      ext k; fin_cases k <;>
+        simp [Q4Z5_17.ofQ4Z5, Q4Z5_17.coord, G120_C, Q4Z5.toC4_eq, Q4Z5.coord, Z5_17.toC_ofZ5] <;> ring
+    rw [hp2, hp2c, hu, qmulC_smul_right, qmulC_smul_left]
+  have hi := congrFun hraw i
+  linear_combination hi / 4
 
 lemma stab2_iff (u v : Fin 120) :
     ProjEq (T_act u v p2C) p2C ↔ u ∈ stab2U_list ∧ (v = u ∨ v = gneg u) := by

@@ -408,15 +408,39 @@ private lemma orb15_T_raw_spec (k : Fin 15) :
     q.c1 * q.c1 = Z5_17.smul 256 (orb15_v k) ∧
     q.c2 * q.c2 = Z5_17.smul 256 (orb15_w k) := by revert k; decide
 
+private noncomputable def Q4Z5_17'.toC4 (a : Q4Z5_17') : C4
+  | 0 => a.c0.toC | 1 => a.c1.toC | 2 => a.c2.toC | 3 => a.c3.toC
+
+private lemma Q4Z5_17'_qmul_toC4 (a b : Q4Z5_17') :
+    (Q4Z5_17'.qmul a b).toC4 = qmulC a.toC4 b.toC4 := by
+  ext i
+  fin_cases i <;>
+    simp [Q4Z5_17'.qmul, Q4Z5_17'.toC4, qmulC, Z5_17.toC_add, Z5_17.toC_sub, Z5_17.toC_mul]
+
 private lemma orb15_T_raw_toC (k : Fin 15) :
     let q := orb15_T_raw k
     let p := T_act (orb15_g k).1 (orb15_g k).2 p2C
     p 0 = q.c0.toC / 16 ∧ p 1 = q.c1.toC / 16 ∧ p 2 = q.c2.toC / 16 ∧ p 3 = q.c3.toC / 16 := by
-  dsimp only [orb15_T_raw, T_act, Q4Z5_17'.qmul, Q4Z5_17'.ofQ4Z5, Q4Z5.qconj, G120_C]
-  refine ⟨?_, ?_, ?_, ?_⟩ <;>
-    (simp only [qmulC, qconjC, Q4Z5.toC4_eq, Q4Z5.coord, p2C_val,
-       Z5_17.toC_add, Z5_17.toC_sub, Z5_17.toC_mul, Z5_17.toC_ofZ5, Z5.toC_neg];
-     simp only [Z5_17.toC, Z5_17.toR]; push_cast; ring)
+  have hraw : (orb15_T_raw k).toC4 = fun i => 16 * T_act (orb15_g k).1 (orb15_g k).2 p2C i := by
+    unfold orb15_T_raw T_act
+    rw [Q4Z5_17'_qmul_toC4, Q4Z5_17'_qmul_toC4]
+    have hg1 : (Q4Z5_17'.ofQ4Z5 (G120_Z5 (orb15_g k).1)).toC4 = fun i => 4 * G120_C (orb15_g k).1 i := by
+      ext i; fin_cases i <;>
+        simp [Q4Z5_17'.ofQ4Z5, Q4Z5_17'.toC4, G120_C, Q4Z5.toC4_eq, Q4Z5.coord, Z5_17.toC_ofZ5] <;> ring
+    have hg2 : (Q4Z5_17'.ofQ4Z5 (G120_Z5 (orb15_g k).2).qconj).toC4 =
+        fun i => 4 * qconjC (G120_C (orb15_g k).2) i := by
+      ext i; fin_cases i <;>
+        simp [Q4Z5_17'.ofQ4Z5, Q4Z5_17'.toC4, Q4Z5.qconj, qconjC, G120_C, Q4Z5.toC4_eq, Q4Z5.coord,
+          Z5_17.toC_ofZ5, Z5.toC_neg] <;> ring
+    have hp2 : (⟨⟨0, 0, 2, 0⟩, ⟨-1, 1, 0, 0⟩, ⟨1, 1, 0, 0⟩, ⟨0, 0, 0, 0⟩⟩ : Q4Z5_17').toC4 = p2C := by
+      ext i; fin_cases i <;> simp [Q4Z5_17'.toC4, p2C_val, Z5_17.toC, Z5_17.toR] <;> ring
+    rw [hg1, hg2, hp2, qmulC_smul_left, qmulC_smul_left, qmulC_smul_right]
+    ext i; ring
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · have h := congrFun hraw 0; change (orb15_T_raw k).c0.toC = _ at h; linear_combination -h / 16
+  · have h := congrFun hraw 1; change (orb15_T_raw k).c1.toC = _ at h; linear_combination -h / 16
+  · have h := congrFun hraw 2; change (orb15_T_raw k).c2.toC = _ at h; linear_combination -h / 16
+  · have h := congrFun hraw 3; change (orb15_T_raw k).c3.toC = _ at h; linear_combination -h / 16
 
 theorem case2B_mem_orbit2 {x : C3} (hsing : IsProjSingular (embed3 x))
     (hJ2 : J2_3 x ≠ 0) (hdet : (J_H3_mat x).det ≠ 0) :

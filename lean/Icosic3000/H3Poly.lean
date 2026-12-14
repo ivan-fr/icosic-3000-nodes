@@ -1518,8 +1518,8 @@ lemma J_H3_det_smul (c : ℂ) (x : C3) :
       have hterm : ∀ i : Fin 15, (qdot3 (R15_C i) (fun l => c * x l)) ^ 9 * R15_C i j =
           c ^ 9 * ((qdot3 (R15_C i) x) ^ 9 * R15_C i j) := fun i => by unfold qdot3; ring
       simp_rw [hterm, ← Finset.mul_sum]; ring
-  rw [hrow, Matrix.det_mul, Matrix.det_diagonal]
-  simp [Fin.prod_univ_three, scale]
+  rw [hrow, Matrix.det_mul, Matrix.det_diagonal, Fin.prod_univ_three]
+  dsimp [scale]
   ring
 
 -- 1-point evaluation at y0_3 = (1, 2, 3) in Z5
@@ -1620,7 +1620,8 @@ noncomputable def J_H3_mat_poly (p : Fin 3 → Polynomial ℂ) : Matrix (Fin 3) 
 
 private lemma eval_finset_sum_poly3 {ι : Type*} (s : Finset ι) (f : ι → Polynomial ℂ) (t : ℂ) :
     (∑ i ∈ s, f i).eval t = ∑ i ∈ s, (f i).eval t := by
-  simpa [Polynomial.coe_evalRingHom] using map_sum (Polynomial.evalRingHom t) f s
+  change (Polynomial.evalRingHom t) (∑ i ∈ s, f i) = ∑ i ∈ s, (Polynomial.evalRingHom t) (f i)
+  exact map_sum (Polynomial.evalRingHom t) f s
 
 private lemma eval_J_H3_mat_poly (p : Fin 3 → Polynomial ℂ) (t : ℂ) :
     (J_H3_mat_poly p).det.eval t = (J_H3_mat (fun i => (p i).eval t)).det := by
@@ -1648,14 +1649,17 @@ private lemma natDegree_J_H3_line_le (a b : C3) :
     le_trans (Polynomial.natDegree_add_le _ _) (max_le (by simp) (le_trans Polynomial.natDegree_mul_le (by simp)))
   have hrow : ∀ r j : Fin 3, (J_H3_mat_poly p r j).natDegree ≤ ![1, 5, 9] r := by
     intro r j; fin_cases r
-    · simp only [J_H3_mat_poly, Matrix.cons_val_zero]
+    · change (J_H3_mat_poly p 0 j).natDegree ≤ 1
+      simp only [J_H3_mat_poly]
       exact le_trans Polynomial.natDegree_mul_le (by simpa using hp j)
-    · simp only [J_H3_mat_poly, Matrix.cons_val_one, Matrix.head_cons]
+    · change (J_H3_mat_poly p 1 j).natDegree ≤ 5
+      simp only [J_H3_mat_poly]
       refine le_trans Polynomial.natDegree_mul_le ?_; simp only [natDegree_C, zero_add]
       refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun i _ => ?_
       refine le_trans Polynomial.natDegree_mul_le ?_; simp only [natDegree_C, add_zero]
       exact le_trans Polynomial.natDegree_pow_le (by dsimp only [p]; have := natDegree_linear3_le_one a b (R15_C i); omega)
-    · simp only [J_H3_mat_poly, Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons]
+    · change (J_H3_mat_poly p 2 j).natDegree ≤ 9
+      simp only [J_H3_mat_poly]
       refine le_trans Polynomial.natDegree_mul_le ?_; simp only [natDegree_C, zero_add]
       refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun i _ => ?_
       refine le_trans Polynomial.natDegree_mul_le ?_; simp only [natDegree_C, add_zero]
@@ -1760,7 +1764,8 @@ theorem det_J_H3_eq_zero_imp_mirror {x : C3} (hdet : (J_H3_mat x).det = 0) :
     rw [hexp, heq, sub_self]
   let Q : Polynomial ℂ := (J_H3_mat_poly (fun m => C (x m) + C (y m) * X)).det
   have hQ_eval : ∀ u : ℂ, Q.eval u = (J_H3_mat (fun m => x m + u * y m)).det := fun u => by
-    rw [eval_J_H3_mat_poly]; congr 1; ext m; simp only [eval_add, eval_mul, eval_C, eval_X]; ring
+    rw [eval_J_H3_mat_poly]
+    exact congrArg (fun z => (J_H3_mat z).det) (funext fun m => by simp only [eval_add, eval_mul, eval_C, eval_X]; ring)
   have hQ_deg : Q.natDegree ≤ 15 := natDegree_J_H3_line_le x y
   let uRoot : Fin 15 → ℂ := fun w => -qdot3 (R15_C w) x / qdot3 (R15_C w) y
   have huRoot_ne0 : ∀ w : Fin 15, uRoot w ≠ 0 := fun w =>
@@ -1796,7 +1801,8 @@ theorem det_J_H3_eq_zero_imp_mirror {x : C3} (hdet : (J_H3_mat x).det = 0) :
     omega
   let P : Polynomial ℂ := (J_H3_mat_poly (fun m => C (y m) + C (x m) * X)).det
   have hP_eval : ∀ t : ℂ, P.eval t = (J_H3_mat (fun m => y m + t * x m)).det := fun t => by
-    rw [eval_J_H3_mat_poly]; congr 1; ext m; simp only [eval_add, eval_mul, eval_C, eval_X]; ring
+    rw [eval_J_H3_mat_poly]
+    exact congrArg (fun z => (J_H3_mat z).det) (funext fun m => by simp only [eval_add, eval_mul, eval_C, eval_X]; ring)
   have hP_vanish : ∀ t : ℂ, t ≠ 0 → P.eval t = 0 := fun t ht => by
     rw [hP_eval]
     have hscale : (fun m => y m + t * x m) = fun m => t * (x m + t⁻¹ * y m) := by

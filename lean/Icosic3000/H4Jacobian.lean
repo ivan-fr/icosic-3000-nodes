@@ -43,8 +43,8 @@ lemma J_H4_mat_smul (c : ℂ) (x : C4) :
     · simp [J_H4_mat, scale, P12_d, Pk_d_homog 12 (by omega)]
     · simp [J_H4_mat, scale, P20_d, Pk_d_homog 20 (by omega)]
     · simp [J_H4_mat, scale, P30_d, Pk_d_homog 30 (by omega)]
-  rw [hrow, Matrix.det_mul, Matrix.det_diagonal]
-  simp [Fin.prod_univ_four, scale]
+  rw [hrow, Matrix.det_mul, Matrix.det_diagonal, Fin.prod_univ_four]
+  dsimp [scale]
   ring
 
 lemma J_H4_mat_reflC (w : Fin 60) (x : C4) :
@@ -191,7 +191,8 @@ noncomputable def J_H4_mat_poly (p : Fin 4 → Polynomial ℂ) : Matrix (Fin 4) 
 
 private lemma eval_finset_sum_poly {ι : Type*} (s : Finset ι) (f : ι → Polynomial ℂ) (t : ℂ) :
     (∑ i ∈ s, f i).eval t = ∑ i ∈ s, (f i).eval t := by
-  simpa [Polynomial.coe_evalRingHom] using map_sum (Polynomial.evalRingHom t) f s
+  change (Polynomial.evalRingHom t) (∑ i ∈ s, f i) = ∑ i ∈ s, (Polynomial.evalRingHom t) (f i)
+  exact map_sum (Polynomial.evalRingHom t) f s
 
 lemma eval_J_H4_mat_poly (p : Fin 4 → Polynomial ℂ) (t : ℂ) :
     (J_H4_mat_poly p).det.eval t = (J_H4_mat (fun i => (p i).eval t)).det := by
@@ -228,23 +229,27 @@ lemma natDegree_J_H4_line_le (a b : C4) :
   have hrow : ∀ r j : Fin 4, (J_H4_mat_poly p r j).natDegree ≤ ![1, 11, 19, 29] r := by
     intro r j
     fin_cases r
-    · simp only [J_H4_mat_poly, Matrix.cons_val_zero]
+    · change (J_H4_mat_poly p 0 j).natDegree ≤ 1
+      simp only [J_H4_mat_poly]
       exact le_trans Polynomial.natDegree_mul_le (by simpa using hp j)
-    · simp only [J_H4_mat_poly, Matrix.cons_val_one, Matrix.head_cons]
+    · change (J_H4_mat_poly p 1 j).natDegree ≤ 11
+      simp only [J_H4_mat_poly]
       refine le_trans Polynomial.natDegree_mul_le ?_
       simp only [natDegree_C, zero_add]
       refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun i _ => ?_
       refine le_trans Polynomial.natDegree_mul_le ?_
       simp only [natDegree_C, add_zero]
       exact le_trans Polynomial.natDegree_pow_le (by dsimp only [p]; have := natDegree_linear_combo_le_one a b (V60_C i); omega)
-    · simp only [J_H4_mat_poly, Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons]
+    · change (J_H4_mat_poly p 2 j).natDegree ≤ 19
+      simp only [J_H4_mat_poly]
       refine le_trans Polynomial.natDegree_mul_le ?_
       simp only [natDegree_C, zero_add]
       refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun i _ => ?_
       refine le_trans Polynomial.natDegree_mul_le ?_
       simp only [natDegree_C, add_zero]
       exact le_trans Polynomial.natDegree_pow_le (by dsimp only [p]; have := natDegree_linear_combo_le_one a b (V60_C i); omega)
-    · simp only [J_H4_mat_poly, Matrix.cons_val]
+    · change (J_H4_mat_poly p 3 j).natDegree ≤ 29
+      simp only [J_H4_mat_poly]
       refine le_trans Polynomial.natDegree_mul_le ?_
       simp only [natDegree_C, zero_add]
       refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun i _ => ?_
@@ -364,7 +369,7 @@ theorem det_J_H4_eq_zero_imp_mirror {x : C4} (hdet : (J_H4_mat x).det = 0) :
   have hQ_eval : ∀ u : ℂ, Q.eval u = (J_H4_mat (fun m => x m + u * y m)).det := by
     intro u
     rw [eval_J_H4_mat_poly]
-    congr 1; ext m; simp only [eval_add, eval_mul, eval_C, eval_X]; ring
+    exact congrArg (fun z => (J_H4_mat z).det) (funext fun m => by simp only [eval_add, eval_mul, eval_C, eval_X]; ring)
   have hQ_deg : Q.natDegree ≤ 60 := natDegree_J_H4_line_le x y
   -- Step 3: Q has 61 pairwise distinct roots {0} ∪ {-w·x / w·y}
   let uRoot : Fin 60 → ℂ := fun w => -qdotC (V60_C w) x / qdotC (V60_C w) y
@@ -418,7 +423,7 @@ theorem det_J_H4_eq_zero_imp_mirror {x : C4} (hdet : (J_H4_mat x).det = 0) :
   have hP_eval : ∀ t : ℂ, P.eval t = (J_H4_mat (fun m => y m + t * x m)).det := by
     intro t
     rw [eval_J_H4_mat_poly]
-    congr 1; ext m; simp only [eval_add, eval_mul, eval_C, eval_X]; ring
+    exact congrArg (fun z => (J_H4_mat z).det) (funext fun m => by simp only [eval_add, eval_mul, eval_C, eval_X]; ring)
   have hP_vanish : ∀ t : ℂ, t ≠ 0 → P.eval t = 0 := by
     intro t ht
     rw [hP_eval]
