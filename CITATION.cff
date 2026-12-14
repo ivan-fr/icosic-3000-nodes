@@ -9,6 +9,14 @@ authors:
     orcid: "https://orcid.org/0009-0004-4124-1465"
     email: "b.ivan.fr@gmail.com"
 repository-code: "https://github.com/ivan-fr/icosic-3000-nodes"
+doi: "10.5281/zenodo.25181507"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25181507"
+    description: "Zenodo v1 preprint and verification archive"
+  - type: doi
+    value: "10.5281/zenodo.25181506"
+    description: "Zenodo concept DOI (all versions)"
 license: MIT
 year: 2026
 keywords:

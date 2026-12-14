@@ -60,6 +60,8 @@ Independently verifies $2I$ group closure, both nodal orbits, 60-digit `mpmath` 
 
 ## Paper & Figures
 
+- **Zenodo Preprint (v1 DOI):** [10.5281/zenodo.25181507](https://doi.org/10.5281/zenodo.25181507) ([record page](https://zenodo.org/records/25181507)) · Concept DOI: [10.5281/zenodo.25181506](https://doi.org/10.5281/zenodo.25181506)
+- **HexagonMath Identifier:** `hexagon:2612.01985` (submitted Dec 14, 2026)
 - **Preprint PDF:** [`paper/icosic_3000_nodes.pdf`](paper/icosic_3000_nodes.pdf) — *A Projective Icosic Surface with 3,000 Real Conical Ordinary Double Points* (LaTeX source: [`paper/icosic_3000_nodes.tex`](paper/icosic_3000_nodes.tex))
 - **Vector Figures:**
   - [`paper/figures/fig1_600cell_orbits.pdf`](paper/figures/fig1_600cell_orbits.pdf) — Coxeter-plane projection of all 3,000 real conical nodes and fundamental $H_4$ Weyl chamber
