@@ -25,6 +25,8 @@ This module constructs and verifies:
 
 namespace Icosic3000
 
+set_option maxRecDepth 8192
+
 open Complex Matrix BigOperators
 
 /-! ### 1. Exact `Z5` evaluation of `S₂₀`, `∇S₂₀`, and `Hess S₂₀` at `p1 = (1, 2, 0, 0)` -/

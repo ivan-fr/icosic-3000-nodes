@@ -15,6 +15,8 @@ This module classifies every projective singular point `x = (x₀, x₁, x₂, 0
 
 namespace Icosic3000
 
+set_option maxRecDepth 8192
+
 open Complex Matrix BigOperators
 
 /-! ### 1. Case 2A: `J₂ = 0` has no singular points in `ℙ²(ℂ)` -/
@@ -217,7 +219,7 @@ private def orb15_g_arr : Array (Fin 120 × Fin 120) := #[
   (⟨6, by decide⟩, ⟨67, by decide⟩)
 ]
 private lemma orb15_g_arr_size : orb15_g_arr.size = 15 := rfl
-private def orb15_g (k : Fin 15) : Fin 120 × Fin 120 := orb15_g_arr[k.val]'(orb15_g_arr_size ▸ k.isLt)
+private def orb15_g (k : Fin 15) : Fin 120 × Fin 120 := orb15_g_arr[k.val]'(by rw [orb15_g_arr_size]; exact k.isLt)
 
 private def orb15_u_arr : Array Z5_17 := #[
   ⟨29, -7, -1, -1⟩,
@@ -237,7 +239,7 @@ private def orb15_u_arr : Array Z5_17 := #[
   ⟨27, 9, 3, 1⟩
 ]
 private lemma orb15_u_arr_size : orb15_u_arr.size = 15 := rfl
-private def orb15_u (k : Fin 15) : Z5_17 := orb15_u_arr[k.val]'(orb15_u_arr_size ▸ k.isLt)
+private def orb15_u (k : Fin 15) : Z5_17 := orb15_u_arr[k.val]'(by rw [orb15_u_arr_size]; exact k.isLt)
 
 private def orb15_v_arr : Array Z5_17 := #[
   ⟨29, 7, 1, -1⟩,
@@ -257,7 +259,7 @@ private def orb15_v_arr : Array Z5_17 := #[
   ⟨26, 0, -6, 0⟩
 ]
 private lemma orb15_v_arr_size : orb15_v_arr.size = 15 := rfl
-private def orb15_v (k : Fin 15) : Z5_17 := orb15_v_arr[k.val]'(orb15_v_arr_size ▸ k.isLt)
+private def orb15_v (k : Fin 15) : Z5_17 := orb15_v_arr[k.val]'(by rw [orb15_v_arr_size]; exact k.isLt)
 
 private def orb15_w_arr : Array Z5_17 := #[
   ⟨22, 0, 0, 2⟩,
@@ -277,7 +279,7 @@ private def orb15_w_arr : Array Z5_17 := #[
   ⟨27, -9, 3, -1⟩
 ]
 private lemma orb15_w_arr_size : orb15_w_arr.size = 15 := rfl
-private def orb15_w (k : Fin 15) : Z5_17 := orb15_w_arr[k.val]'(orb15_w_arr_size ▸ k.isLt)
+private def orb15_w (k : Fin 15) : Z5_17 := orb15_w_arr[k.val]'(by rw [orb15_w_arr_size]; exact k.isLt)
 
 private def R15_coeffs_Z5 : List Z5_17 := [
   Z5_17.ofZ5 ⟨-168225279049728, 0⟩, Z5_17.ofZ5 ⟨34915936632832000, 0⟩, Z5_17.ofZ5 ⟨-82778173053337600, 0⟩, Z5_17.ofZ5 ⟨77281684914962432, 0⟩, Z5_17.ofZ5 ⟨-37020277669888000, 0⟩, Z5_17.ofZ5 ⟨10167574729850880, 0⟩, Z5_17.ofZ5 ⟨-1705314555527168, 0⟩, Z5_17.ofZ5 ⟨182974021632000, 0⟩, Z5_17.ofZ5 ⟨-13000303575040, 0⟩, Z5_17.ofZ5 ⟨626455830528, 0⟩, Z5_17.ofZ5 ⟨-20726988800, 0⟩, Z5_17.ofZ5 ⟨470261760, 0⟩, Z5_17.ofZ5 ⟨-7179520, 0⟩, Z5_17.ofZ5 ⟨70400, 0⟩, Z5_17.ofZ5 ⟨-400, 0⟩, Z5_17.ofZ5 ⟨1, 0⟩
@@ -567,8 +569,8 @@ private def r15_to_e3_neg4_arr : Array Bool := #[false, false, false, false, fal
 private lemma r15_to_e3_neg3_arr_size : r15_to_e3_neg3_arr.size = 15 := rfl
 private lemma r15_to_e3_neg4_arr_size : r15_to_e3_neg4_arr.size = 15 := rfl
 
-private def r15_to_e3_neg3 (i : Fin 15) : Bool := r15_to_e3_neg3_arr[i.val]'(r15_to_e3_neg3_arr_size ▸ i.isLt)
-private def r15_to_e3_neg4 (i : Fin 15) : Bool := r15_to_e3_neg4_arr[i.val]'(r15_to_e3_neg4_arr_size ▸ i.isLt)
+private def r15_to_e3_neg3 (i : Fin 15) : Bool := r15_to_e3_neg3_arr[i.val]'(by rw [r15_to_e3_neg3_arr_size]; exact i.isLt)
+private def r15_to_e3_neg4 (i : Fin 15) : Bool := r15_to_e3_neg4_arr[i.val]'(by rw [r15_to_e3_neg4_arr_size]; exact i.isLt)
 
 private lemma r15_to_e3_spec (i : Fin 15) :
     let g := R15_to_e3 i

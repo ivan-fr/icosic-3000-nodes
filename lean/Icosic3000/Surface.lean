@@ -685,8 +685,15 @@ lemma qdotC_reflC (w : Fin 60) (a x : C4) :
 lemma reflC_invol (w : Fin 60) (x : C4) : reflC w (reflC w x) = x := by
   have hw := V60_qnorm2C w
   unfold qnorm2C qdotC at hw
-  ext i; fin_cases i <;> simp [reflC, qdotC] <;>
-    linear_combination -2 * (V60_C w 0 * x 0 + V60_C w 1 * x 1 + V60_C w 2 * x 2 + V60_C w 3 * x 3) * V60_C w _ * hw
+  ext i; fin_cases i
+  · simp [reflC, qdotC]
+    linear_combination -2 * (V60_C w 0 * x 0 + V60_C w 1 * x 1 + V60_C w 2 * x 2 + V60_C w 3 * x 3) * V60_C w 0 * hw
+  · simp [reflC, qdotC]
+    linear_combination -2 * (V60_C w 0 * x 0 + V60_C w 1 * x 1 + V60_C w 2 * x 2 + V60_C w 3 * x 3) * V60_C w 1 * hw
+  · simp [reflC, qdotC]
+    linear_combination -2 * (V60_C w 0 * x 0 + V60_C w 1 * x 1 + V60_C w 2 * x 2 + V60_C w 3 * x 3) * V60_C w 2 * hw
+  · simp [reflC, qdotC]
+    linear_combination -2 * (V60_C w 0 * x 0 + V60_C w 1 * x 1 + V60_C w 2 * x 2 + V60_C w 3 * x 3) * V60_C w 3 * hw
 
 lemma reflMat_det (w : Fin 60) : (reflMat w).det = -1 := by
   have hw := V60_qnorm2C w

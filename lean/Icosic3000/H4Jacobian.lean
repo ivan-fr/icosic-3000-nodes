@@ -20,6 +20,8 @@ The proof uses a clean, expansion-free univariate polynomial argument on `J_H4 =
 
 namespace Icosic3000
 
+set_option maxRecDepth 8192
+
 open Complex Matrix Polynomial BigOperators
 
 /-! ### 1. The `H₄` Jacobian matrix and its basic properties -/

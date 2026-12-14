@@ -20,6 +20,8 @@ This module proves:
 
 namespace Icosic3000
 
+set_option maxRecDepth 8192
+
 open Complex Matrix Polynomial BigOperators
 
 abbrev C3 := Fin 3 → ℂ
@@ -230,10 +232,10 @@ private lemma r15_neg1_neg_arr_size : r15_neg1_neg_arr.size = 15 := rfl
 private lemma r15_neg2_perm_arr_size : r15_neg2_perm_arr.size = 15 := rfl
 private lemma r15_neg2_neg_arr_size : r15_neg2_neg_arr.size = 15 := rfl
 
-private def r15_neg1_perm (i : Fin 15) : Fin 15 := r15_neg1_perm_arr[i.val]'(r15_neg1_perm_arr_size ▸ i.isLt)
-private def r15_neg1_neg (i : Fin 15) : Bool := r15_neg1_neg_arr[i.val]'(r15_neg1_neg_arr_size ▸ i.isLt)
-private def r15_neg2_perm (i : Fin 15) : Fin 15 := r15_neg2_perm_arr[i.val]'(r15_neg2_perm_arr_size ▸ i.isLt)
-private def r15_neg2_neg (i : Fin 15) : Bool := r15_neg2_neg_arr[i.val]'(r15_neg2_neg_arr_size ▸ i.isLt)
+private def r15_neg1_perm (i : Fin 15) : Fin 15 := r15_neg1_perm_arr[i.val]'(by rw [r15_neg1_perm_arr_size]; exact i.isLt)
+private def r15_neg1_neg (i : Fin 15) : Bool := r15_neg1_neg_arr[i.val]'(by rw [r15_neg1_neg_arr_size]; exact i.isLt)
+private def r15_neg2_perm (i : Fin 15) : Fin 15 := r15_neg2_perm_arr[i.val]'(by rw [r15_neg2_perm_arr_size]; exact i.isLt)
+private def r15_neg2_neg (i : Fin 15) : Bool := r15_neg2_neg_arr[i.val]'(by rw [r15_neg2_neg_arr_size]; exact i.isLt)
 
 private lemma r15_neg1_invol (i : Fin 15) : r15_neg1_perm (r15_neg1_perm i) = i := by revert i; decide
 private lemma r15_neg2_invol (i : Fin 15) : r15_neg2_perm (r15_neg2_perm i) = i := by revert i; decide
@@ -981,8 +983,10 @@ lemma qdot3_refl3 (i : Fin 15) (a x : C3) :
 lemma refl3_invol (i : Fin 15) (x : C3) : refl3 i (refl3 i x) = x := by
   have hr := R15_qnorm2 i
   unfold qdot3 at hr
-  ext j; fin_cases j <;> simp [refl3, qdot3] <;>
-    linear_combination -2 * (R15_C i 0 * x 0 + R15_C i 1 * x 1 + R15_C i 2 * x 2) * R15_C i _ * hr
+  ext j; fin_cases j
+  · simp [refl3, qdot3]; linear_combination -2 * (R15_C i 0 * x 0 + R15_C i 1 * x 1 + R15_C i 2 * x 2) * R15_C i 0 * hr
+  · simp [refl3, qdot3]; linear_combination -2 * (R15_C i 0 * x 0 + R15_C i 1 * x 1 + R15_C i 2 * x 2) * R15_C i 1 * hr
+  · simp [refl3, qdot3]; linear_combination -2 * (R15_C i 0 * x 0 + R15_C i 1 * x 1 + R15_C i 2 * x 2) * R15_C i 2 * hr
 
 private def r15_refl_perm_arr : Array (Array (Fin 15)) := #[
   #[⟨0, by decide⟩, ⟨1, by decide⟩, ⟨3, by decide⟩, ⟨2, by decide⟩, ⟨5, by decide⟩, ⟨4, by decide⟩, ⟨7, by decide⟩, ⟨6, by decide⟩, ⟨9, by decide⟩, ⟨8, by decide⟩, ⟨11, by decide⟩, ⟨10, by decide⟩, ⟨13, by decide⟩, ⟨12, by decide⟩, ⟨14, by decide⟩],
@@ -1023,13 +1027,13 @@ private lemma r15_refl_perm_arr_size : r15_refl_perm_arr.size = 15 := rfl
 private lemma r15_refl_neg_arr_size : r15_refl_neg_arr.size = 15 := rfl
 
 private def r15_refl_perm (i j : Fin 15) : Fin 15 :=
-  (r15_refl_perm_arr[i.val]'(r15_refl_perm_arr_size ▸ i.isLt))[j.val]'(by
-    have h : ∀ a : Fin 15, (r15_refl_perm_arr[a.val]'(r15_refl_perm_arr_size ▸ a.isLt)).size = 15 := by decide
+  (r15_refl_perm_arr[i.val]'(by rw [r15_refl_perm_arr_size]; exact i.isLt))[j.val]'(by
+    have h : ∀ a : Fin 15, (r15_refl_perm_arr[a.val]'(by rw [r15_refl_perm_arr_size]; exact a.isLt)).size = 15 := by decide
     rw [h i]; exact j.isLt)
 
 private def r15_refl_neg (i j : Fin 15) : Bool :=
-  (r15_refl_neg_arr[i.val]'(r15_refl_neg_arr_size ▸ i.isLt))[j.val]'(by
-    have h : ∀ a : Fin 15, (r15_refl_neg_arr[a.val]'(r15_refl_neg_arr_size ▸ a.isLt)).size = 15 := by decide
+  (r15_refl_neg_arr[i.val]'(by rw [r15_refl_neg_arr_size]; exact i.isLt))[j.val]'(by
+    have h : ∀ a : Fin 15, (r15_refl_neg_arr[a.val]'(by rw [r15_refl_neg_arr_size]; exact a.isLt)).size = 15 := by decide
     rw [h i]; exact j.isLt)
 
 private lemma r15_refl_invol (i j : Fin 15) : r15_refl_perm i (r15_refl_perm i j) = j := by

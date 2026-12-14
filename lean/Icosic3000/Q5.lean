@@ -22,6 +22,8 @@ This module defines:
 
 namespace Icosic3000
 
+set_option maxRecDepth 8192
+
 open Complex
 
 /-! ### 1. Exact `ℤ[√5]` arithmetic -/
@@ -61,8 +63,10 @@ noncomputable def toC (x : Z5) : ℂ := ((x.toR : ℝ) : ℂ)
 lemma sqrt5_sq_R : (Real.sqrt 5) ^ 2 = 5 := Real.sq_sqrt (by norm_num)
 lemma sqrt5_sq_C : ((Real.sqrt 5 : ℝ) : ℂ) ^ 2 = 5 := by exact_mod_cast sqrt5_sq_R
 
-lemma toR_zero : (0 : Z5).toR = 0 := by simp [toR, OfNat.ofNat, Zero.zero, zero]
-lemma toR_one : (1 : Z5).toR = 1 := by simp [toR, OfNat.ofNat, One.one, one]
+lemma toR_zero : (0 : Z5).toR = 0 := by
+  change ((0 : ℤ) : ℝ) + ((0 : ℤ) : ℝ) * Real.sqrt 5 = 0; norm_num
+lemma toR_one : (1 : Z5).toR = 1 := by
+  change ((1 : ℤ) : ℝ) + ((0 : ℤ) : ℝ) * Real.sqrt 5 = 1; norm_num
 lemma toR_ofInt (n : ℤ) : (ofInt n).toR = (n : ℝ) := by simp [toR, ofInt]
 lemma toR_add (x y : Z5) : (x + y).toR = x.toR + y.toR := by
   change ((x.a + y.a : ℤ) : ℝ) + ((x.b + y.b : ℤ) : ℝ) * Real.sqrt 5 = _
@@ -84,7 +88,7 @@ lemma toR_smul (k : ℤ) (x : Z5) : (smul k x).toR = (k : ℝ) * x.toR := by
   unfold toR; push_cast; ring
 lemma toR_pow (x : Z5) (n : ℕ) : (x.pow n).toR = x.toR ^ n := by
   induction n with
-  | zero => simp [pow, toR_one]
+  | zero => exact toR_one
   | succ n ih =>
     change (x * x.pow n).toR = x.toR ^ (n + 1)
     rw [toR_mul, ih, pow_succ']
@@ -127,7 +131,7 @@ private lemma sq_eq_five_sq_zero : ∀ n : ℕ, ∀ a b : ℤ,
     a.natAbs + b.natAbs ≤ n → a ^ 2 = 5 * b ^ 2 → a = 0 ∧ b = 0 := by
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro a b hle hsq
     have ha5 : a % 5 = 0 := mod5_sq_zero a (by rw [hsq]; exact Int.mul_emod_right 5 _)
     set a' := a / 5
@@ -150,7 +154,6 @@ lemma toR_eq_zero_iff (x : Z5) : x.toR = 0 ↔ x = 0 := by
       unfold toR at h
       have h1 : (x.a : ℝ) = -((x.b : ℝ) * Real.sqrt 5) := by linarith
       have h2 := congrArg (fun t => t ^ 2) h1
-      dsimp only at h2
       have h5 : (Real.sqrt 5) ^ 2 = 5 := sqrt5_sq_R
       linear_combination h2 - (x.b : ℝ) ^ 2 * h5
     have hsqZ : x.a ^ 2 = 5 * x.b ^ 2 := by exact_mod_cast hsq
@@ -218,8 +221,12 @@ noncomputable def toC (x : Z5_17) : ℂ := ((x.toR : ℝ) : ℂ)
 
 lemma sqrt17_sq_R : (Real.sqrt 17) ^ 2 = 17 := Real.sq_sqrt (by norm_num)
 
-lemma toR_zero : (0 : Z5_17).toR = 0 := by simp [toR, OfNat.ofNat, Zero.zero, zero]
-lemma toR_one : (1 : Z5_17).toR = 1 := by simp [toR, OfNat.ofNat, One.one, one]
+lemma toR_zero : (0 : Z5_17).toR = 0 := by
+  change ((0 : ℤ) : ℝ) + ((0 : ℤ) : ℝ) * Real.sqrt 5
+    + (((0 : ℤ) : ℝ) + ((0 : ℤ) : ℝ) * Real.sqrt 5) * Real.sqrt 17 = 0; norm_num
+lemma toR_one : (1 : Z5_17).toR = 1 := by
+  change ((1 : ℤ) : ℝ) + ((0 : ℤ) : ℝ) * Real.sqrt 5
+    + (((0 : ℤ) : ℝ) + ((0 : ℤ) : ℝ) * Real.sqrt 5) * Real.sqrt 17 = 1; norm_num
 lemma toR_ofInt (n : ℤ) : (ofInt n).toR = (n : ℝ) := by simp [toR, ofInt]
 lemma toR_ofZ5 (z : Z5) : (ofZ5 z).toR = z.toR := by simp [toR, ofZ5, Z5.toR]
 lemma toR_add (x y : Z5_17) : (x + y).toR = x.toR + y.toR := by
@@ -255,7 +262,7 @@ lemma toR_smul (k : ℤ) (x : Z5_17) : (smul k x).toR = (k : ℝ) * x.toR := by
   unfold toR; push_cast; ring
 lemma toR_pow (x : Z5_17) (n : ℕ) : (x.pow n).toR = x.toR ^ n := by
   induction n with
-  | zero => simp [pow, toR_one]
+  | zero => exact toR_one
   | succ n ih =>
     change (x * x.pow n).toR = x.toR ^ (n + 1)
     rw [toR_mul, ih, pow_succ']
@@ -278,8 +285,7 @@ private lemma mod17_pair_zero (a b : ℤ)
     have ha := Int.emod_add_mul_ediv a 17
     have hb := Int.emod_add_mul_ediv b 17
     have hEq : a ^ 2 + 5 * b ^ 2 = (a % 17) ^ 2 + 5 * (b % 17) ^ 2 +
-        17 * (2 * (a % 17) * (a / 17) + 17 * (a / 17) ^ 2
-          + 10 * (b % 17) * (b / 17) + 85 * (b / 17) ^ 2) := by
+        17 * ((a + a % 17) * (a / 17) + 5 * (b + b % 17) * (b / 17)) := by
       linear_combination (a + a % 17) * ha.symm + 5 * (b + b % 17) * hb.symm
     rw [hEq, Int.add_mul_emod_self_left] at h1
     exact h1
@@ -298,6 +304,8 @@ private lemma mod17_pair_zero (a b : ℤ)
   have hb_eq : ((b % 17).toNat : ℤ) = b % 17 := by omega
   have ⟨hi, hj⟩ := hcheck ⟨(a % 17).toNat, ha_nat⟩ ⟨(b % 17).toNat, hb_nat⟩
     (by simpa [ha_eq, hb_eq] using h1') (by simpa [ha_eq, hb_eq] using h2')
+  have hi0 : (a % 17).toNat = 0 := hi
+  have hj0 : (b % 17).toNat = 0 := hj
   omega
 
 private lemma descent_5_17 : ∀ n : ℕ, ∀ a b c d : ℤ,
@@ -307,7 +315,7 @@ private lemma descent_5_17 : ∀ n : ℕ, ∀ a b c d : ℤ,
     a = 0 ∧ b = 0 ∧ c = 0 ∧ d = 0 := by
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro a b c d hle h1 h2
     have ⟨ha17, hb17⟩ := mod17_pair_zero a b
       (by rw [h1]; exact Int.mul_emod_right 17 _)
@@ -346,7 +354,6 @@ lemma toR_eq_zero_iff (x : Z5_17) : x.toR = 0 ↔ x = 0 := by
       have h1 : (x.a : ℝ) + (x.b : ℝ) * Real.sqrt 5 =
           -(((x.c : ℝ) + (x.d : ℝ) * Real.sqrt 5) * Real.sqrt 17) := by linarith
       have h2 := congrArg (fun t => t ^ 2) h1
-      dsimp only at h2
       have h17 : (Real.sqrt 17) ^ 2 = 17 := sqrt17_sq_R
       linear_combination h2 - ((x.c : ℝ) + (x.d : ℝ) * Real.sqrt 5) ^ 2 * h17
     have h5 : (Real.sqrt 5) ^ 2 = 5 := Z5.sqrt5_sq_R
@@ -356,9 +363,13 @@ lemma toR_eq_zero_iff (x : Z5_17) : x.toR = 0 ↔ x = 0 := by
       linear_combination hsq - ((x.b : ℝ) ^ 2 - 17 * (x.d : ℝ) ^ 2) * h5
     have hz5_0 := (Z5.toR_eq_zero_iff _).mp hz5
     have h1 : x.a ^ 2 + 5 * x.b ^ 2 = 17 * (x.c ^ 2 + 5 * x.d ^ 2) := by
-      have := congrArg Z5.a hz5_0; dsimp at this; omega
+      have h := congrArg Z5.a hz5_0
+      change x.a ^ 2 + 5 * x.b ^ 2 - 17 * (x.c ^ 2 + 5 * x.d ^ 2) = 0 at h
+      omega
     have h2 : x.a * x.b = 17 * (x.c * x.d) := by
-      have := congrArg Z5.b hz5_0; dsimp at this; omega
+      have h := congrArg Z5.b hz5_0
+      change 2 * (x.a * x.b - 17 * (x.c * x.d)) = 0 at h
+      omega
     have ⟨ha, hb, hc, hd⟩ := descent_5_17 _ x.a x.b x.c x.d le_rfl h1 h2
     ext <;> assumption
   · rintro rfl; exact toR_zero
@@ -439,13 +450,21 @@ lemma qconjC_qconj (a : C4) : qconjC (qconjC a) = a := by
 
 lemma qmulC_qconj_left (a : C4) (h : qnorm2C a = 1) (x : C4) :
     qmulC (qconjC a) (qmulC a x) = x := by
-  ext i; fin_cases i <;> simp [qmulC, qconjC] <;>
-    (unfold qnorm2C qdotC at h; linear_combination x _ * h)
+  unfold qnorm2C qdotC at h
+  ext i; fin_cases i
+  · simp [qmulC, qconjC]; linear_combination x 0 * h
+  · simp [qmulC, qconjC]; linear_combination x 1 * h
+  · simp [qmulC, qconjC]; linear_combination x 2 * h
+  · simp [qmulC, qconjC]; linear_combination x 3 * h
 
 lemma qmulC_qconj_right (a : C4) (h : qnorm2C a = 1) (x : C4) :
     qmulC (qmulC x a) (qconjC a) = x := by
-  ext i; fin_cases i <;> simp [qmulC, qconjC] <;>
-    (unfold qnorm2C qdotC at h; linear_combination x _ * h)
+  unfold qnorm2C qdotC at h
+  ext i; fin_cases i
+  · simp [qmulC, qconjC]; linear_combination x 0 * h
+  · simp [qmulC, qconjC]; linear_combination x 1 * h
+  · simp [qmulC, qconjC]; linear_combination x 2 * h
+  · simp [qmulC, qconjC]; linear_combination x 3 * h
 
 lemma qdotC_qmul_lr (a u x v : C4) :
     qdotC a (qmulC (qmulC u x) (qconjC v)) = qdotC (qmulC (qmulC (qconjC u) a) v) x := by
@@ -455,7 +474,7 @@ lemma qnorm2C_qmul (a b : C4) : qnorm2C (qmulC a b) = qnorm2C a * qnorm2C b := b
   simp [qnorm2C, qdotC, qmulC]; ring
 
 lemma qnorm2C_qconj (a : C4) : qnorm2C (qconjC a) = qnorm2C a := by
-  simp [qnorm2C, qdotC, qconjC]; ring
+  simp [qnorm2C, qdotC, qconjC]
 
 lemma qmulC_smul_left (c : ℂ) (a b : C4) :
     qmulC (fun i => c * a i) b = fun i => c * qmulC a b i := by
@@ -476,8 +495,12 @@ lemma qmulC_add_left (a b c : C4) :
 /-- Quaternion reflection `r_w(x) = -w x̄ w = x - 2(w · x) w` when `‖w‖² = 1`. -/
 lemma qrefl_eq (w x : C4) (hw : qnorm2C w = 1) :
     qnegC (qmulC (qmulC w (qconjC x)) w) = fun i => x i - 2 * qdotC w x * w i := by
-  ext i; fin_cases i <;> simp [qnegC, qmulC, qconjC, qdotC] <;>
-    (unfold qnorm2C qdotC at hw; linear_combination -x _ * hw)
+  unfold qnorm2C qdotC at hw
+  ext i; fin_cases i
+  · simp [qnegC, qmulC, qconjC, qdotC]; linear_combination x 0 * hw
+  · simp [qnegC, qmulC, qconjC, qdotC]; linear_combination x 1 * hw
+  · simp [qnegC, qmulC, qconjC, qdotC]; linear_combination x 2 * hw
+  · simp [qnegC, qmulC, qconjC, qdotC]; linear_combination x 3 * hw
 
 /-! ### 4. Scaled integer representation `Q4Z5` of `2I` (all 120 unit quaternions) -/
 
@@ -651,7 +674,7 @@ def V60_arr : Array Q4Z5 := #[
 
 lemma V60_arr_size : V60_arr.size = 60 := rfl
 
-def V60_Z5 (i : Fin 60) : Q4Z5 := V60_arr[i.val]'(V60_arr_size ▸ i.isLt)
+def V60_Z5 (i : Fin 60) : Q4Z5 := V60_arr[i.val]'(by rw [V60_arr_size]; exact i.isLt)
 
 def G120_Z5 (i : Fin 120) : Q4Z5 :=
   if h : i.val < 60 then V60_Z5 ⟨i.val, h⟩
@@ -674,37 +697,37 @@ def perm1_arr : Array (Fin 120) := #[
   ⟨91, by decide⟩, ⟨101, by decide⟩, ⟨37, by decide⟩, ⟨76, by decide⟩, ⟨67, by decide⟩, ⟨109, by decide⟩, ⟨23, by decide⟩, ⟨10, by decide⟩, ⟨99, by decide⟩, ⟨111, by decide⟩, ⟨4, by decide⟩, ⟨88, by decide⟩, ⟨80, by decide⟩, ⟨107, by decide⟩, ⟨90, by decide⟩, ⟨52, by decide⟩, ⟨18, by decide⟩, ⟨48, by decide⟩, ⟨3, by decide⟩, ⟨55, by decide⟩, ⟨25, by decide⟩, ⟨66, by decide⟩, ⟨95, by decide⟩, ⟨21, by decide⟩, ⟨87, by decide⟩, ⟨12, by decide⟩, ⟨93, by decide⟩, ⟨50, by decide⟩, ⟨36, by decide⟩, ⟨59, by decide⟩, ⟨42, by decide⟩, ⟨32, by decide⟩, ⟨0, by decide⟩, ⟨57, by decide⟩, ⟨62, by decide⟩, ⟨53, by decide⟩, ⟨11, by decide⟩, ⟨34, by decide⟩, ⟨77, by decide⟩, ⟨45, by decide⟩, ⟨79, by decide⟩, ⟨43, by decide⟩, ⟨14, by decide⟩, ⟨1, by decide⟩, ⟨89, by decide⟩, ⟨8, by decide⟩, ⟨75, by decide⟩, ⟨56, by decide⟩, ⟨38, by decide⟩, ⟨54, by decide⟩, ⟨24, by decide⟩, ⟨58, by decide⟩, ⟨46, by decide⟩, ⟨22, by decide⟩, ⟨5, by decide⟩, ⟨40, by decide⟩, ⟨13, by decide⟩, ⟨26, by decide⟩, ⟨9, by decide⟩, ⟨44, by decide⟩, ⟨31, by decide⟩, ⟨41, by decide⟩, ⟨97, by decide⟩, ⟨16, by decide⟩, ⟨7, by decide⟩, ⟨49, by decide⟩, ⟨83, by decide⟩, ⟨70, by decide⟩, ⟨39, by decide⟩, ⟨51, by decide⟩, ⟨64, by decide⟩, ⟨28, by decide⟩, ⟨20, by decide⟩, ⟨47, by decide⟩, ⟨30, by decide⟩, ⟨112, by decide⟩, ⟨78, by decide⟩, ⟨108, by decide⟩, ⟨63, by decide⟩, ⟨115, by decide⟩, ⟨85, by decide⟩, ⟨6, by decide⟩, ⟨35, by decide⟩, ⟨81, by decide⟩, ⟨27, by decide⟩, ⟨72, by decide⟩, ⟨33, by decide⟩, ⟨110, by decide⟩, ⟨96, by decide⟩, ⟨119, by decide⟩, ⟨102, by decide⟩, ⟨92, by decide⟩, ⟨60, by decide⟩, ⟨117, by decide⟩, ⟨2, by decide⟩, ⟨113, by decide⟩, ⟨71, by decide⟩, ⟨94, by decide⟩, ⟨17, by decide⟩, ⟨105, by decide⟩, ⟨19, by decide⟩, ⟨103, by decide⟩, ⟨74, by decide⟩, ⟨61, by decide⟩, ⟨29, by decide⟩, ⟨68, by decide⟩, ⟨15, by decide⟩, ⟨116, by decide⟩, ⟨98, by decide⟩, ⟨114, by decide⟩, ⟨84, by decide⟩, ⟨118, by decide⟩, ⟨106, by decide⟩, ⟨82, by decide⟩, ⟨65, by decide⟩, ⟨100, by decide⟩, ⟨73, by decide⟩, ⟨86, by decide⟩, ⟨69, by decide⟩, ⟨104, by decide⟩
 ]
 lemma perm1_arr_size : perm1_arr.size = 120 := rfl
-def perm1 (i : Fin 120) : Fin 120 := perm1_arr[i.val]'(perm1_arr_size ▸ i.isLt)
+def perm1 (i : Fin 120) : Fin 120 := perm1_arr[i.val]'(by rw [perm1_arr_size]; exact i.isLt)
 
 def perm2_arr : Array (Fin 120) := #[
   ⟨118, by decide⟩, ⟨28, by decide⟩, ⟨26, by decide⟩, ⟨119, by decide⟩, ⟨54, by decide⟩, ⟨105, by decide⟩, ⟨75, by decide⟩, ⟨107, by decide⟩, ⟨32, by decide⟩, ⟨70, by decide⟩, ⟨9, by decide⟩, ⟨111, by decide⟩, ⟨22, by decide⟩, ⟨101, by decide⟩, ⟨79, by decide⟩, ⟨6, by decide⟩, ⟨33, by decide⟩, ⟨57, by decide⟩, ⟨100, by decide⟩, ⟨14, by decide⟩, ⟨108, by decide⟩, ⟨50, by decide⟩, ⟨72, by decide⟩, ⟨44, by decide⟩, ⟨115, by decide⟩, ⟨89, by decide⟩, ⟨62, by decide⟩, ⟨39, by decide⟩, ⟨61, by decide⟩, ⟨25, by decide⟩, ⟨94, by decide⟩, ⟨52, by decide⟩, ⟨68, by decide⟩, ⟨76, by decide⟩, ⟨30, by decide⟩, ⟨46, by decide⟩, ⟨113, by decide⟩, ⟨56, by decide⟩, ⟨103, by decide⟩, ⟨87, by decide⟩, ⟨18, by decide⟩, ⟨13, by decide⟩, ⟨109, by decide⟩, ⟨38, by decide⟩, ⟨83, by decide⟩, ⟨5, by decide⟩, ⟨95, by decide⟩, ⟨7, by decide⟩, ⟨20, by decide⟩, ⟨42, by decide⟩, ⟨81, by decide⟩, ⟨11, by decide⟩, ⟨91, by decide⟩, ⟨36, by decide⟩, ⟨64, by decide⟩, ⟨24, by decide⟩, ⟨97, by decide⟩, ⟨77, by decide⟩, ⟨0, by decide⟩, ⟨3, by decide⟩, ⟨58, by decide⟩, ⟨88, by decide⟩, ⟨86, by decide⟩, ⟨59, by decide⟩, ⟨114, by decide⟩, ⟨45, by decide⟩, ⟨15, by decide⟩, ⟨47, by decide⟩, ⟨92, by decide⟩, ⟨10, by decide⟩, ⟨69, by decide⟩, ⟨51, by decide⟩, ⟨82, by decide⟩, ⟨41, by decide⟩, ⟨19, by decide⟩, ⟨66, by decide⟩, ⟨93, by decide⟩, ⟨117, by decide⟩, ⟨40, by decide⟩, ⟨74, by decide⟩, ⟨48, by decide⟩, ⟨110, by decide⟩, ⟨12, by decide⟩, ⟨104, by decide⟩, ⟨55, by decide⟩, ⟨29, by decide⟩, ⟨2, by decide⟩, ⟨99, by decide⟩, ⟨1, by decide⟩, ⟨85, by decide⟩, ⟨34, by decide⟩, ⟨112, by decide⟩, ⟨8, by decide⟩, ⟨16, by decide⟩, ⟨90, by decide⟩, ⟨106, by decide⟩, ⟨53, by decide⟩, ⟨116, by decide⟩, ⟨43, by decide⟩, ⟨27, by decide⟩, ⟨78, by decide⟩, ⟨73, by decide⟩, ⟨49, by decide⟩, ⟨98, by decide⟩, ⟨23, by decide⟩, ⟨65, by decide⟩, ⟨35, by decide⟩, ⟨67, by decide⟩, ⟨80, by decide⟩, ⟨102, by decide⟩, ⟨21, by decide⟩, ⟨71, by decide⟩, ⟨31, by decide⟩, ⟨96, by decide⟩, ⟨4, by decide⟩, ⟨84, by decide⟩, ⟨37, by decide⟩, ⟨17, by decide⟩, ⟨60, by decide⟩, ⟨63, by decide⟩
 ]
 lemma perm2_arr_size : perm2_arr.size = 120 := rfl
-def perm2 (i : Fin 120) : Fin 120 := perm2_arr[i.val]'(perm2_arr_size ▸ i.isLt)
+def perm2 (i : Fin 120) : Fin 120 := perm2_arr[i.val]'(by rw [perm2_arr_size]; exact i.isLt)
 
 def conj_arr : Array (Fin 120) := #[
   ⟨60, by decide⟩, ⟨61, by decide⟩, ⟨62, by decide⟩, ⟨63, by decide⟩, ⟨64, by decide⟩, ⟨65, by decide⟩, ⟨66, by decide⟩, ⟨67, by decide⟩, ⟨68, by decide⟩, ⟨69, by decide⟩, ⟨70, by decide⟩, ⟨71, by decide⟩, ⟨72, by decide⟩, ⟨73, by decide⟩, ⟨74, by decide⟩, ⟨26, by decide⟩, ⟨25, by decide⟩, ⟨24, by decide⟩, ⟨23, by decide⟩, ⟨22, by decide⟩, ⟨21, by decide⟩, ⟨20, by decide⟩, ⟨19, by decide⟩, ⟨18, by decide⟩, ⟨17, by decide⟩, ⟨16, by decide⟩, ⟨15, by decide⟩, ⟨46, by decide⟩, ⟨45, by decide⟩, ⟨44, by decide⟩, ⟨43, by decide⟩, ⟨42, by decide⟩, ⟨41, by decide⟩, ⟨40, by decide⟩, ⟨39, by decide⟩, ⟨38, by decide⟩, ⟨37, by decide⟩, ⟨36, by decide⟩, ⟨35, by decide⟩, ⟨34, by decide⟩, ⟨33, by decide⟩, ⟨32, by decide⟩, ⟨31, by decide⟩, ⟨30, by decide⟩, ⟨29, by decide⟩, ⟨28, by decide⟩, ⟨27, by decide⟩, ⟨58, by decide⟩, ⟨57, by decide⟩, ⟨56, by decide⟩, ⟨55, by decide⟩, ⟨54, by decide⟩, ⟨53, by decide⟩, ⟨52, by decide⟩, ⟨51, by decide⟩, ⟨50, by decide⟩, ⟨49, by decide⟩, ⟨48, by decide⟩, ⟨47, by decide⟩, ⟨59, by decide⟩, ⟨0, by decide⟩, ⟨1, by decide⟩, ⟨2, by decide⟩, ⟨3, by decide⟩, ⟨4, by decide⟩, ⟨5, by decide⟩, ⟨6, by decide⟩, ⟨7, by decide⟩, ⟨8, by decide⟩, ⟨9, by decide⟩, ⟨10, by decide⟩, ⟨11, by decide⟩, ⟨12, by decide⟩, ⟨13, by decide⟩, ⟨14, by decide⟩, ⟨86, by decide⟩, ⟨85, by decide⟩, ⟨84, by decide⟩, ⟨83, by decide⟩, ⟨82, by decide⟩, ⟨81, by decide⟩, ⟨80, by decide⟩, ⟨79, by decide⟩, ⟨78, by decide⟩, ⟨77, by decide⟩, ⟨76, by decide⟩, ⟨75, by decide⟩, ⟨106, by decide⟩, ⟨105, by decide⟩, ⟨104, by decide⟩, ⟨103, by decide⟩, ⟨102, by decide⟩, ⟨101, by decide⟩, ⟨100, by decide⟩, ⟨99, by decide⟩, ⟨98, by decide⟩, ⟨97, by decide⟩, ⟨96, by decide⟩, ⟨95, by decide⟩, ⟨94, by decide⟩, ⟨93, by decide⟩, ⟨92, by decide⟩, ⟨91, by decide⟩, ⟨90, by decide⟩, ⟨89, by decide⟩, ⟨88, by decide⟩, ⟨87, by decide⟩, ⟨118, by decide⟩, ⟨117, by decide⟩, ⟨116, by decide⟩, ⟨115, by decide⟩, ⟨114, by decide⟩, ⟨113, by decide⟩, ⟨112, by decide⟩, ⟨111, by decide⟩, ⟨110, by decide⟩, ⟨109, by decide⟩, ⟨108, by decide⟩, ⟨107, by decide⟩, ⟨119, by decide⟩
 ]
 lemma conj_arr_size : conj_arr.size = 120 := rfl
-def gconj (i : Fin 120) : Fin 120 := conj_arr[i.val]'(conj_arr_size ▸ i.isLt)
+def gconj (i : Fin 120) : Fin 120 := conj_arr[i.val]'(by rw [conj_arr_size]; exact i.isLt)
 
 def neg_arr : Array (Fin 120) := #[
   ⟨60, by decide⟩, ⟨61, by decide⟩, ⟨62, by decide⟩, ⟨63, by decide⟩, ⟨64, by decide⟩, ⟨65, by decide⟩, ⟨66, by decide⟩, ⟨67, by decide⟩, ⟨68, by decide⟩, ⟨69, by decide⟩, ⟨70, by decide⟩, ⟨71, by decide⟩, ⟨72, by decide⟩, ⟨73, by decide⟩, ⟨74, by decide⟩, ⟨75, by decide⟩, ⟨76, by decide⟩, ⟨77, by decide⟩, ⟨78, by decide⟩, ⟨79, by decide⟩, ⟨80, by decide⟩, ⟨81, by decide⟩, ⟨82, by decide⟩, ⟨83, by decide⟩, ⟨84, by decide⟩, ⟨85, by decide⟩, ⟨86, by decide⟩, ⟨87, by decide⟩, ⟨88, by decide⟩, ⟨89, by decide⟩, ⟨90, by decide⟩, ⟨91, by decide⟩, ⟨92, by decide⟩, ⟨93, by decide⟩, ⟨94, by decide⟩, ⟨95, by decide⟩, ⟨96, by decide⟩, ⟨97, by decide⟩, ⟨98, by decide⟩, ⟨99, by decide⟩, ⟨100, by decide⟩, ⟨101, by decide⟩, ⟨102, by decide⟩, ⟨103, by decide⟩, ⟨104, by decide⟩, ⟨105, by decide⟩, ⟨106, by decide⟩, ⟨107, by decide⟩, ⟨108, by decide⟩, ⟨109, by decide⟩, ⟨110, by decide⟩, ⟨111, by decide⟩, ⟨112, by decide⟩, ⟨113, by decide⟩, ⟨114, by decide⟩, ⟨115, by decide⟩, ⟨116, by decide⟩, ⟨117, by decide⟩, ⟨118, by decide⟩, ⟨119, by decide⟩, ⟨0, by decide⟩, ⟨1, by decide⟩, ⟨2, by decide⟩, ⟨3, by decide⟩, ⟨4, by decide⟩, ⟨5, by decide⟩, ⟨6, by decide⟩, ⟨7, by decide⟩, ⟨8, by decide⟩, ⟨9, by decide⟩, ⟨10, by decide⟩, ⟨11, by decide⟩, ⟨12, by decide⟩, ⟨13, by decide⟩, ⟨14, by decide⟩, ⟨15, by decide⟩, ⟨16, by decide⟩, ⟨17, by decide⟩, ⟨18, by decide⟩, ⟨19, by decide⟩, ⟨20, by decide⟩, ⟨21, by decide⟩, ⟨22, by decide⟩, ⟨23, by decide⟩, ⟨24, by decide⟩, ⟨25, by decide⟩, ⟨26, by decide⟩, ⟨27, by decide⟩, ⟨28, by decide⟩, ⟨29, by decide⟩, ⟨30, by decide⟩, ⟨31, by decide⟩, ⟨32, by decide⟩, ⟨33, by decide⟩, ⟨34, by decide⟩, ⟨35, by decide⟩, ⟨36, by decide⟩, ⟨37, by decide⟩, ⟨38, by decide⟩, ⟨39, by decide⟩, ⟨40, by decide⟩, ⟨41, by decide⟩, ⟨42, by decide⟩, ⟨43, by decide⟩, ⟨44, by decide⟩, ⟨45, by decide⟩, ⟨46, by decide⟩, ⟨47, by decide⟩, ⟨48, by decide⟩, ⟨49, by decide⟩, ⟨50, by decide⟩, ⟨51, by decide⟩, ⟨52, by decide⟩, ⟨53, by decide⟩, ⟨54, by decide⟩, ⟨55, by decide⟩, ⟨56, by decide⟩, ⟨57, by decide⟩, ⟨58, by decide⟩, ⟨59, by decide⟩
 ]
 lemma neg_arr_size : neg_arr.size = 120 := rfl
-def gneg (i : Fin 120) : Fin 120 := neg_arr[i.val]'(neg_arr_size ▸ i.isLt)
+def gneg (i : Fin 120) : Fin 120 := neg_arr[i.val]'(by rw [neg_arr_size]; exact i.isLt)
 
 def sortedIdx_arr : Array (Fin 120) := #[
   ⟨119, by decide⟩, ⟨104, by decide⟩, ⟨103, by decide⟩, ⟨102, by decide⟩, ⟨101, by decide⟩, ⟨105, by decide⟩, ⟨106, by decide⟩, ⟨94, by decide⟩, ⟨93, by decide⟩, ⟨96, by decide⟩, ⟨95, by decide⟩, ⟨98, by decide⟩, ⟨97, by decide⟩, ⟨100, by decide⟩, ⟨99, by decide⟩, ⟨87, by decide⟩, ⟨88, by decide⟩, ⟨92, by decide⟩, ⟨91, by decide⟩, ⟨90, by decide⟩, ⟨89, by decide⟩, ⟨117, by decide⟩, ⟨118, by decide⟩, ⟨110, by decide⟩, ⟨109, by decide⟩, ⟨113, by decide⟩, ⟨114, by decide⟩, ⟨111, by decide⟩, ⟨112, by decide⟩, ⟨116, by decide⟩, ⟨115, by decide⟩, ⟨107, by decide⟩, ⟨108, by decide⟩, ⟨17, by decide⟩, ⟨18, by decide⟩, ⟨15, by decide⟩, ⟨16, by decide⟩, ⟨19, by decide⟩, ⟨20, by decide⟩, ⟨21, by decide⟩, ⟨22, by decide⟩, ⟨25, by decide⟩, ⟨26, by decide⟩, ⟨23, by decide⟩, ⟨24, by decide⟩, ⟨74, by decide⟩, ⟨68, by decide⟩, ⟨69, by decide⟩, ⟨66, by decide⟩, ⟨67, by decide⟩, ⟨71, by decide⟩, ⟨70, by decide⟩, ⟨73, by decide⟩, ⟨72, by decide⟩, ⟨2, by decide⟩, ⟨3, by decide⟩, ⟨4, by decide⟩, ⟨5, by decide⟩, ⟨61, by decide⟩, ⟨60, by decide⟩, ⟨0, by decide⟩, ⟨1, by decide⟩, ⟨65, by decide⟩, ⟨64, by decide⟩, ⟨63, by decide⟩, ⟨62, by decide⟩, ⟨12, by decide⟩, ⟨13, by decide⟩, ⟨10, by decide⟩, ⟨11, by decide⟩, ⟨7, by decide⟩, ⟨6, by decide⟩, ⟨9, by decide⟩, ⟨8, by decide⟩, ⟨14, by decide⟩, ⟨84, by decide⟩, ⟨83, by decide⟩, ⟨86, by decide⟩, ⟨85, by decide⟩, ⟨82, by decide⟩, ⟨81, by decide⟩, ⟨80, by decide⟩, ⟨79, by decide⟩, ⟨76, by decide⟩, ⟨75, by decide⟩, ⟨78, by decide⟩, ⟨77, by decide⟩, ⟨48, by decide⟩, ⟨47, by decide⟩, ⟨55, by decide⟩, ⟨56, by decide⟩, ⟨52, by decide⟩, ⟨51, by decide⟩, ⟨54, by decide⟩, ⟨53, by decide⟩, ⟨49, by decide⟩, ⟨50, by decide⟩, ⟨58, by decide⟩, ⟨57, by decide⟩, ⟨29, by decide⟩, ⟨30, by decide⟩, ⟨31, by decide⟩, ⟨32, by decide⟩, ⟨28, by decide⟩, ⟨27, by decide⟩, ⟨39, by decide⟩, ⟨40, by decide⟩, ⟨37, by decide⟩, ⟨38, by decide⟩, ⟨35, by decide⟩, ⟨36, by decide⟩, ⟨33, by decide⟩, ⟨34, by decide⟩, ⟨46, by decide⟩, ⟨45, by decide⟩, ⟨41, by decide⟩, ⟨42, by decide⟩, ⟨43, by decide⟩, ⟨44, by decide⟩, ⟨59, by decide⟩
 ]
 lemma sortedIdx_arr_size : sortedIdx_arr.size = 120 := rfl
-def sortedIdx (i : Fin 120) : Fin 120 := sortedIdx_arr[i.val]'(sortedIdx_arr_size ▸ i.isLt)
+def sortedIdx (i : Fin 120) : Fin 120 := sortedIdx_arr[i.val]'(by rw [sortedIdx_arr_size]; exact i.isLt)
 
 def invSortedIdx_arr : Array (Fin 120) := #[
   ⟨60, by decide⟩, ⟨61, by decide⟩, ⟨54, by decide⟩, ⟨55, by decide⟩, ⟨56, by decide⟩, ⟨57, by decide⟩, ⟨71, by decide⟩, ⟨70, by decide⟩, ⟨73, by decide⟩, ⟨72, by decide⟩, ⟨68, by decide⟩, ⟨69, by decide⟩, ⟨66, by decide⟩, ⟨67, by decide⟩, ⟨74, by decide⟩, ⟨35, by decide⟩, ⟨36, by decide⟩, ⟨33, by decide⟩, ⟨34, by decide⟩, ⟨37, by decide⟩, ⟨38, by decide⟩, ⟨39, by decide⟩, ⟨40, by decide⟩, ⟨43, by decide⟩, ⟨44, by decide⟩, ⟨41, by decide⟩, ⟨42, by decide⟩, ⟨104, by decide⟩, ⟨103, by decide⟩, ⟨99, by decide⟩, ⟨100, by decide⟩, ⟨101, by decide⟩, ⟨102, by decide⟩, ⟨111, by decide⟩, ⟨112, by decide⟩, ⟨109, by decide⟩, ⟨110, by decide⟩, ⟨107, by decide⟩, ⟨108, by decide⟩, ⟨105, by decide⟩, ⟨106, by decide⟩, ⟨115, by decide⟩, ⟨116, by decide⟩, ⟨117, by decide⟩, ⟨118, by decide⟩, ⟨114, by decide⟩, ⟨113, by decide⟩, ⟨88, by decide⟩, ⟨87, by decide⟩, ⟨95, by decide⟩, ⟨96, by decide⟩, ⟨92, by decide⟩, ⟨91, by decide⟩, ⟨94, by decide⟩, ⟨93, by decide⟩, ⟨89, by decide⟩, ⟨90, by decide⟩, ⟨98, by decide⟩, ⟨97, by decide⟩, ⟨119, by decide⟩, ⟨59, by decide⟩, ⟨58, by decide⟩, ⟨65, by decide⟩, ⟨64, by decide⟩, ⟨63, by decide⟩, ⟨62, by decide⟩, ⟨48, by decide⟩, ⟨49, by decide⟩, ⟨46, by decide⟩, ⟨47, by decide⟩, ⟨51, by decide⟩, ⟨50, by decide⟩, ⟨53, by decide⟩, ⟨52, by decide⟩, ⟨45, by decide⟩, ⟨84, by decide⟩, ⟨83, by decide⟩, ⟨86, by decide⟩, ⟨85, by decide⟩, ⟨82, by decide⟩, ⟨81, by decide⟩, ⟨80, by decide⟩, ⟨79, by decide⟩, ⟨76, by decide⟩, ⟨75, by decide⟩, ⟨78, by decide⟩, ⟨77, by decide⟩, ⟨15, by decide⟩, ⟨16, by decide⟩, ⟨20, by decide⟩, ⟨19, by decide⟩, ⟨18, by decide⟩, ⟨17, by decide⟩, ⟨8, by decide⟩, ⟨7, by decide⟩, ⟨10, by decide⟩, ⟨9, by decide⟩, ⟨12, by decide⟩, ⟨11, by decide⟩, ⟨14, by decide⟩, ⟨13, by decide⟩, ⟨4, by decide⟩, ⟨3, by decide⟩, ⟨2, by decide⟩, ⟨1, by decide⟩, ⟨5, by decide⟩, ⟨6, by decide⟩, ⟨31, by decide⟩, ⟨32, by decide⟩, ⟨24, by decide⟩, ⟨23, by decide⟩, ⟨27, by decide⟩, ⟨28, by decide⟩, ⟨25, by decide⟩, ⟨26, by decide⟩, ⟨30, by decide⟩, ⟨29, by decide⟩, ⟨21, by decide⟩, ⟨22, by decide⟩, ⟨0, by decide⟩
 ]
 lemma invSortedIdx_arr_size : invSortedIdx_arr.size = 120 := rfl
-def invSortedIdx (i : Fin 120) : Fin 120 := invSortedIdx_arr[i.val]'(invSortedIdx_arr_size ▸ i.isLt)
+def invSortedIdx (i : Fin 120) : Fin 120 := invSortedIdx_arr[i.val]'(by rw [invSortedIdx_arr_size]; exact i.isLt)
 
 def bfsWord_arr : Array (List Bool) := #[
   [false, false, true, false, true, false, false, true, false],
@@ -829,7 +852,7 @@ def bfsWord_arr : Array (List Bool) := #[
   [true, true]
 ]
 lemma bfsWord_arr_size : bfsWord_arr.size = 120 := rfl
-def bfsWord (i : Fin 120) : List Bool := bfsWord_arr[i.val]'(bfsWord_arr_size ▸ i.isLt)
+def bfsWord (i : Fin 120) : List Bool := bfsWord_arr[i.val]'(by rw [bfsWord_arr_size]; exact i.isLt)
 
 /-- Exact group multiplication on `Fin 120` via BFS word folding (O(120) kernel checks!). -/
 def gmul (a b : Fin 120) : Fin 120 :=
@@ -954,9 +977,9 @@ private lemma foldr_word_C (w : List Bool) (b : Fin 120) :
   | cons bit tl ih =>
     simp only [List.foldr_cons, evalWordC]
     cases bit
-    · simp only [Bool.false_eq_true, ↓reduceIte]
+    · dsimp only
       rw [G120_C_perm1, ih, qmulC_assoc]
-    · simp only [↓reduceIte]
+    · dsimp only
       rw [G120_C_perm2, ih, qmulC_assoc]
 
 private lemma bfsWord_eq_self (a : Fin 120) :
@@ -1013,8 +1036,9 @@ lemma gmul_left_bijective (a : Fin 120) : Function.Bijective (gmul a) := by
   simpa [← gmul_assoc, gmul_gconj_left, gmul_idx_1_left] using this
 
 lemma gmul_right_bijective (a : Fin 120) : Function.Bijective (fun x => gmul x a) := by
-  refine ⟨fun x y h => ?_, fun y => ⟨gmul y (gconj a), by rw [gmul_assoc, gmul_gconj_left, gmul_idx_1_right]⟩⟩
+  refine ⟨fun x y h => ?_, fun y => ⟨gmul y (gconj a), by dsimp only; rw [gmul_assoc, gmul_gconj_left, gmul_idx_1_right]⟩⟩
   have := congrArg (fun z => gmul z (gconj a)) h
+  dsimp only at this
   simpa [gmul_assoc, gmul_gconj_right, gmul_idx_1_right] using this
 
 lemma gconj_bijective : Function.Bijective gconj :=
@@ -1031,13 +1055,13 @@ def R15_idx_arr : Array (Fin 60) := #[
   ⟨1, by decide⟩, ⟨14, by decide⟩, ⟨15, by decide⟩, ⟨16, by decide⟩, ⟨25, by decide⟩, ⟨26, by decide⟩, ⟨33, by decide⟩, ⟨34, by decide⟩, ⟨39, by decide⟩, ⟨40, by decide⟩, ⟨47, by decide⟩, ⟨48, by decide⟩, ⟨57, by decide⟩, ⟨58, by decide⟩, ⟨59, by decide⟩
 ]
 lemma R15_idx_arr_size : R15_idx_arr.size = 15 := rfl
-def R15_idx (i : Fin 15) : Fin 60 := R15_idx_arr[i.val]'(R15_idx_arr_size ▸ i.isLt)
+def R15_idx (i : Fin 15) : Fin 60 := R15_idx_arr[i.val]'(by rw [R15_idx_arr_size]; exact i.isLt)
 
 def R15_to_e3_arr : Array (Fin 120 × Fin 120) := #[
   (⟨0, by decide⟩, ⟨0, by decide⟩), (⟨29, by decide⟩, ⟨43, by decide⟩), (⟨9, by decide⟩, ⟨68, by decide⟩), (⟨6, by decide⟩, ⟨67, by decide⟩), (⟨7, by decide⟩, ⟨66, by decide⟩), (⟨8, by decide⟩, ⟨69, by decide⟩), (⟨5, by decide⟩, ⟨64, by decide⟩), (⟨2, by decide⟩, ⟨63, by decide⟩), (⟨3, by decide⟩, ⟨62, by decide⟩), (⟨4, by decide⟩, ⟨65, by decide⟩), (⟨10, by decide⟩, ⟨71, by decide⟩), (⟨13, by decide⟩, ⟨72, by decide⟩), (⟨12, by decide⟩, ⟨73, by decide⟩), (⟨11, by decide⟩, ⟨70, by decide⟩), (⟨30, by decide⟩, ⟨44, by decide⟩)
 ]
 lemma R15_to_e3_arr_size : R15_to_e3_arr.size = 15 := rfl
-def R15_to_e3 (i : Fin 15) : Fin 120 × Fin 120 := R15_to_e3_arr[i.val]'(R15_to_e3_arr_size ▸ i.isLt)
+def R15_to_e3 (i : Fin 15) : Fin 120 × Fin 120 := R15_to_e3_arr[i.val]'(by rw [R15_to_e3_arr_size]; exact i.isLt)
 
 /-- The 8 diagonal sign flips `(±x₁, ±x₂, ±x₃, 0)` realized inside `2I × 2I`. -/
 def signFlip_pair (s1 s2 s3 : Bool) : Fin 120 × Fin 120 :=
