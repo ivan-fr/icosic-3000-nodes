@@ -664,8 +664,14 @@ private lemma p1_conj_Z5_toC (u : Fin 120) (i : Fin 4) :
     have hp1 : (fun k => ((⟨⟨1, 0⟩, ⟨2, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩⟩ : Q4Z5).coord k).toC) = p1C := by
       ext k; fin_cases k <;> simp [Q4Z5.coord, p1C_val, Z5.toC, Z5.toR]
     have hp1c : (fun k => (((⟨⟨1, 0⟩, ⟨2, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩⟩ : Q4Z5).qconj).coord k).toC) = qconjC p1C := by
-      ext k; fin_cases k <;>
-        (simp only [Q4Z5.qconj, Q4Z5.coord, qconjC, p1C_val]; try rw [Z5.toC_neg]; simp [Z5.toC, Z5.toR])
+      ext k; fin_cases k
+      · simp [Q4Z5.qconj, Q4Z5.coord, qconjC, p1C_val, Z5.toC, Z5.toR]
+      · change (-({ a := 2, b := 0 } : Z5)).toC = -p1C 1
+        rw [Z5.toC_neg, p1C_val]; simp [Z5.toC, Z5.toR]
+      · change (-({ a := 0, b := 0 } : Z5)).toC = -p1C 2
+        rw [Z5.toC_neg, p1C_val]; simp [Z5.toC, Z5.toR]
+      · change (-({ a := 0, b := 0 } : Z5)).toC = -p1C 3
+        rw [Z5.toC_neg, p1C_val]; simp [Z5.toC, Z5.toR]
     have hu : (fun k => ((G120_Z5 u).coord k).toC) = fun k => 4 * G120_C u k := by
       ext k; rw [G120_C, Q4Z5.toC4_eq]; ring
     rw [hp1, hp1c, hu, qmulC_smul_right, qmulC_smul_left]
