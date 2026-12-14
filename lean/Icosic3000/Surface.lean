@@ -668,7 +668,9 @@ lemma Pk_dd_even_T_act (m : ℕ) (hm : 1 ≤ m) (u v : Fin 120) (x : C4) (j l : 
     refine Finset.sum_congr rfl fun a _ => ?_
     rw [Finset.sum_comm, Finset.mul_sum]
     refine Finset.sum_congr rfl fun b _ => ?_
-    rw [Finset.mul_sum, Finset.mul_sum, Finset.sum_mul]
+    set A : ℂ := T_mat u v j a
+    set B : ℂ := T_mat u v l b
+    simp only [Finset.mul_sum, Finset.sum_mul]
     refine Finset.sum_congr rfl fun i _ => by ring
   linear_combination h2 / 2
 
@@ -1179,7 +1181,7 @@ lemma IsRealConicalA1Node_T_act (u v : Fin 120) {x : C4} (hx : IsRealConicalA1No
     IsRealConicalA1Node (T_act u v x) := by
   rcases hx with ⟨ha1, pR, hpR, v1, v2, v3, h1, h2, h3, h12, h13, h23⟩
   refine ⟨IsA1Node_T_act u v ha1, T_actR u v pR, ?_, T_actR u v v1, T_actR u v v2, T_actR u v v3, ?_⟩
-  · rw [toC4_T_actR]; exact ProjEq_T_act hpR
+  · exact Eq.mp (congrArg (ProjEq (T_act u v x)) (toC4_T_actR u v pR).symm) (ProjEq_T_act hpR)
   · exact ⟨lt_of_lt_of_eq h1 (hessBilinR_T_actR u v pR v1 v1).symm,
       lt_of_lt_of_eq h2 (hessBilinR_T_actR u v pR v2 v2).symm,
       lt_of_eq_of_lt (hessBilinR_T_actR u v pR v3 v3) h3,
