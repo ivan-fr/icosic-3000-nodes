@@ -15,6 +15,8 @@ This module assembles:
 
 namespace Icosic3000
 
+set_option maxRecDepth 8192
+
 open Complex
 
 lemma orbitOf_closed_T_act {p : C4} (u v : Fin 120) {y : C4} (hy : mkProj y ∈ orbitOf p) :
@@ -30,10 +32,10 @@ lemma orbitOf_closed_T_act {p : C4} (u v : Fin 120) {y : C4} (hy : mkProj y ∈ 
 lemma all3000Nodes_closed_T_act (u v : Fin 120) {y : C4} (hy : mkProj y ∈ all3000Nodes) :
     mkProj (T_act u v y) ∈ all3000Nodes := by
   classical
-  unfold all3000Nodes at hy ⊢
-  rcases Finset.mem_union.mp hy with h1 | h2
-  · exact Finset.mem_union_left _ (orbitOf_closed_T_act u v h1)
-  · exact Finset.mem_union_right _ (orbitOf_closed_T_act u v h2)
+  simp only [all3000Nodes, Finset.mem_union] at hy ⊢
+  rcases hy with h1 | h2
+  · exact Or.inl (orbitOf_closed_T_act u v h1)
+  · exact Or.inr (orbitOf_closed_T_act u v h2)
 
 /-- **Global Completeness in `ℙ³(ℂ)`:** `x ∈ ℂ⁴` is a projective singularity of `S₂₀`
     if and only if `[x] ∈ all3000Nodes`. -/
