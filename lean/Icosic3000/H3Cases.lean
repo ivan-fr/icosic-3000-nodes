@@ -19,6 +19,9 @@ set_option maxRecDepth 8192
 
 open Complex Matrix BigOperators
 
+private lemma c_eq_zero_of_pow_eq_zero {a : ℂ} {n : ℕ} (h : a ^ n = 0) : a = 0 := by
+  by_contra ha; exact pow_ne_zero n ha h
+
 /-! ### 1. Case 2A: `J₂ = 0` has no singular points in `ℙ²(ℂ)` -/
 
 private noncomputable def S_2A_poly (u v : ℂ) : ℂ :=
@@ -38,7 +41,7 @@ theorem case2A_impossible {x : C3} (hsing : IsProjSingular (embed3 x)) (hJ2 : J2
   have hJ10 : J10_3 x = 0 := by
     rw [S20_H3_expanded] at hS
     have hsq : J10_3 x ^ 2 = 0 := by linear_combination (500 / 187 : ℂ) * hS
-    exact pow_eq_zero hsq
+    exact c_eq_zero_of_pow_eq_zero hsq
   have hJ6 : J6_3 x = 0 := by
     have hgrad : ∀ j : Fin 3, (187 / 450 : ℂ) * J6_3 x ^ 3 * x j = 0 := fun j => by
       have hj := hsing.2.2 ⟨j.val, by omega⟩
@@ -57,7 +60,7 @@ theorem case2A_impossible {x : C3} (hsing : IsProjSingular (embed3 x)) (hJ2 : J2
     have hcube : J6_3 x ^ 3 = 0 := by
       have h1 : (187 / 450 : ℂ) * J6_3 x ^ 3 = 0 := (mul_eq_zero.mp hj).resolve_right hxj
       linear_combination (450 / 187 : ℂ) * h1
-    exact pow_eq_zero hcube
+    exact c_eq_zero_of_pow_eq_zero hcube
   set u := x 0 ^ 2; set v := x 1 ^ 2; set w := x 2 ^ 2
   have hsum : u + v + w = 0 := hJ2
   have hw : w = -u - v := by linear_combination hsum
@@ -66,18 +69,18 @@ theorem case2A_impossible {x : C3} (hsing : IsProjSingular (embed3 x)) (hJ2 : J2
   have hu0 : u = 0 := by
     have h7 := bezout_2A u v
     rw [← hw, h6, h10, mul_zero, mul_zero, add_zero] at h7
-    exact pow_eq_zero h7.symm
+    exact c_eq_zero_of_pow_eq_zero h7.symm
   have hv0 : v = 0 := by
     have hu_eq : u = -v - w := by linear_combination hsum
     have h7 := bezout_2A v w
     rw [← hu_eq, J6_uvw_cyc, J10_uvw_cyc, h6, h10, mul_zero, mul_zero, add_zero] at h7
-    exact pow_eq_zero h7.symm
+    exact c_eq_zero_of_pow_eq_zero h7.symm
   have hw0 : w = 0 := by linear_combination hsum - hu0 - hv0
   apply hsing.1
   ext i; fin_cases i
-  · exact pow_eq_zero hu0
-  · exact pow_eq_zero hv0
-  · exact pow_eq_zero hw0
+  · exact c_eq_zero_of_pow_eq_zero hu0
+  · exact c_eq_zero_of_pow_eq_zero hv0
+  · exact c_eq_zero_of_pow_eq_zero hw0
   · rfl
 
 /-! ### 2. Case 2B: `J₂ ≠ 0` and `det J_H3 ≠ 0` forces `x ∈ orbit2` -/
@@ -183,7 +186,7 @@ private lemma lc2_ne_zero_of_F6_R2 {u v : ℂ} (hF6 : F6_p u v = 0) (hR2 : R2_p 
         - f6_1_p u * r2_0_p u * (r2_1_p u) ^ 2 + f6_0_p u * (r2_1_p u) ^ 3
         = q_plc_p u * lc2_p u + rem_plc_p u := by
       unfold r2_0_p r2_1_p f6_0_p f6_1_p f6_2_p q_plc_p lc2_p rem_plc_p
-      linear_combination ((((-2743730176 : ℂ) / 84375) + ((221708288 : ℂ) / 28125) * s5C) * u ^ 15 + (((216210046976 : ℂ) / 16875) + ((-42417225728 : ℂ) / 9375) * s5C) * u ^ 14 + (((-11906735931392 : ℂ) / 5625) + ((5973821095936 : ℂ) / 5625) * s5C) * u ^ 13 + (((16417734128336896 : ℂ) / 84375) + ((-19287460984291328 : ℂ) / 140625) * s5C) * u ^ 12 + (((-959097380839358464 : ℂ) / 84375) + ((924387356712108032 : ℂ) / 84375) * s5C) * u ^ 11 + (((178365993127510016 : ℂ) / 375) + ((-645285456751099904 : ℂ) / 1125) * s5C) * u ^ 10 + (((-2267541174034993512448 : ℂ) / 140625) + ((1712399306385818386432 : ℂ) / 84375) * s5C) * u ^ 9 + (((4331645106184460959744 : ℂ) / 9375) + ((-41656895655147703631872 : ℂ) / 84375) * s5C) * u ^ 8 + (((-58233060906382370275328 : ℂ) / 5625) + ((47072258168753500454912 : ℂ) / 5625) * s5C) * u ^ 7 + (((2783867448110365888479232 : ℂ) / 16875) + ((-42377996558211846353453056 : ℂ) / 421875) * s5C) * u ^ 6 + (((-1207649023625893525848064 : ℂ) / 675) + ((73188865499757605684248576 : ℂ) / 84375) * s5C) * u ^ 5 + (((328955296773896390311936 : ℂ) / 25) + ((-674113825345925120262144 : ℂ) / 125) * s5C) * u ^ 4 + (((-1100619480865171224389484544 : ℂ) / 16875) + ((400279573342407648291586048 : ℂ) / 16875) * s5C) * u ^ 3 + (((713024916572301071212347392 : ℂ) / 3375) + ((-238403098768703560544681984 : ℂ) / 3375) * s5C) * u ^ 2 + (((-92167381913691026446352384 : ℂ) / 225) + ((29055543187722377067757568 : ℂ) / 225) * s5C) * u + (((16589927097052077142048768 : ℂ) / 45) + ((-15056137973398358267527168 : ℂ) / 135) * s5C)) * s5C_sq
+      linear_combination ((((-4060086272 : ℂ) / 84375) + ((221708288 : ℂ) / 28125) * s5C + ((1316356096 : ℂ) / 421875) * s5C ^ 2) * u ^ 15 + (((338924929024 : ℂ) / 16875) + ((-42417225728 : ℂ) / 9375) * s5C + ((-122714882048 : ℂ) / 84375) * s5C ^ 2) * u ^ 14 + (((-20142910078976 : ℂ) / 5625) + ((5973821095936 : ℂ) / 5625) * s5C + ((2745391382528 : ℂ) / 9375) * s5C ^ 2) * u ^ 13 + (((6100945519771648 : ℂ) / 16875) + ((-19287460984291328 : ℂ) / 140625) * s5C + ((-14086993470521344 : ℂ) / 421875) * s5C ^ 2) * u ^ 12 + (((-1959139042574467072 : ℂ) / 84375) + ((924387356712108032 : ℂ) / 84375) * s5C + ((333347220578369536 : ℂ) / 140625) * s5C ^ 2) * u ^ 11 + (((45787693967212544 : ℂ) / 45) + ((-645285456751099904 : ℂ) / 1125) * s5C + ((-609594369797783552 : ℂ) / 5625) * s5C ^ 2) * u ^ 10 + (((-13537748381614506770432 : ℂ) / 421875) + ((1712399306385818386432 : ℂ) / 84375) * s5C + ((6735124859509526233088 : ℂ) / 2109375) * s5C ^ 2) * u ^ 9 + (((63924573612158356553728 : ℂ) / 84375) + ((-41656895655147703631872 : ℂ) / 84375) * s5C + ((-24939767656498207916032 : ℂ) / 421875) * s5C ^ 2) * u ^ 8 + (((-8485515221325825703936 : ℂ) / 625) + ((47072258168753500454912 : ℂ) / 5625) * s5C + ((18136576085550061060096 : ℂ) / 28125) * s5C ^ 2) * u ^ 7 + (((5104273665799387378352128 : ℂ) / 28125) + ((-42377996558211846353453056 : ℂ) / 421875) * s5C + ((-1393483756846332692660224 : ℂ) / 421875) * s5C ^ 2) * u ^ 6 + (((-29615983773596466339119104 : ℂ) / 16875) + ((73188865499757605684248576 : ℂ) / 84375) * s5C + ((-191747272350290602360832 : ℂ) / 28125) * s5C ^ 2) * u ^ 5 + (((2702117186250057464152064 : ℂ) / 225) + ((-674113825345925120262144 : ℂ) / 125) * s5C + ((51696096943002009731072 : ℂ) / 225) * s5C ^ 2) * u ^ 4 + (((-106571681917477975150821376 : ℂ) / 1875) + ((400279573342407648291586048 : ℂ) / 16875) * s5C + ((-28294868721573889606418432 : ℂ) / 16875) * s5C ^ 2) * u ^ 3 + (((200741589348902822324731904 : ℂ) / 1125) + ((-238403098768703560544681984 : ℂ) / 3375) * s5C + ((22160029705118520847630336 : ℂ) / 3375) * s5C ^ 2) * u ^ 2 + (((-76104246485544811179802624 : ℂ) / 225) + ((29055543187722377067757568 : ℂ) / 225) * s5C + ((-3212627085629243053309952 : ℂ) / 225) * s5C ^ 2) * u + (((40312354659651219613548544 : ℂ) / 135) + ((-15056137973398358267527168 : ℂ) / 135) * s5C + ((1891485326301002362519552 : ℂ) / 135) * s5C ^ 2)) * s5C_sq
     rw [hPlc, hlc, mul_zero, zero_add] at hdiv
     exact hdiv.symm
   have h1 : (1 : ℂ) = 0 := by
@@ -339,12 +342,12 @@ private def R15_from_roots : List Z5_17 :=
 private lemma R15_coeffs_eq_from_roots : R15_coeffs_Z5 = R15_from_roots := by decide
 
 private lemma evalPolyC_R15_eq_R15_p (u : ℂ) : evalPolyC R15_coeffs_Z5 u = R15_p u := by
-  unfold R15_coeffs_Z5 evalPolyC R15_p s5C
+  unfold R15_coeffs_Z5 evalPolyC R15_p
   simp [List.foldr, Z5_17.toC_ofZ5, Z5.toC, Z5.toR]
   ring
 
 private lemma evalPolyC_A1_225 (u : ℂ) : evalPolyC A1_225_coeffs u = 225 * A1_p u := by
-  unfold A1_225_coeffs evalPolyC A1_p s5C
+  unfold A1_225_coeffs evalPolyC A1_p
   simp [List.foldr, Z5_17.toC_ofZ5, Z5.toC, Z5.toR]
   ring
 
@@ -383,7 +386,10 @@ private lemma orb15_sum80 (k : Fin 15) :
 
 -- Verify T_act (orb15_g k) p2C has coord 3 = 0 and squares = (orb15_u k, orb15_v k, orb15_w k)!
 private structure Q4Z5_17' where
-  c0 : Z5_17; c1 : Z5_17; c2 : Z5_17; c3 : Z5_17
+  c0 : Z5_17
+  c1 : Z5_17
+  c2 : Z5_17
+  c3 : Z5_17
   deriving DecidableEq
 
 private def Q4Z5_17'.qmul (a b : Q4Z5_17') : Q4Z5_17' :=
@@ -433,7 +439,7 @@ private lemma orb15_T_raw_toC (k : Fin 15) :
         simp [Q4Z5_17'.ofQ4Z5, Q4Z5_17'.toC4, Q4Z5.qconj, qconjC, G120_C, Q4Z5.toC4_eq, Q4Z5.coord,
           Z5_17.toC_ofZ5, Z5.toC_neg] <;> ring
     have hp2 : (⟨⟨0, 0, 2, 0⟩, ⟨-1, 1, 0, 0⟩, ⟨1, 1, 0, 0⟩, ⟨0, 0, 0, 0⟩⟩ : Q4Z5_17').toC4 = p2C := by
-      ext i; fin_cases i <;> simp [Q4Z5_17'.toC4, p2C_val, Z5_17.toC, Z5_17.toR, s5C, s17C] <;> ring
+      ext i; fin_cases i <;> simp [Q4Z5_17'.toC4, p2C_val, Z5_17.toC, Z5_17.toR] <;> ring
     rw [hg1, hg2, hp2, qmulC_smul_left, qmulC_smul_left, qmulC_smul_right]
     ext i; ring
   refine ⟨?_, ?_, ?_, ?_⟩
@@ -471,7 +477,8 @@ theorem case2B_mem_orbit2 {x : C3} (hsing : IsProjSingular (embed3 x))
     have hj := hsing_y.2.2 ⟨j.val, by omega⟩
     rw [S20_d_embed3 y j] at hj
     simp only [Matrix.mulVec, dotProduct, Matrix.transpose_apply, J_H3_mat, dvec, Fin.sum_univ_three,
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, Matrix.cons_val_two]
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, Matrix.cons_val_two, Matrix.tail_cons,
+      Pi.zero_apply]
     linear_combination hj
   have hdetT : (J_H3_mat y)ᵀ.det ≠ 0 := by rw [Matrix.det_transpose]; exact hdet_y
   have hdvec0 : dvec = 0 := by
@@ -494,9 +501,9 @@ theorem case2B_mem_orbit2 {x : C3} (hsing : IsProjSingular (embed3 x))
     rw [S20_H3_expanded] at hS
     rw [hJ10_expr] at hd6 hS
     have hfac1 : (J6_3 y - 1120000) * (J6_3 y - 1058560) = 0 := by
-      linear_combination (3 / 14960 : ℂ) * hd6
+      linear_combination (15 / 748 : ℂ) * hd6
     have hfac2 : (J6_3 y - 1150720) * (J6_3 y - 1058560) ^ 2 = 0 := by
-      linear_combination (9 / 14960 : ℂ) * hS
+      linear_combination (45 / 748 : ℂ) * hS
     rcases mul_eq_zero.mp hfac1 with hbad | hgood
     · have hj : J6_3 y = 1120000 := by linear_combination hbad
       rw [hj] at hfac2; norm_num at hfac2
@@ -504,7 +511,8 @@ theorem case2B_mem_orbit2 {x : C3} (hsing : IsProjSingular (embed3 x))
   have hJ10_eq : J10_3 y = 3856384000 := by rw [hJ10_expr, hJ6_eq]; norm_num
   -- Now eliminate v and solve for (u, v, w) = (y 0 ^ 2, y 1 ^ 2, y 2 ^ 2)
   set u := y 0 ^ 2; set v := y 1 ^ 2; set w := y 2 ^ 2
-  have hw_eq : w = 80 - u - v := by linear_combination hJ2_y
+  have hsum_y : u + v + w = 80 := hJ2_y
+  have hw_eq : w = 80 - u - v := by linear_combination hsum_y
   have hF6 : F6_p u v = 0 := by
     rw [F6_p_eq, ← hw_eq, ← J6_3_eq_uvw, hJ6_eq]; ring
   have hF10 : F10_p u v = 0 := by
@@ -544,7 +552,8 @@ theorem case2B_mem_orbit2 {x : C3} (hsing : IsProjSingular (embed3 x))
   have hw_k : w = (orb15_w k).toC := by
     have hsum80 := congrArg Z5_17.toC (orb15_sum80 k)
     rw [Z5_17.toC_add, Z5_17.toC_add, Z5_17.toC_ofInt] at hsum80
-    linear_combination hw_eq + hu_eq + hv_eq + hsum80
+    push_cast at hsum80
+    linear_combination hw_eq - hu_eq - hv_eq - hsum80
   -- Match y with T_act (orb15_g k) p2C up to one of the 8 sign flips in 2I × 2I!
   let q : C4 := T_act (orb15_g k).1 (orb15_g k).2 p2C
   obtain ⟨hq3, hq0sq, hq1sq, hq2sq⟩ := orb15_T_raw_spec k
@@ -646,12 +655,12 @@ private lemma line_singular_roots {y : ℂ} (hsing : IsProjSingular (embed3 ![1,
   rw [S20_line_factored] at hf0
   let A (t : ℂ) : ℂ := (187 / 6400000000 : ℂ) * (t ^ 2 - 4) ^ 2 * (4 * t ^ 2 - 1) ^ 2
   let C (t : ℂ) : ℂ := F3_p (t ^ 2) * G3_p (t ^ 2)
-  have hAC : A y * C y = 0 := by simpa [A, C, F3_p, G3_p, mul_assoc] using hf0
+  have hAC : A y * C y = 0 := by unfold A C F3_p G3_p; linear_combination hf0
   by_cases hA0 : A y = 0
   · have hfac : (y - 2) * (y + 2) * (2 * y - 1) * (2 * y + 1) = 0 := by
       have hsq : ((y - 2) * (y + 2) * (2 * y - 1) * (2 * y + 1)) ^ 2 = 0 := by
         unfold A at hA0; linear_combination (6400000000 / 187 : ℂ) * hA0
-      exact pow_eq_zero hsq
+      exact c_eq_zero_of_pow_eq_zero hsq
     rcases mul_eq_zero.mp hfac with h123 | h4
     · rcases mul_eq_zero.mp h123 with h12 | h3
       · rcases mul_eq_zero.mp h12 with h1 | h2
@@ -667,9 +676,10 @@ private lemma line_singular_roots {y : ℂ} (hsing : IsProjSingular (embed3 ![1,
     let C' (t : ℂ) : ℂ := 2 * t * (F3_d (t ^ 2) * G3_p (t ^ 2) + F3_p (t ^ 2) * G3_d (t ^ 2))
     have hL : HasDerivAt (fun t => S20 (embed3 ![1, t, 0])) (S20_d 1 (embed3 ![1, y, 0])) y := by
       have h := hasDerivAt_S20 (embed3 ![1, y, 0]) 1
-      have hupd : (fun t => upd (embed3 ![1, y, 0]) 1 t) = fun t => embed3 ![1, t, 0] := by
-        ext t i; fin_cases i <;> simp [upd, embed3, Function.update]
-      rw [hupd] at h
+      have hupd : (fun t => S20 (upd (embed3 ![1, y, 0]) 1 t)) = fun t => S20 (embed3 ![1, t, 0]) :=
+        funext fun t => congrArg S20 (by ext i; fin_cases i <;> simp [upd, embed3, Function.update])
+      have hy1 : embed3 ![1, y, 0] 1 = y := rfl
+      rw [hupd, hy1] at h
       exact h
     have hR : HasDerivAt (fun t => A t * C t) (A' y * C y + A y * C' y) y := by
       have hdA : HasDerivAt A (A' y) y := by
@@ -748,7 +758,7 @@ theorem case2C_mem_orbit1 {x : C3} (hsing : IsProjSingular (embed3 x))
         rw [this, T_act_smul]; ext l; simp [qnegC]
       rw [hqneg] at hinv_b
       have hpos : T_act (gconj g.1) (gconj g.2) (G120_C idx_j) = qnegC (V60_C (R15_idx i)) := by
-        ext l; have := congrFun hinv_b l; simp only [qnegC] at this ⊢; linear_combination -this
+        ext l; have := congrFun hinv_b l; simp only [qnegC] at this ⊢; linear_combination this
       rw [hpos]
       have hd : qdotC (qnegC (V60_C (R15_idx i))) (embed3 x) = -qdot3 (R15_C i) x := by
         rw [qdot3_R15_eq_qdotC]; unfold qdotC qnegC; ring
@@ -771,7 +781,7 @@ theorem case2C_mem_orbit1 {x : C3} (hsing : IsProjSingular (embed3 x))
         rw [this, T_act_smul]; ext l; simp [qnegC]
       rw [hqneg] at hinv_b
       have hpos : T_act (gconj g.1) (gconj g.2) (G120_C idx_k) = qnegC (G120_C idx_k) := by
-        ext l; have := congrFun hinv_b l; simp only [qnegC] at this ⊢; linear_combination -this
+        ext l; have := congrFun hinv_b l; simp only [qnegC] at this ⊢; linear_combination this
       rw [hpos]
       have hd : qdotC (qnegC (G120_C idx_k)) (embed3 x) = -qdotC (G120_C idx_k) (embed3 x) := by
         unfold qdotC qnegC; ring
@@ -804,23 +814,25 @@ theorem case2C_mem_orbit1 {x : C3} (hsing : IsProjSingular (embed3 x))
   have hroots := line_singular_roots hsing_y
   -- Show embed3 ![1, y, 0] is projectively in the 2I × 2I-orbit of p1C, then pull back by g⁻¹!
   have hmem_p1 : ∃ a b : Fin 120, ProjEq (embed3 ![1, y, 0]) (T_act a b p1C) := by
-    rcases hroots with rfl | rfl | rfl | rfl
-    · refine ⟨idx_1, idx_1, 1, one_ne_zero, fun l => ?_⟩
+    rcases hroots with hy | hy | hy | hy
+    · rw [hy]; refine ⟨idx_1, idx_1, 1, one_ne_zero, fun l => ?_⟩
       rw [T_act_id]; fin_cases l <;> simp [embed3, p1C_val]
-    · refine ⟨idx_j, idx_j, 1, one_ne_zero, fun l => ?_⟩
+    · rw [hy]; refine ⟨idx_j, idx_j, 1, one_ne_zero, fun l => ?_⟩
       unfold T_act; rw [G120_C_idx_j]
       fin_cases l <;> simp [embed3, qmulC, qconjC, p1C_val]
-    · refine ⟨idx_k, idx_j, 1 / 2, by norm_num, fun l => ?_⟩
+    · rw [hy]; refine ⟨idx_k, idx_j, 1 / 2, by norm_num, fun l => ?_⟩
       unfold T_act; rw [G120_C_idx_k, G120_C_idx_j]
       fin_cases l <;> simp [embed3, qmulC, qconjC, p1C_val] <;> norm_num
-    · refine ⟨idx_i, idx_neg1, 1 / 2, by norm_num, fun l => ?_⟩
+    · rw [hy]; refine ⟨idx_i, idx_neg1, 1 / 2, by norm_num, fun l => ?_⟩
       unfold T_act; rw [G120_C_idx_i, G120_C_idx_neg1]
       fin_cases l <;> simp [embed3, qmulC, qconjC, p1C_val] <;> norm_num
   rcases hmem_p1 with ⟨a, b, hab⟩
   have hzx : ProjEq (embed3 x) (T_act (gmul (gconj g.1) a) (gmul (gconj g.2) b) p1C) := by
     have h1 : ProjEq z (T_act a b p1C) := hpeq_zy.trans hab
     have h2 := ProjEq_T_act (u := gconj g.1) (v := gconj g.2) h1
-    simpa [z, T_act_inv, T_act_comp] using h2
+    dsimp only [z] at h2
+    rw [T_act_inv, T_act_comp] at h2
+    exact h2
   have hmk : mkProj (embed3 x) = mkProj (T_act (gmul (gconj g.1) a) (gmul (gconj g.2) b) p1C) :=
     mkProj_eq_iff.mpr hzx
   rw [hmk]
