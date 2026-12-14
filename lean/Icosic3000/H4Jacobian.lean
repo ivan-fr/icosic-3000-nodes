@@ -81,7 +81,7 @@ lemma J_H4_det_eq_zero_of_singular {x : C4} (hx : IsProjSingular x) :
     unfold S20_d at h0
     simp only [J_H4_mat, I2_d, a, b]
     linear_combination h0
-  rw [Matrix.det_fin_four]
+  rw [det_fin_four]
   simp only [hdep 0, hdep 1, hdep 2, hdep 3]
   ring
 
@@ -173,7 +173,7 @@ lemma J_H4_det_y0_ne_zero : (J_H4_mat y0_C).det ≠ 0 := by
     have hr3 : ∀ j : Fin 4, (J_H4_y0_Z5 3 j).toC = (4 : ℂ) ^ 30 * J_H4_mat y0_C 3 j := fun j => by
       simp only [J_H4_y0_Z5, J_H4_mat, P30_d, Pk_d, Z5.toC_smul, sum_pow_d_Z5_toC 30 (by omega)]
       push_cast; ring
-    rw [Matrix.det_fin_four]
+    rw [det_fin_four]
     unfold det4_Z5
     simp only [Z5.toC_add, Z5.toC_sub, Z5.toC_mul, hr0, hr1, hr2, hr3]
     ring

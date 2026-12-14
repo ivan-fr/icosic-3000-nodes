@@ -969,8 +969,8 @@ lemma refl3Mat_det (i : Fin 15) : (refl3Mat i).det = -1 := by
   have hr := R15_qnorm2 i
   unfold qdot3 at hr
   rw [Matrix.det_fin_three]
-  simp only [refl3Mat]
-  linear_combination (-2 + 4 * (R15_C i 0 ^ 2 + R15_C i 1 ^ 2 + R15_C i 2 ^ 2)) * hr
+  simp only [refl3Mat, Fin.reduceEq, ↓reduceIte]
+  linear_combination -2 * hr
 
 lemma refl3_on_mirror (i : Fin 15) (x : C3) (h : qdot3 (R15_C i) x = 0) :
     refl3 i x = x := by
@@ -984,9 +984,9 @@ lemma refl3_invol (i : Fin 15) (x : C3) : refl3 i (refl3 i x) = x := by
   have hr := R15_qnorm2 i
   unfold qdot3 at hr
   ext j; fin_cases j
-  · simp [refl3, qdot3]; linear_combination -2 * (R15_C i 0 * x 0 + R15_C i 1 * x 1 + R15_C i 2 * x 2) * R15_C i 0 * hr
-  · simp [refl3, qdot3]; linear_combination -2 * (R15_C i 0 * x 0 + R15_C i 1 * x 1 + R15_C i 2 * x 2) * R15_C i 1 * hr
-  · simp [refl3, qdot3]; linear_combination -2 * (R15_C i 0 * x 0 + R15_C i 1 * x 1 + R15_C i 2 * x 2) * R15_C i 2 * hr
+  · simp [refl3, qdot3]; linear_combination 4 * (R15_C i 0 * x 0 + R15_C i 1 * x 1 + R15_C i 2 * x 2) * R15_C i 0 * hr
+  · simp [refl3, qdot3]; linear_combination 4 * (R15_C i 0 * x 0 + R15_C i 1 * x 1 + R15_C i 2 * x 2) * R15_C i 1 * hr
+  · simp [refl3, qdot3]; linear_combination 4 * (R15_C i 0 * x 0 + R15_C i 1 * x 1 + R15_C i 2 * x 2) * R15_C i 2 * hr
 
 private def r15_refl_perm_arr : Array (Array (Fin 15)) := #[
   #[⟨0, by decide⟩, ⟨1, by decide⟩, ⟨3, by decide⟩, ⟨2, by decide⟩, ⟨5, by decide⟩, ⟨4, by decide⟩, ⟨7, by decide⟩, ⟨6, by decide⟩, ⟨9, by decide⟩, ⟨8, by decide⟩, ⟨11, by decide⟩, ⟨10, by decide⟩, ⟨13, by decide⟩, ⟨12, by decide⟩, ⟨14, by decide⟩],

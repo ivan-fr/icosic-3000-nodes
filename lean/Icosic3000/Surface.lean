@@ -1,4 +1,5 @@
 import Icosic3000.Q5
+import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
@@ -29,8 +30,8 @@ open Complex Matrix BigOperators
 
 /-! ### 1. Basic `H₄`-invariant polynomials and the icosic surface `S₂₀` -/
 
-def c1_val : ℂ := (2428637 : ℂ) / 168000
-def c2_val : ℂ := (1381956502201 : ℂ) / 51200000000
+noncomputable def c1_val : ℂ := (2428637 : ℂ) / 168000
+noncomputable def c2_val : ℂ := (1381956502201 : ℂ) / 51200000000
 
 def I2 (x : C4) : ℂ := qnorm2C x
 
@@ -112,11 +113,11 @@ theorem S20_homog (c : ℂ) (x : C4) : S20 (fun i => c * x i) = c ^ 20 * S20 x :
 lemma Pk_d_homog (k : ℕ) (hk : 1 ≤ k) (j : Fin 4) (c : ℂ) (x : C4) :
     Pk_d k j (fun i => c * x i) = c ^ (k - 1) * Pk_d k j x := by
   unfold Pk_d
-  have : (k : ℂ) * ∑ i : Fin 60, (qdotC (V60_C i) (fun m => c * x m)) ^ (k - 1) * V60_C i j =
-      (k : ℂ) * ∑ i : Fin 60, c ^ (k - 1) * ((qdotC (V60_C i) x) ^ (k - 1) * V60_C i j) := by
-    congr 1; refine Finset.sum_congr rfl fun i _ => ?_
+  have hsum : (∑ i : Fin 60, (qdotC (V60_C i) (fun m => c * x m)) ^ (k - 1) * V60_C i j) =
+      ∑ i : Fin 60, c ^ (k - 1) * ((qdotC (V60_C i) x) ^ (k - 1) * V60_C i j) := by
+    refine Finset.sum_congr rfl fun i _ => ?_
     rw [qdotC_smul_right, mul_pow]; ring
-  rw [this, ← Finset.mul_sum]; ring
+  rw [hsum, ← Finset.mul_sum]; ring
 
 lemma S20_d_homog (j : Fin 4) (c : ℂ) (x : C4) :
     S20_d j (fun i => c * x i) = c ^ 19 * S20_d j x := by
@@ -127,13 +128,11 @@ lemma S20_d_homog (j : Fin 4) (c : ℂ) (x : C4) :
 lemma Pk_dd_homog (k : ℕ) (j l : Fin 4) (c : ℂ) (x : C4) :
     Pk_dd k j l (fun i => c * x i) = c ^ (k - 2) * Pk_dd k j l x := by
   unfold Pk_dd
-  have : ((k * (k - 1) : ℕ) : ℂ) *
-        ∑ i : Fin 60, (qdotC (V60_C i) (fun m => c * x m)) ^ (k - 2) * V60_C i j * V60_C i l =
-      ((k * (k - 1) : ℕ) : ℂ) *
-        ∑ i : Fin 60, c ^ (k - 2) * ((qdotC (V60_C i) x) ^ (k - 2) * V60_C i j * V60_C i l) := by
-    congr 1; refine Finset.sum_congr rfl fun i _ => ?_
+  have hsum : (∑ i : Fin 60, (qdotC (V60_C i) (fun m => c * x m)) ^ (k - 2) * V60_C i j * V60_C i l) =
+      ∑ i : Fin 60, c ^ (k - 2) * ((qdotC (V60_C i) x) ^ (k - 2) * V60_C i j * V60_C i l) := by
+    refine Finset.sum_congr rfl fun i _ => ?_
     rw [qdotC_smul_right, mul_pow]; ring
-  rw [this, ← Finset.mul_sum]; ring
+  rw [hsum, ← Finset.mul_sum]; ring
 
 lemma S20_dd_homog (j l : Fin 4) (c : ℂ) (x : C4) :
     S20_dd j l (fun i => c * x i) = c ^ 18 * S20_dd j l x := by
@@ -145,12 +144,14 @@ lemma S20_dd_homog (j l : Fin 4) (c : ℂ) (x : C4) :
 lemma euler_Pk_d (k : ℕ) (hk : 1 ≤ k) (x : C4) :
     ∑ j : Fin 4, Pk_d k j x * x j = (k : ℂ) * Pk k x := by
   unfold Pk_d Pk
-  simp_rw [mul_assoc, ← Finset.mul_sum]
-  congr 1
-  simp_rw [Finset.sum_mul]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  have h4 : ∑ j : Fin 4, (qdotC (V60_C i) x) ^ (k - 1) * (V60_C i j * x j) =
+  have h1 : ∑ j : Fin 4, ((k : ℂ) * ∑ i : Fin 60, (qdotC (V60_C i) x) ^ (k - 1) * V60_C i j) * x j =
+      (k : ℂ) * ∑ j : Fin 4, ∑ i : Fin 60, (qdotC (V60_C i) x) ^ (k - 1) * V60_C i j * x j := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [mul_assoc, Finset.sum_mul]
+  rw [h1, Finset.sum_comm]
+  refine congrArg ((k : ℂ) * ·) (Finset.sum_congr rfl fun i _ => ?_)
+  have h4 : ∑ j : Fin 4, (qdotC (V60_C i) x) ^ (k - 1) * V60_C i j * x j =
       (qdotC (V60_C i) x) ^ (k - 1) * qdotC (V60_C i) x := by
     simp [Fin.sum_univ_four, qdotC]; ring
   rw [h4, ← pow_succ, Nat.sub_add_cancel hk]
@@ -159,13 +160,16 @@ lemma euler_Pk_dd (k : ℕ) (hk : 2 ≤ k) (j : Fin 4) (x : C4) :
     ∑ l : Fin 4, Pk_dd k j l x * x l = ((k - 1 : ℕ) : ℂ) * Pk_d k j x := by
   unfold Pk_dd Pk_d
   have hcast : ((k * (k - 1) : ℕ) : ℂ) = ((k - 1 : ℕ) : ℂ) * (k : ℂ) := by push_cast; ring
-  rw [hcast]
-  simp_rw [mul_assoc, ← Finset.mul_sum]
-  congr 1; congr 1
-  simp_rw [Finset.sum_mul]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  have h4 : ∑ l : Fin 4, (qdotC (V60_C i) x) ^ (k - 2) * (V60_C i j * (V60_C i l * x l)) =
+  have h1 : ∑ l : Fin 4, (((k * (k - 1) : ℕ) : ℂ) *
+        ∑ i : Fin 60, (qdotC (V60_C i) x) ^ (k - 2) * V60_C i j * V60_C i l) * x l =
+      ((k - 1 : ℕ) : ℂ) * ((k : ℂ) *
+        ∑ l : Fin 4, ∑ i : Fin 60, (qdotC (V60_C i) x) ^ (k - 2) * V60_C i j * V60_C i l * x l) := by
+    rw [hcast, Finset.mul_sum, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun l _ => ?_
+    rw [mul_assoc, mul_assoc, Finset.sum_mul]
+  rw [h1, Finset.sum_comm]
+  refine congrArg (((k - 1 : ℕ) : ℂ) * ((k : ℂ) * ·)) (Finset.sum_congr rfl fun i _ => ?_)
+  have h4 : ∑ l : Fin 4, (qdotC (V60_C i) x) ^ (k - 2) * V60_C i j * V60_C i l * x l =
       (qdotC (V60_C i) x) ^ (k - 2) * qdotC (V60_C i) x * V60_C i j := by
     simp [Fin.sum_univ_four, qdotC]; ring
   rw [h4, ← pow_succ]
@@ -385,7 +389,10 @@ lemma T_mat_mul_transpose (u v : Fin 120) :
   simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.one_apply]
   have h1 : ∑ k : Fin 4, T_mat u v i k * T_mat u v j k =
       qdotC (T_act (gconj u) (gconj v) (stdBasis i)) (T_act (gconj u) (gconj v) (stdBasis j)) := by
-    simp only [T_mat_transpose, T_mat, qdotC, Fin.sum_univ_four]
+    simp only [Fin.sum_univ_four, qdotC]
+    rw [T_mat_transpose u v i 0, T_mat_transpose u v i 1, T_mat_transpose u v i 2, T_mat_transpose u v i 3,
+        T_mat_transpose u v j 0, T_mat_transpose u v j 1, T_mat_transpose u v j 2, T_mat_transpose u v j 3]
+    rfl
   rw [h1, qdotC_T_act_both]
   fin_cases i <;> fin_cases j <;> simp [qdotC, stdBasis]
 
@@ -393,7 +400,7 @@ lemma T_mat_transpose_mul (u v : Fin 120) :
     (T_mat u v)ᵀ * T_mat u v = 1 := by
   have h := T_mat_mul_transpose (gconj u) (gconj v)
   have htr : T_mat (gconj u) (gconj v) = (T_mat u v)ᵀ := by
-    ext i j; simp [Matrix.transpose_apply, T_mat_transpose]
+    ext i j; rw [Matrix.transpose_apply, T_mat_transpose]
   rw [htr, Matrix.transpose_transpose] at h
   exact h
 
@@ -532,16 +539,22 @@ lemma Pk_d_even_T_act (m : ℕ) (hm : 1 ≤ m) (u v : Fin 120) (x : C4) (j : Fin
         change G120_C (gmul (gmul (gconj u) i) v) = _
         unfold T_act
         rw [G120_C_gmul, G120_C_gmul, G120_C_gconj, G120_C_gconj, qconjC_qconj]
-      rw [qdotC_T_act, ← he, he, T_act_inv]
-      have hback : T_act u v (T_act (gconj u) (gconj v) (G120_C i)) = G120_C i := by
-        rw [T_act_comp, gmul_gconj_right, gmul_gconj_right, T_act_id]
-      rw [hback]
+      have hback : T_act u v (G120_C (e i)) = G120_C i := by
+        rw [he, T_act_comp, gmul_gconj_right, gmul_gconj_right, T_act_id]
+      rw [qdotC_T_act, ← he, hback]
     rw [hsum]
-    simp_rw [T_act_eq_mulVec, Finset.mul_sum]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    rw [Finset.mul_sum, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun i _ => by ring
+    have hpull : ((2 * m : ℕ) : ℂ) * ∑ i : Fin 120, (qdotC (G120_C i) x) ^ (2 * m - 1) * T_act u v (G120_C i) j =
+        ∑ k : Fin 4, T_mat u v j k * (((2 * m : ℕ) : ℂ) * ∑ i : Fin 120, (qdotC (G120_C i) x) ^ (2 * m - 1) * G120_C i k) := by
+      have hexp : ∀ i : Fin 120,
+          (qdotC (G120_C i) x) ^ (2 * m - 1) * T_act u v (G120_C i) j =
+            ∑ k : Fin 4, T_mat u v j k * ((qdotC (G120_C i) x) ^ (2 * m - 1) * G120_C i k) := fun i => by
+        rw [T_act_eq_mulVec, Finset.mul_sum]; refine Finset.sum_congr rfl fun k _ => by ring
+      simp_rw [hexp]
+      rw [Finset.sum_comm, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun k _ => ?_
+      rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun i _ => by ring
+    exact hpull
   linear_combination h2 / 2
 
 lemma S20_d_T_act (u v : Fin 120) (x : C4) (j : Fin 4) :
@@ -618,28 +631,21 @@ lemma Pk_dd_even_T_act (m : ℕ) (hm : 1 ≤ m) (u v : Fin 120) (x : C4) (j l : 
         change G120_C (gmul (gmul (gconj u) i) v) = _
         unfold T_act
         rw [G120_C_gmul, G120_C_gmul, G120_C_gconj, G120_C_gconj, qconjC_qconj]
-      rw [qdotC_T_act, ← he, he]
-      have hback : T_act u v (T_act (gconj u) (gconj v) (G120_C i)) = G120_C i := by
-        rw [T_act_comp, gmul_gconj_right, gmul_gconj_right, T_act_id]
-      rw [hback]
+      have hback : T_act u v (G120_C (e i)) = G120_C i := by
+        rw [he, T_act_comp, gmul_gconj_right, gmul_gconj_right, T_act_id]
+      rw [qdotC_T_act, ← he, hback]
     rw [hsum]
-    simp_rw [T_act_eq_mulVec]
-    -- Expand finite sums over Fin 4 and pull out the Fin 120 sum
     have hexp : ∀ i : Fin 120,
-        (qdotC (G120_C i) x) ^ (2 * m - 2) *
-            (∑ a : Fin 4, T_mat u v j a * G120_C i a) *
-            (∑ b : Fin 4, T_mat u v l b * G120_C i b) =
+        (qdotC (G120_C i) x) ^ (2 * m - 2) * T_act u v (G120_C i) j * T_act u v (G120_C i) l =
         ∑ a : Fin 4, ∑ b : Fin 4,
-          T_mat u v j a * ((qdotC (G120_C i) x) ^ (2 * m - 2) * G120_C i a * G120_C i b) * T_mat u v l b := by
-      intro i; simp only [Fin.sum_univ_four]; ring
+          T_mat u v j a * ((qdotC (G120_C i) x) ^ (2 * m - 2) * G120_C i a * G120_C i b) * T_mat u v l b := fun i => by
+      rw [T_act_eq_mulVec, T_act_eq_mulVec]; simp only [Fin.sum_univ_four]; ring
     simp_rw [hexp]
-    rw [Finset.sum_comm]
-    simp_rw [Finset.mul_sum]
+    rw [Finset.sum_comm, Finset.mul_sum]
     refine Finset.sum_congr rfl fun a _ => ?_
-    rw [Finset.sum_comm]
-    simp_rw [Finset.mul_sum]
+    rw [Finset.sum_comm, Finset.mul_sum]
     refine Finset.sum_congr rfl fun b _ => ?_
-    rw [Finset.sum_mul, Finset.mul_sum, Finset.mul_sum]
+    rw [Finset.mul_sum, Finset.sum_mul, Finset.mul_sum, Finset.mul_sum]
     refine Finset.sum_congr rfl fun i _ => by ring
   linear_combination h2 / 2
 
@@ -659,6 +665,7 @@ lemma Hess4_T_act (u v : Fin 120) (x : C4) :
     Pk_d_even_T_act 6 (by omega), Pk_d_even_T_act 6 (by omega),
     P12_T_act, I2_T_act, T_act_eq_mulVec, T_act_eq_mulVec, hδ]
   simp only [Fin.sum_univ_four]
+  simp only [Fin.reduceEq, ↓reduceIte]
   ring
 
 /-! ### 6. Reflections across `H₄` mirrors `w · x = 0` -/
@@ -682,28 +689,44 @@ lemma qdotC_reflC (w : Fin 60) (a x : C4) :
     qdotC a (reflC w x) = qdotC (reflC w a) x := by
   unfold reflC qdotC; ring
 
+lemma det_fin_four (M : Matrix (Fin 4) (Fin 4) ℂ) :
+    M.det =
+      M 0 0 * (M 1 1 * (M 2 2 * M 3 3 - M 2 3 * M 3 2)
+        - M 1 2 * (M 2 1 * M 3 3 - M 2 3 * M 3 1)
+        + M 1 3 * (M 2 1 * M 3 2 - M 2 2 * M 3 1))
+      - M 0 1 * (M 1 0 * (M 2 2 * M 3 3 - M 2 3 * M 3 2)
+        - M 1 2 * (M 2 0 * M 3 3 - M 2 3 * M 3 0)
+        + M 1 3 * (M 2 0 * M 3 2 - M 2 2 * M 3 0))
+      + M 0 2 * (M 1 0 * (M 2 1 * M 3 3 - M 2 3 * M 3 1)
+        - M 1 1 * (M 2 0 * M 3 3 - M 2 3 * M 3 0)
+        + M 1 3 * (M 2 0 * M 3 1 - M 2 1 * M 3 0))
+      - M 0 3 * (M 1 0 * (M 2 1 * M 3 2 - M 2 2 * M 3 1)
+        - M 1 1 * (M 2 0 * M 3 2 - M 2 2 * M 3 0)
+        + M 1 2 * (M 2 0 * M 3 1 - M 2 1 * M 3 0)) := by
+  rw [Matrix.det_succ_row_zero]
+  simp only [Fin.sum_univ_four, Matrix.det_fin_three, Matrix.submatrix_apply, Fin.succAbove]
+  norm_num
+  ring
+
 lemma reflC_invol (w : Fin 60) (x : C4) : reflC w (reflC w x) = x := by
   have hw := V60_qnorm2C w
   unfold qnorm2C qdotC at hw
   ext i; fin_cases i
   · simp [reflC, qdotC]
-    linear_combination -2 * (V60_C w 0 * x 0 + V60_C w 1 * x 1 + V60_C w 2 * x 2 + V60_C w 3 * x 3) * V60_C w 0 * hw
+    linear_combination 4 * (V60_C w 0 * x 0 + V60_C w 1 * x 1 + V60_C w 2 * x 2 + V60_C w 3 * x 3) * V60_C w 0 * hw
   · simp [reflC, qdotC]
-    linear_combination -2 * (V60_C w 0 * x 0 + V60_C w 1 * x 1 + V60_C w 2 * x 2 + V60_C w 3 * x 3) * V60_C w 1 * hw
+    linear_combination 4 * (V60_C w 0 * x 0 + V60_C w 1 * x 1 + V60_C w 2 * x 2 + V60_C w 3 * x 3) * V60_C w 1 * hw
   · simp [reflC, qdotC]
-    linear_combination -2 * (V60_C w 0 * x 0 + V60_C w 1 * x 1 + V60_C w 2 * x 2 + V60_C w 3 * x 3) * V60_C w 2 * hw
+    linear_combination 4 * (V60_C w 0 * x 0 + V60_C w 1 * x 1 + V60_C w 2 * x 2 + V60_C w 3 * x 3) * V60_C w 2 * hw
   · simp [reflC, qdotC]
-    linear_combination -2 * (V60_C w 0 * x 0 + V60_C w 1 * x 1 + V60_C w 2 * x 2 + V60_C w 3 * x 3) * V60_C w 3 * hw
+    linear_combination 4 * (V60_C w 0 * x 0 + V60_C w 1 * x 1 + V60_C w 2 * x 2 + V60_C w 3 * x 3) * V60_C w 3 * hw
 
 lemma reflMat_det (w : Fin 60) : (reflMat w).det = -1 := by
   have hw := V60_qnorm2C w
   unfold qnorm2C qdotC at hw
-  rw [Matrix.det_fin_four]
-  simp only [reflMat]
-  linear_combination
-    (-2 + 4 * (V60_C w 0 ^ 2 + V60_C w 1 ^ 2 + V60_C w 2 ^ 2 + V60_C w 3 ^ 2)
-      - 8 * (V60_C w 0 ^ 2 * V60_C w 1 ^ 2 + V60_C w 0 ^ 2 * V60_C w 2 ^ 2 + V60_C w 0 ^ 2 * V60_C w 3 ^ 2
-        + V60_C w 1 ^ 2 * V60_C w 2 ^ 2 + V60_C w 1 ^ 2 * V60_C w 3 ^ 2 + V60_C w 2 ^ 2 * V60_C w 3 ^ 2)) * hw
+  rw [det_fin_four]
+  simp only [reflMat, Fin.reduceEq, ↓reduceIte]
+  linear_combination -2 * hw
 
 lemma reflC_on_mirror (w : Fin 60) (x : C4) (h : qdotC (V60_C w) x = 0) :
     reflC w x = x := by
@@ -776,13 +799,21 @@ lemma Pk_d_even_reflC (m : ℕ) (hm : 1 ≤ m) (w : Fin 60) (x : C4) (j : Fin 4)
       have he : G120_C (e i) = reflC w (G120_C i) := by
         change G120_C (gneg (gmul (gmul w120 (gconj i)) w120)) = _
         rw [G120_C_gneg, G120_C_gmul, G120_C_gmul, G120_C_gconj, hw120, ← reflC_eq_qrefl]
-      rw [qdotC_reflC, ← he, he, reflC_invol]
+      have hback : reflC w (G120_C (e i)) = G120_C i := by rw [he, reflC_invol]
+      rw [qdotC_reflC, ← he, hback]
     rw [hsum]
-    simp_rw [reflC_eq_mulVec, Finset.mul_sum]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    rw [Finset.mul_sum, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun i _ => by ring
+    have hpull : ((2 * m : ℕ) : ℂ) * ∑ i : Fin 120, (qdotC (G120_C i) x) ^ (2 * m - 1) * reflC w (G120_C i) j =
+        ∑ k : Fin 4, reflMat w j k * (((2 * m : ℕ) : ℂ) * ∑ i : Fin 120, (qdotC (G120_C i) x) ^ (2 * m - 1) * G120_C i k) := by
+      have hexp : ∀ i : Fin 120,
+          (qdotC (G120_C i) x) ^ (2 * m - 1) * reflC w (G120_C i) j =
+            ∑ k : Fin 4, reflMat w j k * ((qdotC (G120_C i) x) ^ (2 * m - 1) * G120_C i k) := fun i => by
+        rw [reflC_eq_mulVec, Finset.mul_sum]; refine Finset.sum_congr rfl fun k _ => by ring
+      simp_rw [hexp]
+      rw [Finset.sum_comm, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun k _ => ?_
+      rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun i _ => by ring
+    exact hpull
   linear_combination h2 / 2
 
 /-! ### 7. Projective equivalence, `Proj3`, `IsProjSingular`, `IsA1Node`, `IsRealConicalA1Node` -/
@@ -890,7 +921,7 @@ lemma IsA1Node_of_chart0 {x : C4} (hsing : IsProjSingular x) (hx0 : x 0 ≠ 0)
     have h4 : ∑ l : Fin 4, S20_dd (Fin.succAbove 0 i) l x * z l =
         S20_dd (Fin.succAbove 0 i) 0 x * z 0 +
           ∑ j : Fin 3, S20_dd (Fin.succAbove 0 i) (Fin.succAbove 0 j) x * z (Fin.succAbove 0 j) := by
-      simp [Fin.sum_univ_four, Fin.sum_univ_three, Fin.succAbove]
+      simp [Fin.sum_univ_four, Fin.sum_univ_three, Fin.succAbove]; ring
     change ∑ l : Fin 4, S20_dd (Fin.succAbove 0 i) l x * z l = 0 at hi
     rw [h4, hz0, mul_zero, zero_add] at hi
     exact hi
@@ -906,11 +937,78 @@ lemma IsA1Node_of_chart0 {x : C4} (hsing : IsProjSingular x) (hx0 : x 0 ≠ 0)
   · exact sub_eq_zero.mp (congrFun hz3_zero 1)
   · exact sub_eq_zero.mp (congrFun hz3_zero 2)
 
+private lemma exists_mulVec3_eq_zero_of_det_zero (M : Matrix (Fin 3) (Fin 3) ℂ) (hdet : M.det = 0) :
+    ∃ y : Fin 3 → ℂ, y ≠ 0 ∧ M.mulVec y = 0 := by
+  let col (j : Fin 3) : Fin 3 → ℂ := fun i => M.adjugate i j
+  have hmul : ∀ j : Fin 3, M.mulVec (col j) = 0 := fun j => by
+    have h := congrFun (congrFun (Matrix.mul_adjugate M) ·) j
+    ext i
+    have hi := congrFun (congrFun (Matrix.mul_adjugate M) i) j
+    rw [hdet, zero_smul] at hi
+    simpa [Matrix.mulVec, dotProduct, Matrix.mul_apply, col] using hi
+  by_cases hc0 : col 0 ≠ 0
+  · exact ⟨col 0, hc0, hmul 0⟩
+  by_cases hc1 : col 1 ≠ 0
+  · exact ⟨col 1, hc1, hmul 1⟩
+  by_cases hc2 : col 2 ≠ 0
+  · exact ⟨col 2, hc2, hmul 2⟩
+  push_neg at hc0 hc1 hc2
+  -- All 2×2 minors vanish: check if M = 0
+  by_cases hM0 : ∀ r c : Fin 3, M r c = 0
+  · refine ⟨![1, 0, 0], fun h => by have := congrFun h 0; norm_num at this, ?_⟩
+    ext i; simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, hM0]
+  push_neg at hM0
+  rcases hM0 with ⟨r, c, hrc⟩
+  -- Every 2×2 minor vanishes because M.adjugate = 0
+  have hadj : ∀ i j : Fin 3, M.adjugate i j = 0 := fun i j => by
+    fin_cases j
+    · exact congrFun hc0 i
+    · exact congrFun hc1 i
+    · exact congrFun hc2 i
+  have hminor : ∀ r1 r2 c1 c2 : Fin 3, M r1 c1 * M r2 c2 = M r1 c2 * M r2 c1 := by
+    intro r1 r2 c1 c2
+    by_cases hr : r1 = r2
+    · subst hr; ring
+    by_cases hc : c1 = c2
+    · subst hc; ring
+    -- The remaining row r3 and column c3 give ± M.adjugate c3 r3 = 0
+    have h00 := hadj 0 0; have h01 := hadj 0 1; have h02 := hadj 0 2
+    have h10 := hadj 1 0; have h11 := hadj 1 1; have h12 := hadj 1 2
+    have h20 := hadj 2 0; have h21 := hadj 2 1; have h22 := hadj 2 2
+    simp only [Matrix.adjugate_apply, Matrix.det_fin_three, Matrix.updateRow_apply,
+      Pi.single_apply, Fin.reduceEq, ↓reduceIte] at h00 h01 h02 h10 h11 h12 h20 h21 h22
+    fin_cases r1 <;> fin_cases r2 <;> fin_cases c1 <;> fin_cases c2 <;>
+      first
+      | contradiction
+      | linear_combination h00 | linear_combination -h00
+      | linear_combination h01 | linear_combination -h01
+      | linear_combination h02 | linear_combination -h02
+      | linear_combination h10 | linear_combination -h10
+      | linear_combination h11 | linear_combination -h11
+      | linear_combination h12 | linear_combination -h12
+      | linear_combination h20 | linear_combination -h20
+      | linear_combination h21 | linear_combination -h21
+      | linear_combination h22 | linear_combination -h22
+  let c' : Fin 3 := if c = 0 then 1 else 0
+  have hcc' : c' ≠ c := by fin_cases c <;> decide
+  let y : Fin 3 → ℂ := fun j => if j = c then -M r c' else if j = c' then M r c else 0
+  refine ⟨y, ?_, ?_⟩
+  · intro hy0
+    have := congrFun hy0 c'
+    simp [y, hcc'] at this
+    exact hrc this
+  · ext i
+    simp only [Matrix.mulVec, dotProduct, y, Fin.sum_univ_three]
+    fin_cases c <;> simp only [c', Fin.reduceEq, ↓reduceIte]
+    · linear_combination hminor i r 0 1
+    · linear_combination hminor i r 1 0
+    · linear_combination hminor i r 2 0
+
 /-- Every `IsA1Node` has nonzero 3×3 affine Hessian determinant in EVERY affine chart `x k ≠ 0`. -/
 lemma affineHess3_det_ne_zero_of_IsA1Node {x : C4} (ha1 : IsA1Node x) (k : Fin 4) (hxk : x k ≠ 0) :
     (affineHess3 k x).det ≠ 0 := by
   intro hdet
-  obtain ⟨y, hy_ne, hMy⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hdet
+  obtain ⟨y, hy_ne, hMy⟩ := exists_mulVec3_eq_zero_of_det_zero (affineHess3 k x) hdet
   let w' : C4 := fun l => ∑ i : Fin 3, if k.succAbove i = l then y i else 0
   have hw'_k : w' k = 0 := by
     simp [w', Fin.succAbove_ne]
@@ -974,8 +1072,7 @@ lemma IsA1Node_T_act (u v : Fin 120) {x : C4} (hx : IsA1Node x) :
   rw [Hess4_T_act] at hw
   have hmul : (T_mat u v)ᵀ.mulVec ((T_mat u v * Hess4 x * (T_mat u v)ᵀ).mulVec w) = 0 := by
     rw [hw, Matrix.mulVec_zero]
-  rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
-    ← Matrix.mul_assoc, ← Matrix.mul_assoc, T_mat_transpose_mul, Matrix.one_mul] at hmul
+  rw [Matrix.mulVec_mulVec, ← Matrix.mul_assoc, ← Matrix.mul_assoc, T_mat_transpose_mul, Matrix.one_mul] at hmul
   have hker : (Hess4 x).mulVec ((T_mat u v)ᵀ.mulVec w) = 0 := by
     simpa [Matrix.mulVec_mulVec] using hmul
   obtain ⟨c, hc⟩ := hx.2 ((T_mat u v)ᵀ.mulVec w) hker
@@ -995,21 +1092,16 @@ lemma hessBilinR_T_actR (u v : Fin 120) (pR v1 v2 : R4) :
     hessBilinR (T_actR u v pR) (T_actR u v v1) (T_actR u v v2) = hessBilinR pR v1 v2 := by
   unfold hessBilinR
   congr 1
-  rw [toC4_T_actR, toC4_T_actR, toC4_T_actR]
-  have h1 : ∀ w : R4, ∀ i : Fin 4, (T_actR u v w i : ℂ) = (T_mat u v).mulVec (toC4 w) i := fun w i => by
-    have := congrFun (toC4_T_actR u v w) i
-    simpa [toC4, T_act_eq_mulVec, Matrix.mulVec, dotProduct] using this
-  -- Rewrite the double sum as (T v1)^T (T H T^T) (T v2) = v1^T H v2
   have hmat : ∀ a b : C4,
       (∑ i : Fin 4, ∑ j : Fin 4, T_act u v a i * S20_dd i j (T_act u v (toC4 pR)) * T_act u v b j) =
       (∑ i : Fin 4, ∑ j : Fin 4, a i * S20_dd i j (toC4 pR) * b j) := by
     intro a b
     have hL : (∑ i : Fin 4, ∑ j : Fin 4, T_act u v a i * S20_dd i j (T_act u v (toC4 pR)) * T_act u v b j) =
         dotProduct (T_act u v a) ((Hess4 (T_act u v (toC4 pR))).mulVec (T_act u v b)) := by
-      simp [dotProduct, Matrix.mulVec, Hess4, Fin.sum_univ_four]; ring
+      simp only [dotProduct, Matrix.mulVec, Hess4, Fin.sum_univ_four]; ring
     have hR : (∑ i : Fin 4, ∑ j : Fin 4, a i * S20_dd i j (toC4 pR) * b j) =
         dotProduct a ((Hess4 (toC4 pR)).mulVec b) := by
-      simp [dotProduct, Matrix.mulVec, Hess4, Fin.sum_univ_four]; ring
+      simp only [dotProduct, Matrix.mulVec, Hess4, Fin.sum_univ_four]; ring
     rw [hL, hR, Hess4_T_act]
     have hb : T_act u v b = (T_mat u v).mulVec b := funext (T_act_eq_mulVec u v b)
     have hstep : (T_mat u v * Hess4 (toC4 pR) * (T_mat u v)ᵀ).mulVec (T_act u v b) =
@@ -1019,7 +1111,9 @@ lemma hessBilinR_T_actR (u v : Fin 120) (pR v1 v2 : R4) :
       exact (funext (T_act_eq_mulVec u v _)).symm
     rw [hstep]
     simpa [dotProduct, qdotC, Fin.sum_univ_four] using qdotC_T_act_both u v a ((Hess4 (toC4 pR)).mulVec b)
-  simpa [toC4] using hmat (toC4 v1) (toC4 v2)
+  have h1 := hmat (toC4 v1) (toC4 v2)
+  rw [← toC4_T_actR, ← toC4_T_actR, ← toC4_T_actR] at h1
+  exact h1
 
 /-- Real conical `A₁` node: real representative `pR`, `IsA1Node`, and real Hessian signature `(2, 1)`
     witnessed by three `H`-orthogonal real directions `(v1, v2, v3)` with `(+, +, -)` quadratic values. -/
@@ -1039,14 +1133,15 @@ lemma IsRealConicalA1Node_T_act (u v : Fin 120) {x : C4} (hx : IsRealConicalA1No
   rcases hx with ⟨ha1, pR, hpR, v1, v2, v3, h1, h2, h3, h12, h13, h23⟩
   refine ⟨IsA1Node_T_act u v ha1, T_actR u v pR, ?_, T_actR u v v1, T_actR u v v2, T_actR u v v3, ?_⟩
   · rw [toC4_T_actR]; exact ProjEq_T_act hpR
-  · simp only [hessBilinR_T_actR]; exact ⟨h1, h2, h3, h12, h13, h23⟩
+  · exact ⟨by rwa [hessBilinR_T_actR], by rwa [hessBilinR_T_actR], by rwa [hessBilinR_T_actR],
+      by rwa [hessBilinR_T_actR], by rwa [hessBilinR_T_actR], by rwa [hessBilinR_T_actR]⟩
 
 /-- Projective predicates well-defined on `Proj3`. -/
 def Proj3.IsA1Node : Proj3 → Prop :=
-  Quotient.lift IsA1Node fun _ _ h => propext ⟨IsA1Node_of_ProjEq h, IsA1Node_of_ProjEq h.symm⟩
+  Quotient.lift Icosic3000.IsA1Node fun _ _ h => propext ⟨IsA1Node_of_ProjEq h, IsA1Node_of_ProjEq h.symm⟩
 
 def Proj3.IsRealConicalA1Node : Proj3 → Prop :=
-  Quotient.lift IsRealConicalA1Node
+  Quotient.lift Icosic3000.IsRealConicalA1Node
     fun _ _ h => propext ⟨IsRealConicalA1Node_of_ProjEq h, IsRealConicalA1Node_of_ProjEq h.symm⟩
 
 end Icosic3000
