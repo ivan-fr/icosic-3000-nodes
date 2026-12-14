@@ -965,30 +965,56 @@ private lemma exists_mulVec3_eq_zero_of_det_zero (M : Matrix (Fin 3) (Fin 3) ℂ
     · exact congrFun hc0 i
     · exact congrFun hc1 i
     · exact congrFun hc2 i
+  have h00 := hadj 0 0; have h01 := hadj 0 1; have h02 := hadj 0 2
+  have h10 := hadj 1 0; have h11 := hadj 1 1; have h12 := hadj 1 2
+  have h20 := hadj 2 0; have h21 := hadj 2 1; have h22 := hadj 2 2
+  simp only [Matrix.adjugate_apply, Matrix.det_fin_three, Matrix.updateRow_apply,
+    Pi.single_apply, Fin.reduceEq, ↓reduceIte] at h00 h01 h02 h10 h11 h12 h20 h21 h22
   have hminor : ∀ r1 r2 c1 c2 : Fin 3, M r1 c1 * M r2 c2 = M r1 c2 * M r2 c1 := by
     intro r1 r2 c1 c2
-    by_cases hr : r1 = r2
-    · subst hr; ring
-    by_cases hc : c1 = c2
-    · subst hc; ring
-    -- The remaining row r3 and column c3 give ± M.adjugate c3 r3 = 0
-    have h00 := hadj 0 0; have h01 := hadj 0 1; have h02 := hadj 0 2
-    have h10 := hadj 1 0; have h11 := hadj 1 1; have h12 := hadj 1 2
-    have h20 := hadj 2 0; have h21 := hadj 2 1; have h22 := hadj 2 2
-    simp only [Matrix.adjugate_apply, Matrix.det_fin_three, Matrix.updateRow_apply,
-      Pi.single_apply, Fin.reduceEq, ↓reduceIte] at h00 h01 h02 h10 h11 h12 h20 h21 h22
-    fin_cases r1 <;> fin_cases r2 <;> fin_cases c1 <;> fin_cases c2 <;>
-      first
-      | contradiction
-      | linear_combination h00 | linear_combination -h00
-      | linear_combination h01 | linear_combination -h01
-      | linear_combination h02 | linear_combination -h02
-      | linear_combination h10 | linear_combination -h10
-      | linear_combination h11 | linear_combination -h11
-      | linear_combination h12 | linear_combination -h12
-      | linear_combination h20 | linear_combination -h20
-      | linear_combination h21 | linear_combination -h21
-      | linear_combination h22 | linear_combination -h22
+    have hm01 : ∀ a b : Fin 3, M a 0 * M b 1 = M a 1 * M b 0 := fun a b => by
+      fin_cases a <;> fin_cases b <;> simp only [Fin.mk_zero, Fin.mk_one, Fin.reduceFinMk]
+      · ring
+      · linear_combination h22
+      · linear_combination -h21
+      · linear_combination -h22
+      · ring
+      · linear_combination h20
+      · linear_combination h21
+      · linear_combination -h20
+      · ring
+    have hm02 : ∀ a b : Fin 3, M a 0 * M b 2 = M a 2 * M b 0 := fun a b => by
+      fin_cases a <;> fin_cases b <;> simp only [Fin.mk_zero, Fin.mk_one, Fin.reduceFinMk]
+      · ring
+      · linear_combination -h12
+      · linear_combination h11
+      · linear_combination h12
+      · ring
+      · linear_combination -h10
+      · linear_combination -h11
+      · linear_combination h10
+      · ring
+    have hm12 : ∀ a b : Fin 3, M a 1 * M b 2 = M a 2 * M b 1 := fun a b => by
+      fin_cases a <;> fin_cases b <;> simp only [Fin.mk_zero, Fin.mk_one, Fin.reduceFinMk]
+      · ring
+      · linear_combination h02
+      · linear_combination -h01
+      · linear_combination -h02
+      · ring
+      · linear_combination h00
+      · linear_combination h01
+      · linear_combination -h00
+      · ring
+    fin_cases c1 <;> fin_cases c2 <;> simp only [Fin.mk_zero, Fin.mk_one, Fin.reduceFinMk]
+    · ring
+    · exact hm01 r1 r2
+    · exact hm02 r1 r2
+    · exact (hm01 r2 r1).symm
+    · ring
+    · exact hm12 r1 r2
+    · exact (hm02 r2 r1).symm
+    · exact (hm12 r2 r1).symm
+    · ring
   let c' : Fin 3 := if c = 0 then 1 else 0
   have hcc' : c' ≠ c := by fin_cases c <;> decide
   let y : Fin 3 → ℂ := fun j => if j = c then -M r c' else if j = c' then M r c else 0
@@ -1022,12 +1048,10 @@ lemma affineHess3_det_ne_zero_of_IsA1Node {x : C4} (ha1 : IsA1Node x) (k : Fin 4
     simp_rw [hw'_succ]
     exact congrFun hMy i
   have hHw'_k : (Hess4 x).mulVec w' k = 0 := by
-    -- Use x^T * Hess4 x * w' = 0 (since Hess4 x is symmetric and Hess4 x * x = 0)
     have htot : ∑ l : Fin 4, x l * (Hess4 x).mulVec w' l = 0 := by
       have hswap : ∑ l : Fin 4, x l * (Hess4 x).mulVec w' l =
           ∑ m : Fin 4, w' m * (∑ l : Fin 4, S20_dd m l x * x l) := by
         simp only [Matrix.mulVec, dotProduct, Hess4, Fin.sum_univ_four]
-        -- Use symmetry S20_dd l m = S20_dd m l
         simp only [S20_dd_symm]
         ring
       rw [hswap]
@@ -1051,6 +1075,7 @@ lemma affineHess3_det_ne_zero_of_IsA1Node {x : C4} (ha1 : IsA1Node x) (k : Fin 4
   apply hy_ne
   ext i
   rw [← hw'_succ i, hc (k.succAbove i), hc0, zero_mul]
+  rfl
 
 lemma IsA1Node_of_ProjEq {x y : C4} (h : ProjEq x y) (hx : IsA1Node x) : IsA1Node y := by
   refine ⟨IsProjSingular_of_ProjEq h hx.1, fun w hw => ?_⟩
@@ -1091,7 +1116,7 @@ noncomputable def hessBilinR (pR v1 v2 : R4) : ℝ :=
 lemma hessBilinR_T_actR (u v : Fin 120) (pR v1 v2 : R4) :
     hessBilinR (T_actR u v pR) (T_actR u v v1) (T_actR u v v2) = hessBilinR pR v1 v2 := by
   unfold hessBilinR
-  congr 1
+  apply congrArg Complex.re
   have hmat : ∀ a b : C4,
       (∑ i : Fin 4, ∑ j : Fin 4, T_act u v a i * S20_dd i j (T_act u v (toC4 pR)) * T_act u v b j) =
       (∑ i : Fin 4, ∑ j : Fin 4, a i * S20_dd i j (toC4 pR) * b j) := by
@@ -1133,8 +1158,13 @@ lemma IsRealConicalA1Node_T_act (u v : Fin 120) {x : C4} (hx : IsRealConicalA1No
   rcases hx with ⟨ha1, pR, hpR, v1, v2, v3, h1, h2, h3, h12, h13, h23⟩
   refine ⟨IsA1Node_T_act u v ha1, T_actR u v pR, ?_, T_actR u v v1, T_actR u v v2, T_actR u v v3, ?_⟩
   · rw [toC4_T_actR]; exact ProjEq_T_act hpR
-  · exact ⟨by rwa [hessBilinR_T_actR], by rwa [hessBilinR_T_actR], by rwa [hessBilinR_T_actR],
-      by rwa [hessBilinR_T_actR], by rwa [hessBilinR_T_actR], by rwa [hessBilinR_T_actR]⟩
+  · refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+    · rw [hessBilinR_T_actR u v pR v1 v1]; exact h1
+    · rw [hessBilinR_T_actR u v pR v2 v2]; exact h2
+    · rw [hessBilinR_T_actR u v pR v3 v3]; exact h3
+    · rw [hessBilinR_T_actR u v pR v1 v2]; exact h12
+    · rw [hessBilinR_T_actR u v pR v1 v3]; exact h13
+    · rw [hessBilinR_T_actR u v pR v2 v3]; exact h23
 
 /-- Projective predicates well-defined on `Proj3`. -/
 def Proj3.IsA1Node : Proj3 → Prop :=
