@@ -169,13 +169,13 @@ lemma P12_p1 : P12 p1C = (5 : ℂ) ^ 6 * (1235787 : ℂ) / 640000 := by
   have h := p1_sumPow_toC 12
   rw [p1_sum12_val] at h
   simp only [Z5.toC, Z5.toR] at h
-  unfold P12; push_cast at h; linear_combination h / (4 : ℂ) ^ 12
+  unfold P12; push_cast at h; linear_combination -h / (4 : ℂ) ^ 12
 
 lemma P20_p1 : P20 p1C = (9903488513133772800 : ℂ) / (4 : ℂ) ^ 20 := by
   have h := p1_sumPow_toC 20
   rw [p1_sum20_val] at h
   simp only [Z5.toC, Z5.toR] at h
-  unfold P20; push_cast at h; linear_combination h / (4 : ℂ) ^ 20
+  unfold P20; push_cast at h; linear_combination -h / (4 : ℂ) ^ 20
 
 lemma S20_p1 : S20 p1C = 0 := by
   unfold S20 c1_val c2_val
@@ -185,13 +185,13 @@ lemma S20_p1 : S20 p1C = 0 := by
 lemma S20_d_p1 (j : Fin 4) : S20_d j p1C = 0 := by
   have h12 : ∀ r : Fin 4, P12_d r p1C = (12 : ℂ) * (p1_sumPowD 12 r).toC / (4 : ℂ) ^ 12 := fun r => by
     have h := p1_sumPowD_toC 12 (by omega) r
-    unfold P12_d; linear_combination h / (4 : ℂ) ^ 12
+    unfold P12_d; linear_combination -h / (4 : ℂ) ^ 12
   have h20 : ∀ r : Fin 4, P20_d r p1C = (20 : ℂ) * (p1_sumPowD 20 r).toC / (4 : ℂ) ^ 20 := fun r => by
     have h := p1_sumPowD_toC 20 (by omega) r
-    unfold P20_d; linear_combination h / (4 : ℂ) ^ 20
+    unfold P20_d; linear_combination -h / (4 : ℂ) ^ 20
   unfold S20_d c1_val c2_val
   rw [h20 j, h12 j, P12_p1, I2_p1]
-  fin_cases j
+  fin_cases j <;> dsimp only <;> simp only [Fin.mk_zero, Fin.mk_one, Fin.reduceFinMk]
   · rw [p1_sumd12_0, p1_sumd20_0, p1C_val]; simp [Z5.toC, Z5.toR]; norm_num
   · rw [p1_sumd12_1, p1_sumd20_1, p1C_val]; simp [Z5.toC, Z5.toR]; norm_num
   · rw [p1_sumd12_2, p1_sumd20_2, p1C_val]; simp [Z5.toC, Z5.toR]
@@ -206,13 +206,13 @@ lemma p1_hess_entries :
     S20_dd 3 3 p1C = 9466875 / 1024 + 3997125 * (Real.sqrt 5 : ℂ) / 1024 := by
   have h12d : ∀ r : Fin 4, P12_d r p1C = (12 : ℂ) * (p1_sumPowD 12 r).toC / (4 : ℂ) ^ 12 := fun r => by
     have h := p1_sumPowD_toC 12 (by omega) r
-    unfold P12_d; linear_combination h / (4 : ℂ) ^ 12
+    unfold P12_d; linear_combination -h / (4 : ℂ) ^ 12
   have h12dd : ∀ r s : Fin 4, P12_dd r s p1C = (132 : ℂ) * (p1_sumPowDD 12 r s).toC / (4 : ℂ) ^ 12 := fun r s => by
     have h := p1_sumPowDD_toC 12 (by omega) r s
-    unfold P12_dd; push_cast at h; linear_combination h / (4 : ℂ) ^ 12
+    unfold P12_dd; push_cast at h; linear_combination -h / (4 : ℂ) ^ 12
   have h20dd : ∀ r s : Fin 4, P20_dd r s p1C = (380 : ℂ) * (p1_sumPowDD 20 r s).toC / (4 : ℂ) ^ 20 := fun r s => by
     have h := p1_sumPowDD_toC 20 (by omega) r s
-    unfold P20_dd; push_cast at h; linear_combination h / (4 : ℂ) ^ 20
+    unfold P20_dd; push_cast at h; linear_combination -h / (4 : ℂ) ^ 20
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · unfold S20_dd c1_val c2_val
     rw [h20dd, h12dd, h12d, P12_p1, I2_p1, p1_sumdd20_11, p1_sumdd12_11, p1_sumd12_1, p1C_val]
@@ -261,33 +261,22 @@ theorem p1_isRealConicalA1Node : IsRealConicalA1Node p1C := by
     (fun i => if i = 2 then 1 else 0),
     (fun i => if i = 3 then 1 else 0),
     (fun i => if i = 1 then 1 else 0), ?_⟩
+  have hp1 : toC4 p1R = p1C := rfl
   have hb1 : hessBilinR p1R (fun i => if i = 2 then 1 else 0) (fun i => if i = 2 then 1 else 0) =
       9466875 / 1024 - 3997125 * Real.sqrt 5 / 1024 := by
-    change (∑ i : Fin 4, ∑ j : Fin 4,
-      ((if i = 2 then (1 : ℝ) else 0) : ℂ) * S20_dd i j p1C * ((if j = 2 then (1 : ℝ) else 0) : ℂ)).re = _
-    simp [Fin.sum_univ_four, h22]
+    unfold hessBilinR; rw [hp1]; simp [Fin.sum_univ_four, h22]
   have hb2 : hessBilinR p1R (fun i => if i = 3 then 1 else 0) (fun i => if i = 3 then 1 else 0) =
       9466875 / 1024 + 3997125 * Real.sqrt 5 / 1024 := by
-    change (∑ i : Fin 4, ∑ j : Fin 4,
-      ((if i = 3 then (1 : ℝ) else 0) : ℂ) * S20_dd i j p1C * ((if j = 3 then (1 : ℝ) else 0) : ℂ)).re = _
-    simp [Fin.sum_univ_four, h33]
+    unfold hessBilinR; rw [hp1]; simp [Fin.sum_univ_four, h33]
   have hb3 : hessBilinR p1R (fun i => if i = 1 then 1 else 0) (fun i => if i = 1 then 1 else 0) =
       -92565 / 512 := by
-    change (∑ i : Fin 4, ∑ j : Fin 4,
-      ((if i = 1 then (1 : ℝ) else 0) : ℂ) * S20_dd i j p1C * ((if j = 1 then (1 : ℝ) else 0) : ℂ)).re = _
-    simp [Fin.sum_univ_four, h11]
+    unfold hessBilinR; rw [hp1]; simp [Fin.sum_univ_four, h11]
   have hb12 : hessBilinR p1R (fun i => if i = 2 then 1 else 0) (fun i => if i = 3 then 1 else 0) = 0 := by
-    change (∑ i : Fin 4, ∑ j : Fin 4,
-      ((if i = 2 then (1 : ℝ) else 0) : ℂ) * S20_dd i j p1C * ((if j = 3 then (1 : ℝ) else 0) : ℂ)).re = 0
-    simp [Fin.sum_univ_four, h23]
+    unfold hessBilinR; rw [hp1]; simp [Fin.sum_univ_four, h23]
   have hb13 : hessBilinR p1R (fun i => if i = 2 then 1 else 0) (fun i => if i = 1 then 1 else 0) = 0 := by
-    change (∑ i : Fin 4, ∑ j : Fin 4,
-      ((if i = 2 then (1 : ℝ) else 0) : ℂ) * S20_dd i j p1C * ((if j = 1 then (1 : ℝ) else 0) : ℂ)).re = 0
-    simp [Fin.sum_univ_four, h21]
+    unfold hessBilinR; rw [hp1]; simp [Fin.sum_univ_four, h21]
   have hb23 : hessBilinR p1R (fun i => if i = 3 then 1 else 0) (fun i => if i = 1 then 1 else 0) = 0 := by
-    change (∑ i : Fin 4, ∑ j : Fin 4,
-      ((if i = 3 then (1 : ℝ) else 0) : ℂ) * S20_dd i j p1C * ((if j = 1 then (1 : ℝ) else 0) : ℂ)).re = 0
-    simp [Fin.sum_univ_four, h31]
+    unfold hessBilinR; rw [hp1]; simp [Fin.sum_univ_four, h31]
   have hs5_pos : 0 ≤ Real.sqrt 5 := Real.sqrt_nonneg 5
   have hs5_sq : Real.sqrt 5 ^ 2 = 5 := Z5.sqrt5_sq_R
   refine ⟨?_, ?_, ?_, hb12, hb13, hb23⟩
@@ -417,14 +406,19 @@ private lemma p2_sumPowDD_toC (k : ℕ) (hk : 2 ≤ k) (j l : Fin 4) :
   rw [hterm]; ring
 
 private lemma p2_sum12_val : p2_sumPow 12 = ⟨8483951291809136640, 0, 0, 0⟩ := by decide
+set_option maxHeartbeats 1200000 in
 private lemma p2_sum20_val : p2_sumPow 20 = ⟨10566437570390651927150356070400, 0, 0, 0⟩ := by decide
 private lemma p2_sumd12_0 : p2_sumPowD 12 0 = ⟨0, 0, 212090123641159680, 0⟩ := by decide
 private lemma p2_sumd12_1 : p2_sumPowD 12 1 = ⟨-106073924000808960, 106073924000808960, 0, 0⟩ := by decide
 private lemma p2_sumd12_2 : p2_sumPowD 12 2 = ⟨106073924000808960, 106073924000808960, 0, 0⟩ := by decide
 private lemma p2_sumd12_3 : p2_sumPowD 12 3 = ⟨0, 0, 0, 0⟩ := by decide
+set_option maxHeartbeats 1200000 in
 private lemma p2_sumd20_0 : p2_sumPowD 20 0 = ⟨0, 0, 263959337256425060329372778496, 0⟩ := by decide
+set_option maxHeartbeats 1200000 in
 private lemma p2_sumd20_1 : p2_sumPowD 20 1 = ⟨-132651675306016656329306800128, 132651675306016656329306800128, 0, 0⟩ := by decide
+set_option maxHeartbeats 1200000 in
 private lemma p2_sumd20_2 : p2_sumPowD 20 2 = ⟨132651675306016656329306800128, 132651675306016656329306800128, 0, 0⟩ := by decide
+set_option maxHeartbeats 1200000 in
 private lemma p2_sumd20_3 : p2_sumPowD 20 3 = ⟨0, 0, 0, 0⟩ := by decide
 
 private lemma p2_sumdd12_11 : p2_sumPowDD 12 1 1 = ⟨16970661327011840, -2404881038049280, 0, 0⟩ := by decide
@@ -434,24 +428,30 @@ private lemma p2_sumdd12_22 : p2_sumPowDD 12 2 2 = ⟨16970661327011840, 2404881
 private lemma p2_sumdd12_23 : p2_sumPowDD 12 2 3 = ⟨0, 0, 0, 0⟩ := by decide
 private lemma p2_sumdd12_33 : p2_sumPowDD 12 3 3 = ⟨9756018212864000, 0, 0, 0⟩ := by decide
 
+set_option maxHeartbeats 1200000 in
 private lemma p2_sumdd20_11 : p2_sumPowDD 20 1 1 = ⟨17709141897357205337129615360, -3068337713163664862337826816, 0, 0⟩ := by decide
+set_option maxHeartbeats 1200000 in
 private lemma p2_sumdd20_12 : p2_sumPowDD 20 1 2 = ⟨6136675426327329724675653632, 0, 0, 0⟩ := by decide
+set_option maxHeartbeats 1200000 in
 private lemma p2_sumdd20_13 : p2_sumPowDD 20 1 3 = ⟨0, 0, 0, 0⟩ := by decide
+set_option maxHeartbeats 1200000 in
 private lemma p2_sumdd20_22 : p2_sumPowDD 20 2 2 = ⟨17709141897357205337129615360, 3068337713163664862337826816, 0, 0⟩ := by decide
+set_option maxHeartbeats 1200000 in
 private lemma p2_sumdd20_23 : p2_sumPowDD 20 2 3 = ⟨0, 0, 0, 0⟩ := by decide
+set_option maxHeartbeats 1200000 in
 private lemma p2_sumdd20_33 : p2_sumPowDD 20 3 3 = ⟨8504128757866210750116134912, 0, 0, 0⟩ := by decide
 
 lemma P12_p2 : P12 p2C = (80 : ℂ) ^ 6 * (6172887 : ℂ) / 3200000 := by
   have h := p2_sumPow_toC 12
   rw [p2_sum12_val] at h
   simp only [Z5_17.toC, Z5_17.toR] at h
-  unfold P12; push_cast at h; linear_combination h / (4 : ℂ) ^ 12
+  unfold P12; push_cast at h; linear_combination -h / (4 : ℂ) ^ 12
 
 lemma P20_p2 : P20 p2C = (10566437570390651927150356070400 : ℂ) / (4 : ℂ) ^ 20 := by
   have h := p2_sumPow_toC 20
   rw [p2_sum20_val] at h
   simp only [Z5_17.toC, Z5_17.toR] at h
-  unfold P20; push_cast at h; linear_combination h / (4 : ℂ) ^ 20
+  unfold P20; push_cast at h; linear_combination -h / (4 : ℂ) ^ 20
 
 lemma S20_p2 : S20 p2C = 0 := by
   unfold S20 c1_val c2_val
@@ -461,13 +461,13 @@ lemma S20_p2 : S20 p2C = 0 := by
 lemma S20_d_p2 (j : Fin 4) : S20_d j p2C = 0 := by
   have h12 : ∀ r : Fin 4, P12_d r p2C = (12 : ℂ) * (p2_sumPowD 12 r).toC / (4 : ℂ) ^ 12 := fun r => by
     have h := p2_sumPowD_toC 12 (by omega) r
-    unfold P12_d; linear_combination h / (4 : ℂ) ^ 12
+    unfold P12_d; linear_combination -h / (4 : ℂ) ^ 12
   have h20 : ∀ r : Fin 4, P20_d r p2C = (20 : ℂ) * (p2_sumPowD 20 r).toC / (4 : ℂ) ^ 20 := fun r => by
     have h := p2_sumPowD_toC 20 (by omega) r
-    unfold P20_d; linear_combination h / (4 : ℂ) ^ 20
+    unfold P20_d; linear_combination -h / (4 : ℂ) ^ 20
   unfold S20_d c1_val c2_val
   rw [h20 j, h12 j, P12_p2, I2_p2]
-  fin_cases j
+  fin_cases j <;> dsimp only <;> simp only [Fin.mk_zero, Fin.mk_one, Fin.reduceFinMk]
   · rw [p2_sumd12_0, p2_sumd20_0, p2C_val]; simp [Z5_17.toC, Z5_17.toR]; ring
   · rw [p2_sumd12_1, p2_sumd20_1, p2C_val]; simp [Z5_17.toC, Z5_17.toR]; ring
   · rw [p2_sumd12_2, p2_sumd20_2, p2C_val]; simp [Z5_17.toC, Z5_17.toR]; ring
@@ -482,13 +482,13 @@ lemma p2_hess_entries :
     S20_dd 3 3 p2C = 45177687244800 := by
   have h12d : ∀ r : Fin 4, P12_d r p2C = (12 : ℂ) * (p2_sumPowD 12 r).toC / (4 : ℂ) ^ 12 := fun r => by
     have h := p2_sumPowD_toC 12 (by omega) r
-    unfold P12_d; linear_combination h / (4 : ℂ) ^ 12
+    unfold P12_d; linear_combination -h / (4 : ℂ) ^ 12
   have h12dd : ∀ r s : Fin 4, P12_dd r s p2C = (132 : ℂ) * (p2_sumPowDD 12 r s).toC / (4 : ℂ) ^ 12 := fun r s => by
     have h := p2_sumPowDD_toC 12 (by omega) r s
-    unfold P12_dd; push_cast at h; linear_combination h / (4 : ℂ) ^ 12
+    unfold P12_dd; push_cast at h; linear_combination -h / (4 : ℂ) ^ 12
   have h20dd : ∀ r s : Fin 4, P20_dd r s p2C = (380 : ℂ) * (p2_sumPowDD 20 r s).toC / (4 : ℂ) ^ 20 := fun r s => by
     have h := p2_sumPowDD_toC 20 (by omega) r s
-    unfold P20_dd; push_cast at h; linear_combination h / (4 : ℂ) ^ 20
+    unfold P20_dd; push_cast at h; linear_combination -h / (4 : ℂ) ^ 20
   have h5 := Z5.sqrt5_sq_C
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · unfold S20_dd c1_val c2_val
@@ -531,6 +531,8 @@ theorem p2_isA1Node : IsA1Node p2C := by
   · intro h0
     have := congrFun h0 0
     rw [p2C_val] at this
+    dsimp only at this
+    simp only [Pi.zero_apply] at this
     have hsq : ((Real.sqrt 17 : ℝ) : ℂ) ^ 2 = 17 := by exact_mod_cast Z5_17.sqrt17_sq_R
     have : (17 : ℂ) = 0 := by linear_combination -hsq + (Real.sqrt 17 : ℂ) / 2 * this
     norm_num at this
@@ -622,7 +624,7 @@ lemma stab_proj_eq_imp {u v : Fin 120} {p : C4} (hp : I2 p ≠ 0)
     exact h1
   have hleft := congrArg (fun z => qmulC (qconjC p) z) hright
   rw [← qmulC_assoc] at hleft
-  rw [hleft, qmulC_smul_right, qmulC_smul_left, ← qmulC_assoc]
+  rw [hleft, qmulC_smul_left, qmulC_smul_right, ← qmulC_assoc]
   have hpconj : qmulC (qconjC p) p = fun i => I2 p * G120_C idx_1 i := by
     rw [G120_C_idx_1]; ext i; fin_cases i <;> simp [qmulC, qconjC, I2, qnorm2C, qdotC] <;> ring
   rw [hpconj, qmulC_smul_left, qmulC_idx_1_left]
@@ -662,7 +664,7 @@ private lemma p1_conj_Z5_toC (u : Fin 120) (i : Fin 4) :
     have hp1 : (fun k => ((⟨⟨1, 0⟩, ⟨2, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩⟩ : Q4Z5).coord k).toC) = p1C := by
       ext k; fin_cases k <;> simp [Q4Z5.coord, p1C_val, Z5.toC, Z5.toR]
     have hp1c : (fun k => (((⟨⟨1, 0⟩, ⟨2, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩⟩ : Q4Z5).qconj).coord k).toC) = qconjC p1C := by
-      ext k; fin_cases k <;> simp [Q4Z5.qconj, Q4Z5.coord, qconjC, p1C_val, Z5.toC, Z5.toR]
+      ext k; fin_cases k <;> simp [Q4Z5.qconj, Q4Z5.coord, qconjC, p1C_val, Z5.toC_neg, Z5.toC, Z5.toR]
     have hu : (fun k => ((G120_Z5 u).coord k).toC) = fun k => 4 * G120_C u k := by
       ext k; rw [G120_C, Q4Z5.toC4_eq]; ring
     rw [hp1, hp1c, hu, qmulC_smul_right, qmulC_smul_left]
@@ -728,12 +730,17 @@ lemma stab1_iff (u v : Fin 120) :
           rw [hcomm]; fin_cases i <;> rfl
         rw [h2] at h1
         ext
-        · have := congrArg Z5.a h1; simp [Z5.smul, Neg.neg, Z5.neg] at this ⊢; omega
-        · have := congrArg Z5.b h1; simp [Z5.smul, Neg.neg, Z5.neg] at this ⊢; omega
+        · have := congrArg Z5.a h1
+          change 5 * ((G120_Z5 u).coord i).a = -5 * ((G120_Z5 v).coord i).a at this
+          change ((G120_Z5 v).coord i).a = -((G120_Z5 u).coord i).a; omega
+        · have := congrArg Z5.b h1
+          change 5 * ((G120_Z5 u).coord i).b = -5 * ((G120_Z5 v).coord i).b at this
+          change ((G120_Z5 v).coord i).b = -((G120_Z5 u).coord i).b; omega
       ext i
       simp only [G120_C, Q4Z5.toC4_eq, qnegC, hcoord_eq i, Z5.toC_neg]; ring
-  · rintro ⟨hu, rfl | rfl⟩
-    · have hcomm := p1_conj_comm_of_mem u hu
+  · rintro ⟨hu, hv | hv⟩
+    · subst hv
+      have hcomm := p1_conj_comm_of_mem u hu
       have hq : qmulC (qmulC (qconjC p1C) (G120_C u)) p1C = fun i => 5 * G120_C u i := by
         ext i
         rw [← p1_conj_Z5_toC u i, hcomm]
@@ -742,7 +749,7 @@ lemma stab1_iff (u v : Fin 120) :
       refine ⟨1, one_ne_zero, fun i => ?_⟩
       have hmul : qmulC (G120_C u) p1C = qmulC p1C (G120_C u) := by
         have h1 := congrArg (fun z => qmulC p1C z) hq
-        rw [← qmulC_assoc, qmulC_smul_right] at h1
+        rw [← qmulC_assoc, ← qmulC_assoc, qmulC_smul_right] at h1
         have hp : qmulC p1C (qconjC p1C) = fun k => 5 * G120_C idx_1 k := by
           rw [G120_C_idx_1]; ext k; fin_cases k <;> simp [qmulC, qconjC, p1C_val] <;> norm_num
         rw [hp, qmulC_smul_left, qmulC_idx_1_left] at h1
@@ -750,7 +757,8 @@ lemma stab1_iff (u v : Fin 120) :
       have hT : T_act u u p1C = p1C := by
         unfold T_act; rw [hmul, qmulC_qconj_right (G120_C u) (G120_qnorm2C u) p1C]
       rw [hT]; ring
-    · have hcomm := p1_conj_comm_of_mem u hu
+    · subst hv
+      have hcomm := p1_conj_comm_of_mem u hu
       have hq : qmulC (qmulC (qconjC p1C) (G120_C u)) p1C = fun i => 5 * G120_C u i := by
         ext i
         rw [← p1_conj_Z5_toC u i, hcomm]
@@ -758,7 +766,7 @@ lemma stab1_iff (u v : Fin 120) :
       refine ⟨-1, by norm_num, fun i => ?_⟩
       have hmul : qmulC (G120_C u) p1C = qmulC p1C (G120_C u) := by
         have h1 := congrArg (fun z => qmulC p1C z) hq
-        rw [← qmulC_assoc, qmulC_smul_right] at h1
+        rw [← qmulC_assoc, ← qmulC_assoc, qmulC_smul_right] at h1
         have hp : qmulC p1C (qconjC p1C) = fun k => 5 * G120_C idx_1 k := by
           rw [G120_C_idx_1]; ext k; fin_cases k <;> simp [qmulC, qconjC, p1C_val] <;> norm_num
         rw [hp, qmulC_smul_left, qmulC_idx_1_left] at h1
@@ -894,12 +902,17 @@ lemma stab2_iff (u v : Fin 120) :
           rw [hcomm]; fin_cases i <;> rfl
         rw [h2] at h1
         ext
-        · have := congrArg Z5_17.a h1; simp [Z5_17.smul, Z5_17.ofZ5, Neg.neg, Z5.neg] at this ⊢; omega
-        · have := congrArg Z5_17.b h1; simp [Z5_17.smul, Z5_17.ofZ5, Neg.neg, Z5.neg] at this ⊢; omega
+        · have := congrArg Z5_17.a h1
+          change 80 * ((G120_Z5 u).coord i).a = -80 * ((G120_Z5 v).coord i).a at this
+          change ((G120_Z5 v).coord i).a = -((G120_Z5 u).coord i).a; omega
+        · have := congrArg Z5_17.b h1
+          change 80 * ((G120_Z5 u).coord i).b = -80 * ((G120_Z5 v).coord i).b at this
+          change ((G120_Z5 v).coord i).b = -((G120_Z5 u).coord i).b; omega
       ext i
       simp only [G120_C, Q4Z5.toC4_eq, qnegC, hcoord_eq i, Z5.toC_neg]; ring
-  · rintro ⟨hu, rfl | rfl⟩
-    · have hcomm := p2_conj_comm_of_mem u hu
+  · rintro ⟨hu, hv | hv⟩
+    · subst hv
+      have hcomm := p2_conj_comm_of_mem u hu
       have hq : qmulC (qmulC (qconjC p2C) (G120_C u)) p2C = fun i => 80 * G120_C u i := by
         ext i
         rw [← p2_conj_Z5_17_toC u i, hcomm]
@@ -907,7 +920,7 @@ lemma stab2_iff (u v : Fin 120) :
       refine ⟨1, one_ne_zero, fun i => ?_⟩
       have hmul : qmulC (G120_C u) p2C = qmulC p2C (G120_C u) := by
         have h1 := congrArg (fun z => qmulC p2C z) hq
-        rw [← qmulC_assoc, qmulC_smul_right] at h1
+        rw [← qmulC_assoc, ← qmulC_assoc, qmulC_smul_right] at h1
         have hp : qmulC p2C (qconjC p2C) = fun k => 80 * G120_C idx_1 k := by
           rw [G120_C_idx_1]
           have h5 := Z5.sqrt5_sq_C
@@ -922,7 +935,8 @@ lemma stab2_iff (u v : Fin 120) :
       have hT : T_act u u p2C = p2C := by
         unfold T_act; rw [hmul, qmulC_qconj_right (G120_C u) (G120_qnorm2C u) p2C]
       rw [hT]; ring
-    · have hcomm := p2_conj_comm_of_mem u hu
+    · subst hv
+      have hcomm := p2_conj_comm_of_mem u hu
       have hq : qmulC (qmulC (qconjC p2C) (G120_C u)) p2C = fun i => 80 * G120_C u i := by
         ext i
         rw [← p2_conj_Z5_17_toC u i, hcomm]
@@ -930,7 +944,7 @@ lemma stab2_iff (u v : Fin 120) :
       refine ⟨-1, by norm_num, fun i => ?_⟩
       have hmul : qmulC (G120_C u) p2C = qmulC p2C (G120_C u) := by
         have h1 := congrArg (fun z => qmulC p2C z) hq
-        rw [← qmulC_assoc, qmulC_smul_right] at h1
+        rw [← qmulC_assoc, ← qmulC_assoc, qmulC_smul_right] at h1
         have hp : qmulC p2C (qconjC p2C) = fun k => 80 * G120_C idx_1 k := by
           rw [G120_C_idx_1]
           have h5 := Z5.sqrt5_sq_C
@@ -956,10 +970,11 @@ open Classical in
 noncomputable def orbitOf (p : C4) : Finset Proj3 :=
   (Finset.univ : Finset (Fin 120 × Fin 120)).image (fun g => mkProj (T_act g.1 g.2 p))
 
+open Classical in
 /-- General fiber-counting orbit-stabilizer theorem for the `2I × 2I` action on `Proj3`. -/
 lemma orbitOf_card_mul_stab {p : C4} {k : ℕ}
     (hstab : ((Finset.univ : Finset (Fin 120 × Fin 120)).filter
-      (fun g => ProjEq (T_act g.1 g.2 p) p)).card = k) :
+      (fun g : Fin 120 × Fin 120 => ProjEq (T_act g.1 g.2 p) p)).card = k) :
     (orbitOf p).card * k = 14400 := by
   classical
   let f : Fin 120 × Fin 120 → Proj3 := fun g => mkProj (T_act g.1 g.2 p)
@@ -969,7 +984,7 @@ lemma orbitOf_card_mul_stab {p : C4} {k : ℕ}
     simp only [orbitOf, Finset.mem_image, Finset.mem_univ, true_and] at hq
     rcases hq with ⟨⟨u0, v0⟩, rfl⟩
     rw [← hstab]
-    refine Finset.card_bij (fun g _ => (gmul (gconj u0) g.1, gmul (gconj v0) g.2)) ?_ ?_ ?_
+    refine Finset.card_bij (fun (g : Fin 120 × Fin 120) _ => (gmul (gconj u0) g.1, gmul (gconj v0) g.2)) ?_ ?_ ?_
     · intro g hg
       simp only [Finset.mem_filter, Finset.mem_univ, true_and, f, mkProj_eq_iff] at hg ⊢
       have h1 := ProjEq_T_act (u := gconj u0) (v := gconj v0) hg
@@ -1015,9 +1030,9 @@ theorem orbit1_card : orbit1.card = 1800 := by
       simp only [Finset.mem_filter, Finset.mem_univ, true_and, stab1_iff,
         Finset.mem_biUnion, List.mem_toFinset, Finset.mem_insert, Finset.mem_singleton, Prod.mk.injEq]
       constructor
-      · rintro ⟨hu, rfl | rfl⟩
-        · exact ⟨u, hu, Or.inl ⟨rfl, rfl⟩⟩
-        · exact ⟨u, hu, Or.inr ⟨rfl, rfl⟩⟩
+      · rintro ⟨hu, hv | hv⟩
+        · exact ⟨u, hu, Or.inl ⟨rfl, hv⟩⟩
+        · exact ⟨u, hu, Or.inr ⟨rfl, hv⟩⟩
       · rintro ⟨w, hw, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩
         · exact ⟨hw, Or.inl rfl⟩
         · exact ⟨hw, Or.inr rfl⟩
@@ -1030,12 +1045,13 @@ theorem orbit1_card : orbit1.card = 1800 := by
       have h4 : stab1U_list.toFinset.card = 4 := by decide
       rw [h4]
     · intro u1 _ u2 _ hne
+      dsimp only [Function.onFun]
       rw [Finset.disjoint_left]
       intro p hp1 hp2
       simp only [Finset.mem_insert, Finset.mem_singleton] at hp1 hp2
       rcases hp1 with rfl | rfl <;> rcases hp2 with h | h <;> exact hne (congrArg Prod.fst h)
   have hmul := orbitOf_card_mul_stab hstab
-  omega
+  unfold orbit1; omega
 
 theorem orbit2_card : orbit2.card = 1200 := by
   classical
@@ -1048,9 +1064,9 @@ theorem orbit2_card : orbit2.card = 1200 := by
       simp only [Finset.mem_filter, Finset.mem_univ, true_and, stab2_iff,
         Finset.mem_biUnion, List.mem_toFinset, Finset.mem_insert, Finset.mem_singleton, Prod.mk.injEq]
       constructor
-      · rintro ⟨hu, rfl | rfl⟩
-        · exact ⟨u, hu, Or.inl ⟨rfl, rfl⟩⟩
-        · exact ⟨u, hu, Or.inr ⟨rfl, rfl⟩⟩
+      · rintro ⟨hu, hv | hv⟩
+        · exact ⟨u, hu, Or.inl ⟨rfl, hv⟩⟩
+        · exact ⟨u, hu, Or.inr ⟨rfl, hv⟩⟩
       · rintro ⟨w, hw, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩
         · exact ⟨hw, Or.inl rfl⟩
         · exact ⟨hw, Or.inr rfl⟩
@@ -1063,12 +1079,13 @@ theorem orbit2_card : orbit2.card = 1200 := by
       have h6 : stab2U_list.toFinset.card = 6 := by decide
       rw [h6]
     · intro u1 _ u2 _ hne
+      dsimp only [Function.onFun]
       rw [Finset.disjoint_left]
       intro p hp1 hp2
       simp only [Finset.mem_insert, Finset.mem_singleton] at hp1 hp2
       rcases hp1 with rfl | rfl <;> rcases hp2 with h | h <;> exact hne (congrArg Prod.fst h)
   have hmul := orbitOf_card_mul_stab hstab
-  omega
+  unfold orbit2; omega
 
 theorem orbit1_disjoint_orbit2 : Disjoint orbit1 orbit2 := by
   classical
@@ -1092,7 +1109,7 @@ theorem orbit1_disjoint_orbit2 : Disjoint orbit1 orbit2 := by
       _ = c ^ 12 * P12 p1C := by rw [P12_T_act]
   rw [I2_p2, I2_p1] at hI2
   rw [P12_p2, P12_p1] at hP12
-  have hc2 : c ^ 2 = 16 := by linear_combination hI2 / 5
+  have hc2 : c ^ 2 = 16 := by linear_combination -hI2 / 5
   have hc12 : c ^ 12 = 16 ^ 6 := by
     have : c ^ 12 = (c ^ 2) ^ 6 := by ring
     rw [this, hc2]
