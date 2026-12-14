@@ -242,25 +242,37 @@ theorem p1_isRealConicalA1Node : IsRealConicalA1Node p1C := by
     (fun i => if i = 1 then 1 else 0), ?_⟩
   have hb1 : hessBilinR p1R (fun i => if i = 2 then 1 else 0) (fun i => if i = 2 then 1 else 0) =
       9466875 / 1024 - 3997125 * Real.sqrt 5 / 1024 := by
-    unfold hessBilinR; simp only [Fin.sum_univ_four, p1C] at *; simp [h22]
+    change (∑ i : Fin 4, ∑ j : Fin 4,
+      ((if i = 2 then (1 : ℝ) else 0) : ℂ) * S20_dd i j p1C * ((if j = 2 then (1 : ℝ) else 0) : ℂ)).re = _
+    simp [Fin.sum_univ_four, h22]
   have hb2 : hessBilinR p1R (fun i => if i = 3 then 1 else 0) (fun i => if i = 3 then 1 else 0) =
       9466875 / 1024 + 3997125 * Real.sqrt 5 / 1024 := by
-    unfold hessBilinR; simp only [Fin.sum_univ_four, p1C] at *; simp [h33]
+    change (∑ i : Fin 4, ∑ j : Fin 4,
+      ((if i = 3 then (1 : ℝ) else 0) : ℂ) * S20_dd i j p1C * ((if j = 3 then (1 : ℝ) else 0) : ℂ)).re = _
+    simp [Fin.sum_univ_four, h33]
   have hb3 : hessBilinR p1R (fun i => if i = 1 then 1 else 0) (fun i => if i = 1 then 1 else 0) =
       -92565 / 512 := by
-    unfold hessBilinR; simp only [Fin.sum_univ_four, p1C] at *; simp [h11]
+    change (∑ i : Fin 4, ∑ j : Fin 4,
+      ((if i = 1 then (1 : ℝ) else 0) : ℂ) * S20_dd i j p1C * ((if j = 1 then (1 : ℝ) else 0) : ℂ)).re = _
+    simp [Fin.sum_univ_four, h11]
   have hb12 : hessBilinR p1R (fun i => if i = 2 then 1 else 0) (fun i => if i = 3 then 1 else 0) = 0 := by
-    unfold hessBilinR; simp only [Fin.sum_univ_four, p1C] at *; simp [h23]
+    change (∑ i : Fin 4, ∑ j : Fin 4,
+      ((if i = 2 then (1 : ℝ) else 0) : ℂ) * S20_dd i j p1C * ((if j = 3 then (1 : ℝ) else 0) : ℂ)).re = 0
+    simp [Fin.sum_univ_four, h23]
   have hb13 : hessBilinR p1R (fun i => if i = 2 then 1 else 0) (fun i => if i = 1 then 1 else 0) = 0 := by
-    unfold hessBilinR; simp only [Fin.sum_univ_four, p1C] at *; simp [h21]
+    change (∑ i : Fin 4, ∑ j : Fin 4,
+      ((if i = 2 then (1 : ℝ) else 0) : ℂ) * S20_dd i j p1C * ((if j = 1 then (1 : ℝ) else 0) : ℂ)).re = 0
+    simp [Fin.sum_univ_four, h21]
   have hb23 : hessBilinR p1R (fun i => if i = 3 then 1 else 0) (fun i => if i = 1 then 1 else 0) = 0 := by
-    unfold hessBilinR; simp only [Fin.sum_univ_four, p1C] at *; simp [h31]
+    change (∑ i : Fin 4, ∑ j : Fin 4,
+      ((if i = 3 then (1 : ℝ) else 0) : ℂ) * S20_dd i j p1C * ((if j = 1 then (1 : ℝ) else 0) : ℂ)).re = 0
+    simp [Fin.sum_univ_four, h31]
   have hs5_pos : 0 ≤ Real.sqrt 5 := Real.sqrt_nonneg 5
   have hs5_sq : Real.sqrt 5 ^ 2 = 5 := Z5.sqrt5_sq_R
   refine ⟨?_, ?_, ?_, hb12, hb13, hb23⟩
-  · rw [hb1]; nlinarith
-  · rw [hb2]; linarith
-  · rw [hb3]; norm_num
+  · exact lt_of_lt_of_eq (by nlinarith) hb1.symm
+  · exact lt_of_lt_of_eq (by linarith) hb2.symm
+  · exact lt_of_eq_of_lt hb3 (by norm_num)
 
 /-! ### 2. Exact `Z5_17` evaluation of `S₂₀`, `∇S₂₀`, and `Hess S₂₀` at `p2 = (2√17, √5 - 1, 1 + √5, 0)` -/
 
@@ -497,37 +509,38 @@ theorem p2_isRealConicalA1Node : IsRealConicalA1Node p2C := by
   let v3 : R4 := fun i => match i with | 0 => 0 | 1 => Real.sqrt 5 - 1 | 2 => 1 + Real.sqrt 5 | 3 => 0
   have h5R := Z5.sqrt5_sq_R
   have h5C := Z5.sqrt5_sq_C
+  have hp2 : toC4 p2R = p2C := rfl
   refine ⟨p2_isA1Node, p2R, ProjEq.refl p2C, v1, v2, v3, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · have : hessBilinR p2R v1 v1 = 45177687244800 := by
-      unfold hessBilinR; simp only [Fin.sum_univ_four, v1, p2C] at *; simp [h33]
-    rw [this]; norm_num
-  · have : hessBilinR p2R v2 v2 = 542132246937600 := by
+  · have hq : hessBilinR p2R v1 v1 = 45177687244800 := by
+      unfold hessBilinR; rw [hp2]; simp [Fin.sum_univ_four, v1, h33]
+    exact lt_of_lt_of_eq (by norm_num) hq.symm
+  · have hq : hessBilinR p2R v2 v2 = 542132246937600 := by
       unfold hessBilinR
       have hC : (∑ i : Fin 4, ∑ j : Fin 4, (v2 i : ℂ) * S20_dd i j (toC4 p2R) * (v2 j : ℂ)) = 542132246937600 := by
-        simp only [Fin.sum_univ_four, v2, ← p2C, h11, h12, h21, h22]
+        rw [hp2]; simp only [Fin.sum_univ_four, v2, h11, h12, h21, h22]
         push_cast
         linear_combination (110854750076928 : ℂ) * h5C
       rw [hC]; norm_num
-    rw [this]; norm_num
-  · have : hessBilinR p2R v3 v3 = -195845274206208 := by
+    exact lt_of_lt_of_eq (by norm_num) hq.symm
+  · have hq : hessBilinR p2R v3 v3 = -195845274206208 := by
       unfold hessBilinR
       have hC : (∑ i : Fin 4, ∑ j : Fin 4, (v3 i : ℂ) * S20_dd i j (toC4 p2R) * (v3 j : ℂ)) = -195845274206208 := by
-        simp only [Fin.sum_univ_four, v3, ← p2C, h11, h12, h21, h22]
+        rw [hp2]; simp only [Fin.sum_univ_four, v3, h11, h12, h21, h22]
         push_cast
         linear_combination (-53140254621696 : ℂ) * h5C
       rw [hC]; norm_num
-    rw [this]; norm_num
+    exact lt_of_eq_of_lt hq (by norm_num)
   · unfold hessBilinR
     have hC : (∑ i : Fin 4, ∑ j : Fin 4, (v1 i : ℂ) * S20_dd i j (toC4 p2R) * (v2 j : ℂ)) = 0 := by
-      simp only [Fin.sum_univ_four, v1, v2, ← p2C, h31, h32]; simp
+      rw [hp2]; simp only [Fin.sum_univ_four, v1, v2, h31, h32]; simp
     rw [hC]; simp
   · unfold hessBilinR
     have hC : (∑ i : Fin 4, ∑ j : Fin 4, (v1 i : ℂ) * S20_dd i j (toC4 p2R) * (v3 j : ℂ)) = 0 := by
-      simp only [Fin.sum_univ_four, v1, v3, ← p2C, h31, h32]; simp
+      rw [hp2]; simp only [Fin.sum_univ_four, v1, v3, h31, h32]; simp
     rw [hC]; simp
   · unfold hessBilinR
     have hC : (∑ i : Fin 4, ∑ j : Fin 4, (v2 i : ℂ) * S20_dd i j (toC4 p2R) * (v3 j : ℂ)) = 0 := by
-      simp only [Fin.sum_univ_four, v2, v3, ← p2C, h11, h12, h21, h22]
+      rw [hp2]; simp only [Fin.sum_univ_four, v2, v3, h11, h12, h21, h22]
       push_cast
       linear_combination (20499375587328 : ℂ) * (Real.sqrt 5 : ℂ) * h5C
     rw [hC]; simp

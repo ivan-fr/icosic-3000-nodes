@@ -872,10 +872,10 @@ private lemma hasDerivAt_qdot3_upd3 (r x : C3) (j : Fin 3) :
 lemma hasDerivAt_J2_3 (x : C3) (j : Fin 3) :
     HasDerivAt (fun t => J2_3 (upd3 x j t)) (J2_3_d j x) (x j) := by
   unfold J2_3 J2_3_d
-  have h0 := (hasDerivAt_upd3_coord x j 0).pow 2
-  have h1 := (hasDerivAt_upd3_coord x j 1).pow 2
-  have h2 := (hasDerivAt_upd3_coord x j 2).pow 2
-  convert (h0.add h1).add h2 using 1
+  have h0 := hasDerivAt_pow' (hasDerivAt_upd3_coord x j 0) 2
+  have h1 := hasDerivAt_pow' (hasDerivAt_upd3_coord x j 1) 2
+  have h2 := hasDerivAt_pow' (hasDerivAt_upd3_coord x j 2) 2
+  convert hasDerivAt_add' (hasDerivAt_add' h0 h1) h2 using 1
   fin_cases j <;> simp [upd3] <;> ring
 
 lemma hasDerivAt_J6_3 (x : C3) (j : Fin 3) :
@@ -884,7 +884,7 @@ lemma hasDerivAt_J6_3 (x : C3) (j : Fin 3) :
   have hterm : ∀ i : Fin 15,
       HasDerivAt (fun t => (qdot3 (R15_C i) (upd3 x j t)) ^ 6)
         (6 * (qdot3 (R15_C i) x) ^ 5 * R15_C i j) (x j) := fun i => by
-    have h := (hasDerivAt_qdot3_upd3 (R15_C i) x j).pow 6
+    have h := hasDerivAt_pow' (hasDerivAt_qdot3_upd3 (R15_C i) x j) 6
     simpa [upd3, Function.update_eq_self] using h
   convert HasDerivAt.fun_sum (u := Finset.univ) (fun i _ => hterm i) using 1
   rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun i _ => by ring
@@ -895,7 +895,7 @@ lemma hasDerivAt_J10_3 (x : C3) (j : Fin 3) :
   have hterm : ∀ i : Fin 15,
       HasDerivAt (fun t => (qdot3 (R15_C i) (upd3 x j t)) ^ 10)
         (10 * (qdot3 (R15_C i) x) ^ 9 * R15_C i j) (x j) := fun i => by
-    have h := (hasDerivAt_qdot3_upd3 (R15_C i) x j).pow 10
+    have h := hasDerivAt_pow' (hasDerivAt_qdot3_upd3 (R15_C i) x j) 10
     simpa [upd3, Function.update_eq_self] using h
   convert HasDerivAt.fun_sum (u := Finset.univ) (fun i _ => hterm i) using 1
   rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun i _ => by ring
@@ -930,14 +930,14 @@ theorem S20_d_embed3 (x : C3) (j : Fin 3) :
           + (187 / 900 : ℂ) * J2_3 (upd3 x j t) * (J6_3 (upd3 x j t)) ^ 3 := by
       ext t; exact S20_H3_expanded _ _ _
     rw [heq]
-    have t1 := (h10.pow 2).const_mul (187 / 500 : ℂ)
-    have t2 := (h10.const_mul (25993 / 10000 : ℂ)).mul (h2.pow 5)
-    have t3 := ((h10.const_mul (1683 / 1000 : ℂ)).mul (h2.pow 2)).mul h6
-    have t4 := (h2.pow 10).const_mul (145160588023 / 57600000000 : ℂ)
-    have t5 := ((h2.pow 7).const_mul (5816261 / 1920000 : ℂ)).mul h6
-    have t6 := ((h2.pow 4).const_mul (17017 / 30000 : ℂ)).mul (h6.pow 2)
-    have t7 := (h2.const_mul (187 / 900 : ℂ)).mul (h6.pow 3)
-    have hall := (((((t1.add t2).sub t3).add t4).sub t5).add t6).add t7
+    have t1 := (hasDerivAt_pow' h10 2).const_mul (187 / 500 : ℂ)
+    have t2 := hasDerivAt_mul' (h10.const_mul (25993 / 10000 : ℂ)) (hasDerivAt_pow' h2 5)
+    have t3 := hasDerivAt_mul' (hasDerivAt_mul' (h10.const_mul (1683 / 1000 : ℂ)) (hasDerivAt_pow' h2 2)) h6
+    have t4 := (hasDerivAt_pow' h2 10).const_mul (145160588023 / 57600000000 : ℂ)
+    have t5 := hasDerivAt_mul' ((hasDerivAt_pow' h2 7).const_mul (5816261 / 1920000 : ℂ)) h6
+    have t6 := hasDerivAt_mul' ((hasDerivAt_pow' h2 4).const_mul (17017 / 30000 : ℂ)) (hasDerivAt_pow' h6 2)
+    have t7 := hasDerivAt_mul' (h2.const_mul (187 / 900 : ℂ)) (hasDerivAt_pow' h6 3)
+    have hall := hasDerivAt_add' (hasDerivAt_add' (hasDerivAt_sub' (hasDerivAt_add' (hasDerivAt_sub' (hasDerivAt_add' t1 t2) t3) t4) t5) t6) t7
     convert hall using 1
     simp only [upd3, Function.update_eq_self, S20_H3_d2, S20_H3_d6, S20_H3_d10]
     ring

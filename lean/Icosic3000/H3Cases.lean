@@ -643,23 +643,26 @@ private lemma line_singular_roots {y : ℂ} (hsing : IsProjSingular (embed3 ![1,
     have hR : HasDerivAt (fun t => A t * C t) (A' y * C y + A y * C' y) y := by
       have hdA : HasDerivAt A (A' y) y := by
         unfold A A'
-        have h1 := ((hasDerivAt_id' y).pow 2).sub_const 4
-        have h2 := (((hasDerivAt_id' y).pow 2).const_mul 4).sub_const 1
-        convert (((h1.pow 2).const_mul (187 / 6400000000 : ℂ)).mul (h2.pow 2)) using 1
+        have hsq := hasDerivAt_pow' (hasDerivAt_id' y) 2
+        have h1 := hsq.sub_const 4
+        have h2 := (hsq.const_mul 4).sub_const 1
+        convert hasDerivAt_mul' ((hasDerivAt_pow' h1 2).const_mul (187 / 6400000000 : ℂ)) (hasDerivAt_pow' h2 2) using 1
         ring
       have hdC : HasDerivAt C (C' y) y := by
         unfold C C' F3_p G3_p F3_d G3_d
-        have hsq := (hasDerivAt_id' y).pow 2
+        have hsq := hasDerivAt_pow' (hasDerivAt_id' y) 2
         have hF : HasDerivAt (fun t => 13 * (t ^ 2) ^ 3 - 131 * (t ^ 2) ^ 2 + 174 * t ^ 2 - 57)
             (2 * y * (39 * (y ^ 2) ^ 2 - 262 * y ^ 2 + 174)) y := by
-          convert (((((hsq.pow 3).const_mul 13).sub ((hsq.pow 2).const_mul 131)).add (hsq.const_mul 174)).sub_const 57) using 1
+          convert (hasDerivAt_add' (hasDerivAt_sub' ((hasDerivAt_pow' hsq 3).const_mul 13)
+            ((hasDerivAt_pow' hsq 2).const_mul 131)) (hsq.const_mul 174)).sub_const 57 using 1
           ring
         have hG : HasDerivAt (fun t => 57 * (t ^ 2) ^ 3 - 174 * (t ^ 2) ^ 2 + 131 * t ^ 2 - 13)
             (2 * y * (171 * (y ^ 2) ^ 2 - 348 * y ^ 2 + 131)) y := by
-          convert (((((hsq.pow 3).const_mul 57).sub ((hsq.pow 2).const_mul 174)).add (hsq.const_mul 131)).sub_const 13) using 1
+          convert (hasDerivAt_add' (hasDerivAt_sub' ((hasDerivAt_pow' hsq 3).const_mul 57)
+            ((hasDerivAt_pow' hsq 2).const_mul 174)) (hsq.const_mul 131)).sub_const 13 using 1
           ring
-        convert hF.mul hG using 1; ring
-      exact hdA.mul hdC
+        convert hasDerivAt_mul' hF hG using 1; ring
+      exact hasDerivAt_mul' hdA hdC
     have hfun : (fun t => S20 (embed3 ![1, t, 0])) = fun t => A t * C t := by
       ext t; rw [S20_line_factored]; unfold A C F3_p G3_p; ring
     rw [hfun] at hL

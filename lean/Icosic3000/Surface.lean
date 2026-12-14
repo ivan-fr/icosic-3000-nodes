@@ -168,7 +168,7 @@ lemma euler_Pk_dd (k : ℕ) (hk : 2 ≤ k) (j : Fin 4) (x : C4) :
     refine Finset.sum_congr rfl fun l _ => ?_
     rw [mul_assoc, mul_assoc, Finset.sum_mul]
   rw [h1, Finset.sum_comm]
-  refine congrArg (((k - 1 : ℕ) : ℂ) * ((k : ℂ) * ·)) (Finset.sum_congr rfl fun i _ => ?_)
+  refine congrArg (fun s => ((k - 1 : ℕ) : ℂ) * ((k : ℂ) * s)) (Finset.sum_congr rfl fun i _ => ?_)
   have h4 : ∑ l : Fin 4, (qdotC (V60_C i) x) ^ (k - 2) * V60_C i j * V60_C i l * x l =
       (qdotC (V60_C i) x) ^ (k - 2) * qdotC (V60_C i) x * V60_C i j := by
     simp [Fin.sum_univ_four, qdotC]; ring
@@ -210,6 +210,29 @@ lemma euler_S20_dd (j : Fin 4) (x : C4) :
 
 /-! ### 4. Analytic partial derivatives via Mathlib `HasDerivAt` -/
 
+lemma hasDerivAt_pow' {f : ℂ → ℂ} {f' x : ℂ} (hf : HasDerivAt f f' x) (k : ℕ) :
+    HasDerivAt (fun t => f t ^ k) ((k : ℂ) * f x ^ (k - 1) * f') x := by
+  have h : (fun t => f t ^ k) = f ^ k := funext fun _ => rfl
+  rw [h]; exact hf.pow k
+
+lemma hasDerivAt_mul' {f g : ℂ → ℂ} {f' g' x : ℂ}
+    (hf : HasDerivAt f f' x) (hg : HasDerivAt g g' x) :
+    HasDerivAt (fun t => f t * g t) (f' * g x + f x * g') x := by
+  have h : (fun t => f t * g t) = f * g := funext fun _ => rfl
+  rw [h]; exact hf.mul hg
+
+lemma hasDerivAt_add' {f g : ℂ → ℂ} {f' g' x : ℂ}
+    (hf : HasDerivAt f f' x) (hg : HasDerivAt g g' x) :
+    HasDerivAt (fun t => f t + g t) (f' + g') x := by
+  have h : (fun t => f t + g t) = f + g := funext fun _ => rfl
+  rw [h]; exact hf.add hg
+
+lemma hasDerivAt_sub' {f g : ℂ → ℂ} {f' g' x : ℂ}
+    (hf : HasDerivAt f f' x) (hg : HasDerivAt g g' x) :
+    HasDerivAt (fun t => f t - g t) (f' - g') x := by
+  have h : (fun t => f t - g t) = f - g := funext fun _ => rfl
+  rw [h]; exact hf.sub hg
+
 def upd (x : C4) (j : Fin 4) (t : ℂ) : C4 := Function.update x j t
 
 lemma upd_self (x : C4) (j : Fin 4) : upd x j (x j) = x := Function.update_eq_self j x
@@ -227,18 +250,18 @@ private lemma hasDerivAt_qdot_upd (w x : C4) (j : Fin 4) :
   have h1 := (hasDerivAt_upd_coord x j 1).const_mul (w 1)
   have h2 := (hasDerivAt_upd_coord x j 2).const_mul (w 2)
   have h3 := (hasDerivAt_upd_coord x j 3).const_mul (w 3)
-  have hsum := ((h0.add h1).add h2).add h3
+  have hsum := hasDerivAt_add' (hasDerivAt_add' (hasDerivAt_add' h0 h1) h2) h3
   convert hsum using 1
   fin_cases j <;> simp
 
 lemma hasDerivAt_I2 (x : C4) (j : Fin 4) :
     HasDerivAt (fun t => I2 (upd x j t)) (I2_d j x) (x j) := by
   unfold I2 qnorm2C qdotC I2_d
-  have h0 := (hasDerivAt_upd_coord x j 0).mul (hasDerivAt_upd_coord x j 0)
-  have h1 := (hasDerivAt_upd_coord x j 1).mul (hasDerivAt_upd_coord x j 1)
-  have h2 := (hasDerivAt_upd_coord x j 2).mul (hasDerivAt_upd_coord x j 2)
-  have h3 := (hasDerivAt_upd_coord x j 3).mul (hasDerivAt_upd_coord x j 3)
-  have hsum := ((h0.add h1).add h2).add h3
+  have h0 := hasDerivAt_mul' (hasDerivAt_upd_coord x j 0) (hasDerivAt_upd_coord x j 0)
+  have h1 := hasDerivAt_mul' (hasDerivAt_upd_coord x j 1) (hasDerivAt_upd_coord x j 1)
+  have h2 := hasDerivAt_mul' (hasDerivAt_upd_coord x j 2) (hasDerivAt_upd_coord x j 2)
+  have h3 := hasDerivAt_mul' (hasDerivAt_upd_coord x j 3) (hasDerivAt_upd_coord x j 3)
+  have hsum := hasDerivAt_add' (hasDerivAt_add' (hasDerivAt_add' h0 h1) h2) h3
   convert hsum using 1
   fin_cases j <;> simp [upd] <;> ring
 
@@ -249,7 +272,7 @@ lemma hasDerivAt_Pk (k : ℕ) (hk : 1 ≤ k) (x : C4) (j : Fin 4) :
       HasDerivAt (fun t => (qdotC (V60_C i) (upd x j t)) ^ k)
         ((k : ℂ) * (qdotC (V60_C i) x) ^ (k - 1) * V60_C i j) (x j) := by
     intro i
-    have h := (hasDerivAt_qdot_upd (V60_C i) x j).pow k
+    have h := hasDerivAt_pow' (hasDerivAt_qdot_upd (V60_C i) x j) k
     simpa [upd_self] using h
   have hsum := HasDerivAt.fun_sum (u := Finset.univ) (fun i _ => hterm i)
   convert hsum using 1
@@ -263,7 +286,7 @@ lemma hasDerivAt_Pk_d (k : ℕ) (hk : 2 ≤ k) (x : C4) (j l : Fin 4) :
       HasDerivAt (fun t => (qdotC (V60_C i) (upd x l t)) ^ (k - 1) * V60_C i j)
         (((k - 1 : ℕ) : ℂ) * (qdotC (V60_C i) x) ^ (k - 2) * V60_C i l * V60_C i j) (x l) := by
     intro i
-    have h := ((hasDerivAt_qdot_upd (V60_C i) x l).pow (k - 1)).mul_const (V60_C i j)
+    have h := (hasDerivAt_pow' (hasDerivAt_qdot_upd (V60_C i) x l) (k - 1)).mul_const (V60_C i j)
     have hsub : k - 1 - 1 = k - 2 := by omega
     simpa [upd_self, hsub] using h
   have hsum := (HasDerivAt.fun_sum (u := Finset.univ) (fun i _ => hterm i)).const_mul (k : ℂ)
@@ -279,11 +302,11 @@ theorem hasDerivAt_S20 (x : C4) (j : Fin 4) :
   have h20 := hasDerivAt_Pk 20 (by omega) x j
   have h12 := hasDerivAt_Pk 12 (by omega) x j
   have hI2 := hasDerivAt_I2 x j
-  have hI2_4 := hI2.pow 4
-  have hI2_10 := hI2.pow 10
-  have hmid := (h12.const_mul c1_val).mul hI2_4
+  have hI2_4 := hasDerivAt_pow' hI2 4
+  have hI2_10 := hasDerivAt_pow' hI2 10
+  have hmid := hasDerivAt_mul' (h12.const_mul c1_val) hI2_4
   have hlast := hI2_10.const_mul c2_val
-  have hall := (h20.sub hmid).add hlast
+  have hall := hasDerivAt_add' (hasDerivAt_sub' h20 hmid) hlast
   convert hall using 1
   simp only [upd_self, I2_d]
   ring
@@ -297,11 +320,11 @@ theorem hasDerivAt_S20_d (x : C4) (j l : Fin 4) :
   have h12 := hasDerivAt_Pk 12 (by omega) x l
   have hI2 := hasDerivAt_I2 x l
   have hxj := hasDerivAt_upd_coord x l j
-  have ht1 := h12d.mul (hI2.pow 4)
-  have ht2 := (((h12.const_mul 8).mul hxj).mul (hI2.pow 3))
-  have hmid := (ht1.add ht2).const_mul c1_val
-  have hlast := ((hxj.const_mul (c2_val * 20)).mul (hI2.pow 9))
-  have hall := (h20d.sub hmid).add hlast
+  have ht1 := hasDerivAt_mul' h12d (hasDerivAt_pow' hI2 4)
+  have ht2 := hasDerivAt_mul' (hasDerivAt_mul' (h12.const_mul 8) hxj) (hasDerivAt_pow' hI2 3)
+  have hmid := (hasDerivAt_add' ht1 ht2).const_mul c1_val
+  have hlast := hasDerivAt_mul' (hxj.const_mul (c2_val * 20)) (hasDerivAt_pow' hI2 9)
+  have hall := hasDerivAt_add' (hasDerivAt_sub' h20d hmid) hlast
   convert hall using 1
   simp only [upd_self, I2_d]
   ring
@@ -390,8 +413,8 @@ lemma T_mat_mul_transpose (u v : Fin 120) :
   have h1 : ∑ k : Fin 4, T_mat u v i k * T_mat u v j k =
       qdotC (T_act (gconj u) (gconj v) (stdBasis i)) (T_act (gconj u) (gconj v) (stdBasis j)) := by
     simp only [Fin.sum_univ_four, qdotC]
-    rw [T_mat_transpose u v i 0, T_mat_transpose u v i 1, T_mat_transpose u v i 2, T_mat_transpose u v i 3,
-        T_mat_transpose u v j 0, T_mat_transpose u v j 1, T_mat_transpose u v j 2, T_mat_transpose u v j 3]
+    rw [T_mat_transpose u v 0 i, T_mat_transpose u v 1 i, T_mat_transpose u v 2 i, T_mat_transpose u v 3 i,
+        T_mat_transpose u v 0 j, T_mat_transpose u v 1 j, T_mat_transpose u v 2 j, T_mat_transpose u v 3 j]
     rfl
   rw [h1, qdotC_T_act_both]
   fin_cases i <;> fin_cases j <;> simp [qdotC, stdBasis]
@@ -400,7 +423,7 @@ lemma T_mat_transpose_mul (u v : Fin 120) :
     (T_mat u v)ᵀ * T_mat u v = 1 := by
   have h := T_mat_mul_transpose (gconj u) (gconj v)
   have htr : T_mat (gconj u) (gconj v) = (T_mat u v)ᵀ := by
-    ext i j; rw [Matrix.transpose_apply, T_mat_transpose]
+    ext i j; rw [Matrix.transpose_apply, ← T_mat_transpose]
   rw [htr, Matrix.transpose_transpose] at h
   exact h
 
@@ -645,7 +668,7 @@ lemma Pk_dd_even_T_act (m : ℕ) (hm : 1 ≤ m) (u v : Fin 120) (x : C4) (j l : 
     refine Finset.sum_congr rfl fun a _ => ?_
     rw [Finset.sum_comm, Finset.mul_sum]
     refine Finset.sum_congr rfl fun b _ => ?_
-    rw [Finset.mul_sum, Finset.sum_mul, Finset.mul_sum, Finset.mul_sum]
+    rw [Finset.mul_sum, Finset.mul_sum, Finset.sum_mul]
     refine Finset.sum_congr rfl fun i _ => by ring
   linear_combination h2 / 2
 
@@ -941,7 +964,6 @@ private lemma exists_mulVec3_eq_zero_of_det_zero (M : Matrix (Fin 3) (Fin 3) ℂ
     ∃ y : Fin 3 → ℂ, y ≠ 0 ∧ M.mulVec y = 0 := by
   let col (j : Fin 3) : Fin 3 → ℂ := fun i => M.adjugate i j
   have hmul : ∀ j : Fin 3, M.mulVec (col j) = 0 := fun j => by
-    have h := congrFun (congrFun (Matrix.mul_adjugate M) ·) j
     ext i
     have hi := congrFun (congrFun (Matrix.mul_adjugate M) i) j
     rw [hdet, zero_smul] at hi
@@ -1005,16 +1027,16 @@ private lemma exists_mulVec3_eq_zero_of_det_zero (M : Matrix (Fin 3) (Fin 3) ℂ
       · linear_combination h01
       · linear_combination -h00
       · ring
-    fin_cases c1 <;> fin_cases c2 <;> simp only [Fin.mk_zero, Fin.mk_one, Fin.reduceFinMk]
-    · ring
+    fin_cases c1 <;> fin_cases c2
+    · rfl
     · exact hm01 r1 r2
     · exact hm02 r1 r2
-    · exact (hm01 r2 r1).symm
-    · ring
+    · exact (hm01 r1 r2).symm
+    · rfl
     · exact hm12 r1 r2
-    · exact (hm02 r2 r1).symm
-    · exact (hm12 r2 r1).symm
-    · ring
+    · exact (hm02 r1 r2).symm
+    · exact (hm12 r1 r2).symm
+    · rfl
   let c' : Fin 3 := if c = 0 then 1 else 0
   have hcc' : c' ≠ c := by fin_cases c <;> decide
   let y : Fin 3 → ℂ := fun j => if j = c then -M r c' else if j = c' then M r c else 0
@@ -1025,10 +1047,10 @@ private lemma exists_mulVec3_eq_zero_of_det_zero (M : Matrix (Fin 3) (Fin 3) ℂ
     exact hrc this
   · ext i
     simp only [Matrix.mulVec, dotProduct, y, Fin.sum_univ_three]
-    fin_cases c <;> simp only [c', Fin.reduceEq, ↓reduceIte]
+    fin_cases c <;> simp [c']
+    · linear_combination -hminor i r 0 1
     · linear_combination hminor i r 0 1
-    · linear_combination hminor i r 1 0
-    · linear_combination hminor i r 2 0
+    · linear_combination hminor i r 0 2
 
 /-- Every `IsA1Node` has nonzero 3×3 affine Hessian determinant in EVERY affine chart `x k ≠ 0`. -/
 lemma affineHess3_det_ne_zero_of_IsA1Node {x : C4} (ha1 : IsA1Node x) (k : Fin 4) (hxk : x k ≠ 0) :
@@ -1158,13 +1180,12 @@ lemma IsRealConicalA1Node_T_act (u v : Fin 120) {x : C4} (hx : IsRealConicalA1No
   rcases hx with ⟨ha1, pR, hpR, v1, v2, v3, h1, h2, h3, h12, h13, h23⟩
   refine ⟨IsA1Node_T_act u v ha1, T_actR u v pR, ?_, T_actR u v v1, T_actR u v v2, T_actR u v v3, ?_⟩
   · rw [toC4_T_actR]; exact ProjEq_T_act hpR
-  · refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-    · rw [hessBilinR_T_actR u v pR v1 v1]; exact h1
-    · rw [hessBilinR_T_actR u v pR v2 v2]; exact h2
-    · rw [hessBilinR_T_actR u v pR v3 v3]; exact h3
-    · rw [hessBilinR_T_actR u v pR v1 v2]; exact h12
-    · rw [hessBilinR_T_actR u v pR v1 v3]; exact h13
-    · rw [hessBilinR_T_actR u v pR v2 v3]; exact h23
+  · exact ⟨lt_of_lt_of_eq h1 (hessBilinR_T_actR u v pR v1 v1).symm,
+      lt_of_lt_of_eq h2 (hessBilinR_T_actR u v pR v2 v2).symm,
+      lt_of_eq_of_lt (hessBilinR_T_actR u v pR v3 v3) h3,
+      (hessBilinR_T_actR u v pR v1 v2).trans h12,
+      (hessBilinR_T_actR u v pR v1 v3).trans h13,
+      (hessBilinR_T_actR u v pR v2 v3).trans h23⟩
 
 /-- Projective predicates well-defined on `Proj3`. -/
 def Proj3.IsA1Node : Proj3 → Prop :=
