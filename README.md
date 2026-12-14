@@ -58,6 +58,14 @@ python3 verify_3000.py
 
 Independently verifies $2I$ group closure, both nodal orbits, 60-digit `mpmath` enumeration of all 3,000 distinct real projective points, the $H_4$ and $H_3$ Jacobians, and every global completeness step.
 
+## Paper & Figures
+
+- **Preprint PDF:** [`paper/icosic_3000_nodes.pdf`](paper/icosic_3000_nodes.pdf) — *A Projective Icosic Surface with 3,000 Real Conical Ordinary Double Points* (LaTeX source: [`paper/icosic_3000_nodes.tex`](paper/icosic_3000_nodes.tex))
+- **Vector Figures:**
+  - [`paper/figures/fig1_600cell_orbits.pdf`](paper/figures/fig1_600cell_orbits.pdf) — Coxeter-plane projection of all 3,000 real conical nodes and fundamental $H_4$ Weyl chamber
+  - [`paper/figures/fig2_mirror_section.pdf`](paper/figures/fig2_mirror_section.pdf) — Icosahedral $H_3$ mirror section $\{S_{20}(x_1,x_2,x_3,0)=0\}$ and local conical saddle portraits around $p_1$ and $p_2$
+  - [`paper/figures/fig3_mu20_bounds.pdf`](paper/figures/fig3_mu20_bounds.pdf) — Bounds landscape for $\mu(d)$ ($5 \le d \le 20$) and degree-20 comparison corridor
+
 ## Author
 
 Ivan Bešević · Independent Researcher · ORCID `0009-0004-4124-1465` · `b.ivan.fr@gmail.com`

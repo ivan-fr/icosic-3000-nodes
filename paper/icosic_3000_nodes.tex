@@ -1,0 +1,709 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[margin=1in]{geometry}
+\emergencystretch=1.5em
+
+\definecolor{linknavy}{HTML}{1B365D}
+\definecolor{citered}{HTML}{8B1E3F}
+\usepackage[
+  colorlinks=true,
+  linkcolor=linknavy,
+  citecolor=linknavy,
+  urlcolor=linknavy,
+  pdftitle={A Projective Icosic Surface with 3,000 Real Ordinary Double Points},
+  pdfauthor={Ivan Besevic},
+  pdfsubject={Algebraic Geometry; Real Nodal Surfaces; Coxeter Group H4},
+  pdfkeywords={nodal surfaces, real ordinary double points, A1 singularities, icosic surface, Coxeter group H4, 600-cell, Chevalley-Shephard-Todd theorem}
+]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\HH}{\mathbb{H}}
+\DeclareMathOperator{\Sing}{Sing}
+\DeclareMathOperator{\Stab}{Stab}
+\DeclareMathOperator{\Res}{Res}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\sig}{sig}
+
+\setlist[itemize]{leftmargin=1.8em, itemsep=0.25em, topsep=0.35em}
+\setlist[enumerate]{leftmargin=1.8em, itemsep=0.25em, topsep=0.35em}
+
+\title[A Projective Icosic Surface with 3,000 Real Ordinary Double Points]{A Projective Icosic Surface with $3{,}000$ Real Ordinary Double Points}
+
+\author{Ivan Be\v{s}evi\'{c}}
+\address{Independent Researcher}
+\email{b.ivan.fr@gmail.com}
+\thanks{ORCID: \href{https://orcid.org/0009-0004-4124-1465}{0009-0004-4124-1465}. The exact symbolic verifier and Lean~4.36.0 formalization files are archived in the public repository \url{https://github.com/ivan-fr/icosic-3000-nodes}.}
+
+\subjclass[2020]{14J17, 14J70, 14P25, 20F55, 14Q10}
+\keywords{nodal surfaces, real ordinary double points, $A_1$ singularities, icosic surface, Coxeter group $H_4$, $600$-cell, binary icosahedral group, Chevalley--Shephard--Todd theorem}
+
+\begin{document}
+
+\begin{abstract}
+Let $\mu(d)$ (respectively, $\mu_{\R}(d)$) denote the maximum number of ordinary double points ($A_1$ singularities, or nodes)---respectively, real ordinary double points---on a reduced complex (respectively, real) projective surface of degree $d$ in $\PP^3$ having no other singularities. For degree $d = 20$, the best previously known lower bound has stood for over three decades at $\mu_{\R}(20) \ge 2{,}926$ from Chmutov's $1992$ folding-polynomial construction (realized over $\R$ by Breske, Labs, and van~Straten), alongside Miyaoka's Bogomolov--Miyaoka--Yau upper bound $\mu(20) \le 3{,}208$.
+
+We construct an explicit three-term projective icosic surface $X_{20} = \{S_{20} = 0\} \subset \PP^3(\C)$ invariant under the four-dimensional Coxeter group $H_4$ of order $14{,}400$ (the symmetry group of the regular $600$-cell), defined over $\Q(\sqrt{5})$ with strictly rational parameters:
+\[
+  S_{20}(x_1, x_2, x_3, x_4) = P_{20}(x) - \frac{2\,428\,637}{168\,000}\, P_{12}(x)\, I_2(x)^4 + \frac{1\,381\,956\,502\,201}{51\,200\,000\,000}\, I_2(x)^{10} = 0,
+\]
+where $I_2(x) = \sum_{i=1}^4 x_i^2$ and $P_k(x) = \sum_{v \in V_{60}} (v \cdot x)^k$ are power sums over the $60$ projective unit root vectors $V_{60}$ of $H_4$. We prove that $X_{20}$ is irreducible, reduced, and purely nodal in all of $\PP^3(\C)$ with \emph{exact} singular locus consisting of $3{,}000$ distinct \emph{real conical} ordinary double points---and zero other singularities anywhere in $\PP^3(\C)$---partitioned into two $H_4$-orbits:
+\begin{enumerate}
+  \item $1{,}800$ real conical nodes in the orbit of $p_1 = [1 : 2 : 0 : 0]$, with projective stabilizer $A_1 \times A_1 \cong D_2$ of order $4$ and diagonal affine Hessian of signature $(2,1)$;
+  \item $1{,}200$ real conical nodes in the orbit of $p_2 = [2\sqrt{17} : \sqrt{5}-1 : 1+\sqrt{5} : 0]$, with projective stabilizer $A_2 \cong S_3$ of order $6$ and affine Hessian with exact integer eigenvalues of signature $(2,1)$.
+\end{enumerate}
+Both orbits are already generated transitively by the rotation subgroup $PH_4^+ \cong (2I \times 2I)/\{\pm(1,1),\allowbreak\pm(1,-1)\}$ of order $3{,}600$. Global completeness across all of $\PP^3(\C)$ is proved purely algebraically via a Chevalley--Shephard--Todd cascade $H_4 \to H_3 \to \{x_3 = x_4 = 0\}$, an exact seven-term $H_3$-invariant formula, a B\'ezout/resultant classification over $\Q(\sqrt{5})$, and an explicit univariate factorization. Together with Miyaoka's upper bound, this establishes
+\[
+  3{,}000 \le \mu_{\R}(20) \le \mu(20) \le 3{,}208,
+\]
+improving the degree-$20$ record by $+74$ nodes, closing $26.2\%$ of the open Chmutov--Miyaoka corridor, and reaching $93.5\%$ of Miyaoka's upper bound with all $3{,}000$ singularities real conical.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Result}
+\label{sec:intro}
+
+A foundational problem in projective algebraic geometry asks for the maximum number $\mu(d)$ of ordinary double points ($A_1$ singularities, or \emph{nodes}) that a reduced complex algebraic surface $X \subset \PP^3(\C)$ of degree $d$ with no other singularities can carry, together with its real counterpart $\mu_{\R}(d)$ counting real ordinary double points on a real surface in $\PP^3(\R)$ having only $A_1$ singularities over $\C$. For low degrees, exact values were settled across more than a century: $\mu(3) = \mu_{\R}(3) = 4$ (Cayley~\cite{Cayley1869}), $\mu(4) = \mu_{\R}(4) = 16$ (Kummer~\cite{Kummer1864}), $\mu(5) = \mu_{\R}(5) = 31$ (Togliatti~\cite{Togliatti1940} and Beauville~\cite{Beauville1980}), and $\mu(6) = \mu_{\R}(6) = 65$ (Barth's icosahedral sextic~\cite{Barth1996} and the sharp upper bound of Jaffe and Ruberman~\cite{JaffeRuberman1997}). For every degree $d \ge 7$, both $\mu(d)$ and $\mu_{\R}(d)$ remain open.
+
+General upper bounds on $\mu(d)$ derive from two complementary techniques. Varchenko's spectral semicontinuity theorem~\cite{Varchenko1983} bounds $\mu(d)$ by the projective Arnold number counting integer triples in the central slice of $\{1,\dots,d-1\}^3$, which provides the sharpest known upper bound for odd degrees $7 \le d \le 13$ (specifically $\mu(7) \le 104$, $\mu(9) \le 246$, $\mu(11) \le 480$, and $\mu(13) \le 829$). Miyaoka's orbifold Bogomolov--Miyaoka--Yau inequality~\cite{Miyaoka1984} gives
+\begin{equation}
+\label{eq:miyaoka}
+  \mu(d) \le \left\lfloor \frac{4}{9}\, d(d-1)^2 \right\rfloor,
+\end{equation}
+which is strictly sharper for all even degrees $d \ge 8$ and all $d \ge 14$. In particular, for degree $d = 20$ (an \emph{icosic} surface), Miyaoka's bound yields
+\[
+  \mu(20) \le \left\lfloor \frac{4}{9} \cdot 20 \cdot 19^2 \right\rfloor = \left\lfloor \frac{28\,880}{9} \right\rfloor = 3{,}208.
+\]
+
+On the constructive side, the best lower bounds for $d \le 12$ come from surfaces endowed with large finite symmetry groups: Barth's icosahedral sextic and decic~\cite{Barth1996}, Endra\ss's $D_8$-symmetric octic~\cite{Endrass1997}, Sarti's $H_4$-symmetric ($600$-cell) dodecic with $600$ nodes~\cite{Sarti2001}, Labs's $D_7$-symmetric septic and $D_9$-symmetric nonic~\cite{Labs2005,Labs2006}, and the author's recent $D_{11}$-symmetric undecic with $430$ nodes~\cite{Besevic2026}. For every degree $d \ge 13$, however, the best published lower bounds have long been held by Chmutov's $1992$ folding-polynomial family~\cite{Chmutov1992}, whose node count grows asymptotically as $\frac{5}{12} d^3$ (approaching $\frac{5/12}{4/9} = \frac{15}{16} = 93.75\%$ of Miyaoka's bound from below) and whose singularities were shown to be realizable over $\R$ by Breske, Labs, and van~Straten~\cite{BreskeLabsVanStraten2007} (see also Escudero~\cite{Escudero2016}). Specifically at degree $d = 20$:
+\begin{itemize}
+  \item Chmutov's $A_2$ folding construction~\cite{Chmutov1992} (realized over $\R$ in~\cite{BreskeLabsVanStraten2007}) achieves $\mu_{\R}(20) \ge 2{,}926$, representing $91.2\%$ of Miyaoka's bound $3{,}208$ and leaving an open interval of $282$ nodes.
+  \item Among reflection-group constructions in degree $20$, Bonnaf\'e~\cite{Bonnafe2018} (see also Bonnaf\'e and Sarti~\cite{BonnafeSarti2023}) constructed a $G_{31}$-invariant icosic surface with a single orbit of $1{,}920$ nodes ($59.9\%$ of Miyaoka's bound).
+\end{itemize}
+Table~\ref{tab:records} and Figure~\ref{fig:bounds} summarize the state of the art for $3 \le d \le 20$.
+
+\begin{table}[ht]
+\centering
+\caption{Best known lower and upper bounds on $\mu(d)$ in $\PP^3(\C)$ for $3 \le d \le 20$, together with the normalized ratio $\mu_{\mathrm{low}}(d) / \lfloor \frac{4}{9}d(d-1)^2 \rfloor$ for $d \ge 6$.}
+\label{tab:records}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}rrlrrl@{}}
+\toprule
+$d$ & Lower bound & Construction (year) & Upper bound & Upper source & \% Miyaoka \\
+\midrule
+$3$ & $4$ & Cayley (1869)~\cite{Cayley1869} & $4$ & Classical (exact) & --- \\
+$4$ & $16$ & Kummer (1864)~\cite{Kummer1864} & $16$ & Classical (exact) & --- \\
+$5$ & $31$ & Togliatti (1940)~\cite{Togliatti1940} & $31$ & Beauville (1980)~\cite{Beauville1980} & --- \\
+$6$ & $65$ & Barth (1996)~\cite{Barth1996} & $65$ & Jaffe--Ruberman (1997)~\cite{JaffeRuberman1997} & $98.5\%$ \\
+$7$ & $99$ & Labs (2004/2006)~\cite{Labs2006} & $104$ & Varchenko (1983)~\cite{Varchenko1983} & $88.4\%$ \\
+$8$ & $168$ & Endra\ss{} (1997)~\cite{Endrass1997} & $174$ & Miyaoka (1984)~\cite{Miyaoka1984} & $96.6\%$ \\
+$9$ & $226$ & Labs (2005)~\cite{Labs2005} & $246$ & Varchenko (1983)~\cite{Varchenko1983} & $88.3\%$ \\
+$10$ & $345$ & Barth (1996)~\cite{Barth1996} & $360$ & Miyaoka (1984)~\cite{Miyaoka1984} & $95.8\%$ \\
+$11$ & $430$ & Be\v{s}evi\'{c} (2026)~\cite{Besevic2026} (Chmutov: $425$) & $480$ & Varchenko (1983)~\cite{Varchenko1983} & $88.1\%$ \\
+$12$ & $600$ & Sarti (2001)~\cite{Sarti2001} & $645$ & Miyaoka (1984)~\cite{Miyaoka1984} & $93.0\%$ \\
+$13$ & $732$ & Chmutov (1992)~\cite{Chmutov1992} & $829$ & Varchenko (1983)~\cite{Varchenko1983} & $88.0\%$ \\
+$14$ & $949$ & Chmutov (1992)~\cite{Chmutov1992} & $1{,}051$ & Miyaoka (1984)~\cite{Miyaoka1984} & $90.3\%$ \\
+$15$ & $1{,}155$ & Chmutov (1992)~\cite{Chmutov1992} & $1{,}306$ & Miyaoka (1984)~\cite{Miyaoka1984} & $88.4\%$ \\
+$16$ & $1{,}450$ & Chmutov (1992)~\cite{Chmutov1992} & $1{,}600$ & Miyaoka (1984)~\cite{Miyaoka1984} & $90.6\%$ \\
+$17$ & $1{,}728$ & Chmutov (1992)~\cite{Chmutov1992} & $1{,}934$ & Miyaoka (1984)~\cite{Miyaoka1984} & $89.3\%$ \\
+$18$ & $2{,}097$ & Chmutov (1992)~\cite{Chmutov1992} & $2{,}312$ & Miyaoka (1984)~\cite{Miyaoka1984} & $90.7\%$ \\
+$19$ & $2{,}457$ & Chmutov (1992)~\cite{Chmutov1992} & $2{,}736$ & Miyaoka (1984)~\cite{Miyaoka1984} & $89.8\%$ \\
+\textbf{20} & \textbf{3,000} & \textbf{Present work} (Chmutov: $2{,}926$) & \textbf{3,208} & Miyaoka (1984)~\cite{Miyaoka1984} & \textbf{93.5\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_mu20_bounds.pdf}
+\caption{(a)~Best known lower and upper bounds on $\mu(d)$ in $\PP^3(\C)$ for $5 \le d \le 20$, normalized to Miyaoka's continuous envelope $\frac{4}{9} d(d-1)^2$. The dashed horizontal line marks Chmutov's asymptotic limit $\frac{5/12}{4/9} = \frac{15}{16} = 93.75\%$. The $H_4$-symmetric icosic $X_{20}$ leaps to $93.5\%$ at $d=20$, surpassing Sarti's $600$-nodal dodecic ($93.0\%$) and breaking Chmutov's record for the first time at a degree $d > 12$. (b)~Direct comparison for $d = 20$: $X_{20}$ advances the lower bound from $2{,}926$ to $3{,}000$ real conical nodes, closing $74/282 = 26.2\%$ of the open corridor below Miyaoka's ceiling $3{,}208$.}
+\label{fig:bounds}
+\end{figure}
+
+In this paper, we break Chmutov's thirty-four-year record at degree $20$ by exploiting the second non-quadratic fundamental invariant of the four-dimensional Coxeter group $H_4$. Just as Sarti's celebrated $600$-nodal dodecic~\cite{Sarti2001} arises in the one-parameter pencil spanned by $P_{12}$ and $I_2^6$ at the first non-trivial $H_4$ invariant degree $d = 12$, the next fundamental degree $d = 20$ gives rise to a two-parameter linear system spanned by $P_{20}$, $P_{12} I_2^4$, and $I_2^{10}$. Remarkably, this two-parameter family admits a unique strictly rational parameter pair $(b^*, c^*) \in \Q^2$ for which \emph{two} distinct one-dimensional edges of the fundamental $H_4$ Weyl chamber simultaneously acquire ordinary double points, combining an orbit of size $1{,}800$ and an orbit of size $1{,}200$ into $3{,}000$ real conical nodes with no collateral singularities anywhere in $\PP^3(\C)$.
+
+To state our main theorem precisely, let $\phi = \frac{1+\sqrt{5}}{2}$ and $\phi^{-1} = \frac{\sqrt{5}-1}{2}$ denote the golden ratio and its inverse, and let $V_{60} \subset \R^4$ denote the $60$ projective unit root vectors of $H_4$ (the $60$ antipodal pairs of vertices of the regular $600$-cell; explicitly listed in Section~\ref{sec:H4}). Define the $H_4$-invariant homogeneous polynomials
+\begin{equation}
+\label{eq:invariants}
+  I_2(x) = x_1^2 + x_2^2 + x_3^2 + x_4^2, \qquad
+  P_{12}(x) = \sum_{v \in V_{60}} (v \cdot x)^{12}, \qquad
+  P_{20}(x) = \sum_{v \in V_{60}} (v \cdot x)^{20}.
+\end{equation}
+
+\begin{theorem}[Main Theorem]
+\label{thm:main}
+Let $b^* = -\frac{2\,428\,637}{168\,000}$ and $c^* = \frac{1\,381\,956\,502\,201}{51\,200\,000\,000}$, and define the homogeneous degree-$20$ polynomial $S_{20} \in \Q(\sqrt{5})[x_1, x_2, x_3, x_4]$ by
+\begin{equation}
+\label{eq:S20}
+  S_{20}(x_1, x_2, x_3, x_4) = P_{20}(x) - \frac{2\,428\,637}{168\,000}\, P_{12}(x)\, I_2(x)^4 + \frac{1\,381\,956\,502\,201}{51\,200\,000\,000}\, I_2(x)^{10}.
+\end{equation}
+Then the projective icosic surface $X_{20} = \{S_{20} = 0\} \subset \PP^3(\C)$ satisfies:
+\begin{enumerate}
+  \item \emph{(Exact nodal locus).} $X_{20}$ carries exactly $3{,}000$ pairwise distinct ordinary double points ($A_1$ singularities) in $\PP^3(\C)$, partitioned into two disjoint $H_4$-orbits $\mathcal{O}_1$ and $\mathcal{O}_2$:
+  \begin{itemize}
+    \item $\mathcal{O}_1 = PH_4 \cdot p_1$, of cardinality $1{,}800$, generated by $p_1 = [1 : 2 : 0 : 0]$ with projective stabilizer $A_1 \times A_1 \cong D_2$ of order $4$;
+    \item $\mathcal{O}_2 = PH_4 \cdot p_2$, of cardinality $1{,}200$, generated by $p_2 = [2\sqrt{17} : \sqrt{5}-1 : 1+\sqrt{5} : 0] = [\sqrt{17} : \phi^{-1} : \phi : 0]$ with projective stabilizer $A_2 \cong S_3$ of order $6$.
+  \end{itemize}
+  Moreover, both orbits are already generated transitively by the projective rotation subgroup $PH_4^+ \cong (2I \times 2I)/\{\pm(1,1),\pm(1,-1)\}$ of order $3{,}600$.
+  \item \emph{(Real conicality).} Every one of the $3{,}000$ nodes is a real point of $\PP^3(\R)$ with indefinite $3\times 3$ affine Hessian of signature $(2,1)$ (a real conical ordinary double point).
+  \item \emph{(Global completeness).} $X_{20}$ has \emph{no other singularities anywhere in $\PP^3(\C)$}: a point $x \in \PP^3(\C)$ satisfies $S_{20}(x) = 0$ and $\nabla S_{20}(x) = 0$ if and only if $x \in \mathcal{O}_1 \sqcup \mathcal{O}_2$.
+  \item \emph{(Irreducibility and reducedness).} The projective surface $X_{20}$ is reduced and irreducible over $\C$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}
+\label{cor:mu20}
+Combining Theorem~\ref{thm:main} with Miyaoka's upper bound~\eqref{eq:miyaoka} establishes
+\[
+  3{,}000 \le \mu_{\R}(20) \le \mu(20) \le 3{,}208.
+\]
+\end{corollary}
+
+\begin{remark}[Field of definition]
+Just as Barth's icosahedral sextic and decic~\cite{Barth1996} and Sarti's $600$-nodal dodecic~\cite{Sarti2001} are defined over $\Q(\sqrt{5})$, the expanded polynomial $S_{20}$ lies in $\Q(\sqrt{5})[x_1, x_2, x_3, x_4]$, whereas the linear combination parameters $b^*, c^* \in \Q$ are strictly rational. Note that the Galois automorphism $\sigma \colon \sqrt{5} \mapsto -\sqrt{5}$ conjugates the root system $V_{60}$ into an isometric copy $\sigma(V_{60})$ (interchanging $\phi$ and $-\phi^{-1}$), so the conjugate surface $\sigma(X_{20})$ is projectively equivalent to $X_{20}$ over $\R$ and likewise carries $3{,}000$ real conical nodes.
+\end{remark}
+
+The remainder of the paper is organized as follows. Section~\ref{sec:H4} establishes the $H_4$ root system $V_{60}$, the invariant ring $\C[x_1,x_2,x_3,x_4]^{H_4}$, the binary icosahedral quaternion action $2I \times 2I$, and the fundamental Weyl chamber geometry. Section~\ref{sec:orbits} computes exact invariant values, closed-form $3 \times 3$ affine Hessians, exact eigenvalue spectra, stabilizers, and orbit disjointness for $\mathcal{O}_1$ and $\mathcal{O}_2$, proving Parts~(1) and~(2) of Theorem~\ref{thm:main}. Section~\ref{sec:completeness} gives the complete, self-contained algebraic proof of global completeness (Part~(3)) and irreducibility (Part~(4)) via the Chevalley--Shephard--Todd cascade $H_4 \to H_3 \to \{x_3 = x_4 = 0\}$. Section~\ref{sec:verification} describes the exact symbolic verification pipeline and the modular Lean~4.36.0 formalization architecture. Section~\ref{sec:concluding} closes with geometric remarks and open questions.
+
+\section{The $H_4$ Root System, Invariant Ring, and Quaternion Action}
+\label{sec:H4}
+
+\subsection{The $60$ projective roots of the regular $600$-cell}
+Let $\phi = \frac{1+\sqrt{5}}{2}$ and $\phi^{-1} = \frac{\sqrt{5}-1}{2} = \phi - 1$, satisfying $\phi^2 = \phi + 1$ and $\phi^{-2} = 2 - \phi$. The $120$ vertices of the unit regular $600$-cell in $\R^4$ form the root system $\Phi(H_4) = V_{60} \sqcup (-V_{60})$~\cite{Coxeter1973}, where $V_{60}$ consists of $60$ pairwise non-proportional unit vectors:
+\begin{enumerate}
+  \item $4$ coordinate basis vectors: $(1,0,0,0)$, $(0,1,0,0)$, $(0,0,1,0)$, $(0,0,0,1)$;
+  \item $8$ half-integer vectors: $\frac{1}{2}(1, \pm 1, \pm 1, \pm 1)$ (all $2^3 = 8$ sign choices);
+  \item $48$ golden-ratio vectors: all $12$ even permutations of the four coordinates of $\frac{1}{2}(0, \pm 1, \pm \phi, \pm \phi^{-1})$, taking the $4$ sign choices per permutation whose first nonzero entry is positive ($12 \times 4 = 48$).
+\end{enumerate}
+Every $v \in V_{60}$ satisfies $\|v\|^2 = 1$: this is immediate for types~(1) and~(2), and for type~(3) follows from $\frac{1}{4}(1 + \phi^2 + \phi^{-2}) = \frac{1}{4}(1 + (\phi+1) + (2-\phi)) = 1$.
+
+For each $v \in V_{60}$, the orthogonal reflection across the hyperplane $H_v = \{x \in \C^4 : v \cdot x = 0\}$ is given by
+\[
+  s_v(x) = x - 2(v \cdot x)\, v.
+\]
+The reflections $\{s_v : v \in V_{60}\}$ generate the finite Coxeter group $H_4 \subset \mathrm{O}(4)$ of order $|H_4| = 14{,}400$. Since $-I \in H_4$ acts trivially on $\PP^3(\C)$, the projective symmetry group $PH_4 = H_4 / \{\pm I\}$ has order $7{,}200$. The $60$ reflection hyperplanes $\{H_v : v \in V_{60}\}$ form a single $H_4$-orbit, and the stabilizer in $H_4$ of any mirror hyperplane $H_v$ is $H_3 \times \langle s_v \rangle$ of order $120 \times 2 = 240$ (acting on $H_v \cong \C^3$ via the icosahedral Coxeter group $H_3$ of order $120$, whose projective group $PH_3 = H_3/\{\pm I\} \cong A_5$ has order $60$).
+
+\subsection{Binary icosahedral quaternion representation}
+Identifying $\R^4$ with the division algebra of Hamilton quaternions $\HH$ via $(x_1, x_2, x_3, x_4) \leftrightarrow x_1 + x_2 \mathbf{i} + x_3 \mathbf{j} + x_4 \mathbf{k}$, the $120$ unit vectors $\Phi(H_4) = V_{60} \sqcup (-V_{60})$ close under quaternion multiplication to form the \emph{binary icosahedral group} $2I \subset S^3 \subset \HH$ of order $120$~\cite{Coxeter1973,Sarti2001}. The direct product $2I \times 2I$ of order $14{,}400$ acts on $\HH \cong \R^4$ by orientation-preserving orthogonal transformations via
+\[
+  (q_L, q_R) \cdot x := q_L \, x \, \overline{q_R}.
+\]
+The kernel of this action on $\R^4$ is $\{\pm(1,1)\}$ of order $2$, yielding the rotation subgroup $H_4^+ = H_4 \cap \mathrm{SO}(4)$ of order $7{,}200$. On projective space $\PP^3(\C)$, the kernel enlarges to $\{\pm(1,1), \pm(1,-1)\}$ of order $4$, yielding the projective rotation subgroup
+\[
+  PH_4^+ \cong (2I \times 2I) / \{\pm(1,1), \pm(1,-1)\}, \qquad |PH_4^+| = 3{,}600,
+\]
+which has index $2$ in $PH_4$; the full group $H_4$ is generated by $H_4^+$ together with quaternion conjugation $x \mapsto \bar{x}$ (or any single reflection $s_v$). Because $2I$ is closed under left and right multiplication, $(q_L, q_R) \cdot V_{60} = \pm V_{60}$ for every $(q_L, q_R) \in 2I \times 2I$.
+
+\subsection{Chevalley--Shephard--Todd theorem and Hessian equivariance}
+By the Chevalley--Shephard--Todd theorem~\cite{ShephardTodd1954,Chevalley1955}, the invariant ring $\C[x_1, x_2, x_3, x_4]^{H_4}$ is a free polynomial algebra generated by four homogeneous invariants of degrees $2, 12, 20, 30$. Since the even power sums $P_{2k}(x) = \sum_{v \in V_{60}} (v \cdot x)^{2k}$ are $H_4$-invariant and algebraically independent at degrees $2, 12, 20, 30$ (note $P_2(x) = 15 I_2(x)$), we have
+\[
+  \C[x_1, x_2, x_3, x_4]^{H_4} = \C[I_2, P_{12}, P_{20}, P_{30}],
+\]
+and the Jacobian determinant of the four fundamental invariants satisfies the classical Steinberg--Chevalley identity
+\begin{equation}
+\label{eq:H4-jacobian}
+  \det \frac{\partial(I_2, P_{12}, P_{20}, P_{30})}{\partial(x_1, x_2, x_3, x_4)} = c_{H_4} \prod_{v \in V_{60}} (v \cdot x)
+\end{equation}
+for a nonzero constant $c_{H_4} \in \C^\times$. In particular, the vector space of $H_4$-invariant homogeneous polynomials of degree $20$ is three-dimensional, spanned by $\{P_{20},\; P_{12} I_2^4,\; I_2^{10}\}$. Scaling the leading coefficient of $P_{20}$ to $1$ yields the two-parameter projective family
+\begin{equation}
+\label{eq:pencil}
+  S_{20}^{(b,c)}(x) = P_{20}(x) + b\, P_{12}(x)\, I_2(x)^4 + c\, I_2(x)^{10}.
+\end{equation}
+
+\begin{proposition}[$H_4$-invariance and Hessian equivariance]
+\label{prop:equivariance}
+For every $g \in H_4$ and every $x \in \C^4$:
+\begin{enumerate}
+  \item $S_{20}(g x) = S_{20}(x)$, $\nabla S_{20}(g x) = g\, \nabla S_{20}(x)$, and $H_{S_{20}}(g x) = g\, H_{S_{20}}(x)\, g^{\top}$.
+  \item If $p \in \PP^3(\C)$ is an $A_1$ node of $X_{20}$, then $g \cdot p$ is also an $A_1$ node of $X_{20}$. Moreover, if $p \in \PP^3(\R)$ is a real conical node (affine $3\times 3$ Hessian of signature $(2,1)$ or $(1,2)$), then every point $g \cdot p$ in its $H_4$-orbit is also a real conical node with the exact same Hessian signature.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Because $g \in H_4 \subset \mathrm{O}(4)$ permutes the $60$ projective roots $V_{60}$ up to sign and preserves the quadratic form $I_2(x) = x^{\top} x$, every even power sum $P_{2k}(x)$ is $H_4$-invariant, whence $S_{20}(g x) = S_{20}(x)$. Differentiating twice via the chain rule yields $\nabla S_{20}(g x) = g \nabla S_{20}(x)$ and $H_{S_{20}}(g x) = g H_{S_{20}}(x) g^{\top}$ (using $g^{-1} = g^{\top}$). At a projective singular point $p \in \PP^3(\C)$, Euler's identity $H_{S_{20}}(p)\, p = 19\,\nabla S_{20}(p) = 0$ shows that the $4\times 4$ Hessian induces a well-defined symmetric bilinear form on the tangent space $T_p \PP^3(\C) \cong \C^4 / \C p$ (represented in any affine chart by the $3\times 3$ affine Hessian), whose rank over $\C$---and Sylvester signature over $\R$, up to sign flip when rescaling by $-1$ (irrelevant here since degree $20$ is even)---is invariant under the real orthogonal transformation $g \in \mathrm{O}(4)$.
+\end{proof}
+
+\subsection{Fundamental Weyl chamber geometry}
+Equipping $H_4$ with the Coxeter--Dynkin diagram $\alpha_0 \stackrel{3}{\text{---}} \alpha_1 \stackrel{3}{\text{---}} \alpha_2 \stackrel{5}{\text{---}} \alpha_3$, the four simple root hyperplanes bound a spherical tetrahedral fundamental Weyl chamber $\Delta = \{x \in S^3 : \alpha_i \cdot x \ge 0,\; i=0,1,2,3\}$ with unit dual vertices $W_0, W_1, W_2, W_3$ ($\alpha_i \cdot W_j = 0$ for $i \neq j$):
+\begin{itemize}
+  \item $W_0$ (600-cell vertex): $\Stab_{PH_4}(W_0) = H_3$ of order $120$ (orbit size $60$);
+  \item $W_1$ (600-cell edge midpoint): $\Stab_{PH_4}(W_1) = A_1 \times H_2$ of order $20$ (orbit size $360$);
+  \item $W_2$ (600-cell face center): $\Stab_{PH_4}(W_2) = A_2 \times A_1$ of order $12$ (orbit size $600$);
+  \item $W_3$ (120-cell vertex / 600-cell cell center): $\Stab_{PH_4}(W_3) = A_3 \cong S_4$ of order $24$ (orbit size $300$).
+\end{itemize}
+Each of the six open edges of $\Delta$ is a one-dimensional family of points lying on two simple-root walls. On any edge, the vanishing of the $4$-dimensional gradient $\nabla S_{20}^{(b,c)} = 0$ reduces by symmetry to a single tangential condition plus $S_{20}^{(b,c)} = 0$: two equations in the two linear parameters $(b,c)$ and one edge coordinate $t$. Eliminating $t$ yields a plane discriminant curve $\mathcal{D}_{ij} \subset \PP^2_{(1:b:c)}$ for each edge $(W_i, W_j)$. Intersecting the discriminant curve of $\mathrm{Edge}(W_1, W_2)$ (generic stabilizer $A_1 \times A_1$ of order $4$, orbit size $1{,}800$) with that of $\mathrm{Edge}(W_2, W_3)$ (generic stabilizer $A_2 \cong S_3$ of order $6$, orbit size $1{,}200$) isolates the exact rational point $(b^*, c^*)$ of Theorem~\ref{thm:main}, realizing $1{,}800 + 1{,}200 = 3{,}000$ simultaneous real nodes. Figure~\ref{fig:orbits} displays both the full $3{,}000$-node configuration projected onto the $H_4$ Coxeter plane (with exact $30$-fold rotational symmetry) and the exact barycentric positions of the two node orbits on $\mathrm{Edge}(W_1, W_2)$ and $\mathrm{Edge}(W_2, W_3)$ inside $\Delta$.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_600cell_orbits.pdf}
+\caption{(a)~Orthogonal projection of all $3{,}000$ real ordinary double points of $X_{20}$ (showing both antipodal lifts $\pm p \in S^3$) onto the canonical $H_4$ Coxeter plane (eigenplane of a Coxeter element of order $h = 30$), displaying exact $30$-fold symmetry together with the outer Petrie $30$-gon of $V_{60}$. Orbit~1 ($1{,}800$ nodes) is rendered in amber and Orbit~2 ($1{,}200$ nodes) in teal. (b)~The fundamental $H_4$ Weyl chamber tetrahedron $(W_0, W_1, W_2, W_3)$ for the Coxeter diagram $3\text{--}3\text{--}5$: Orbit~1 lies on $\mathrm{Edge}(W_1, W_2)$ (unit-weight barycentric coordinates $(0, 0.5234, 0.4766, 0)$, stabilizer $A_1 \times A_1 \cong D_2$ of order $4$), while Orbit~2 lies on $\mathrm{Edge}(W_2, W_3)$ (barycentric coordinates $(0, 0, 0.0707, 0.9293)$, stabilizer $A_2 \cong S_3$ of order $6$).}
+\label{fig:orbits}
+\end{figure}
+
+\section{Construction and Verification of the $3{,}000$ Real Conical Nodes}
+\label{sec:orbits}
+
+We now verify directly, in exact arithmetic over $\Q(\sqrt{5})$, that the two seed points $p_1$ and $p_2$ are non-degenerate real conical $A_1$ nodes of $X_{20}$, determine their exact stabilizers and orbit sizes under both $PH_4$ and $PH_4^+$, and prove that their orbits are disjoint.
+
+\subsection{Orbit 1: $1{,}800$ real conical nodes}
+\begin{proposition}[Orbit 1]
+\label{prop:orb1}
+Let $p_1 = [1 : 2 : 0 : 0] \in \PP^3(\R)$. Then:
+\begin{enumerate}
+  \item $S_{20}(p_1) = 0$ and $\nabla S_{20}(p_1) = (0, 0, 0, 0)$.
+  \item In the affine chart $x_1 = 1$, the $3 \times 3$ Hessian matrix of $S_{20}(1, x_2, x_3, x_4)$ at $(2, 0, 0)$ is strictly diagonal:
+  \begin{equation}
+  \label{eq:H-p1}
+    H_{p_1} = \diag\!\left(-\frac{92\,565}{512},\; \frac{9\,466\,875 - 3\,997\,125\sqrt{5}}{1\,024},\; \frac{9\,466\,875 + 3\,997\,125\sqrt{5}}{1\,024}\right),
+  \end{equation}
+  with exact rational determinant
+  \[
+    \det H_{p_1} = -\frac{225\,318\,967\,744\,921\,875}{134\,217\,728} \approx -1.6788 \times 10^9 \neq 0
+  \]
+  and Sylvester signature $(2, 1)$. Thus $p_1$ is a real conical $A_1$ node of $X_{20}$.
+  \item The projective stabilizer of $p_1$ in $PH_4$ is $A_1 \times A_1 \cong D_2$ of order $4$ (generated by the orthogonal reflections across $x_3 = 0$ and $x_4 = 0$), and its stabilizer in $PH_4^+$ has order $2$ (corresponding to $8$ elements of $2I \times 2I$). Hence $\mathcal{O}_1 = PH_4 \cdot p_1 = PH_4^+ \cdot p_1$ consists of exactly $7{,}200 / 4 = 3{,}600 / 2 = 1{,}800$ distinct real conical $A_1$ nodes.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Direct evaluation of~\eqref{eq:invariants} at $p_1 = (1, 2, 0, 0)$ yields $I_2(p_1) = 5$ and exact rational invariant ratios
+\[
+  \frac{P_{12}(p_1)}{I_2(p_1)^6} = \frac{1\,235\,787}{640\,000} = 1.9309171875, \qquad
+  \frac{P_{20}(p_1)}{I_2(p_1)^{10}} = \frac{47\,223\,513\,189}{51\,200\,000\,000} = 0.92233424197265625.
+\]
+Substituting into~\eqref{eq:S20} gives
+\[
+  \frac{S_{20}(p_1)}{5^{10}} = \frac{47\,223\,513\,189}{51\,200\,000\,000} - \frac{2\,428\,637}{168\,000} \cdot \frac{1\,235\,787}{640\,000} + \frac{1\,381\,956\,502\,201}{51\,200\,000\,000} = 0.
+\]
+Because $p_1$ lies on the two orthogonal coordinate mirrors $x_3 = 0$ and $x_4 = 0$, the reflections $s_{e_3} \colon x_3 \mapsto -x_3$ and $s_{e_4} \colon x_4 \mapsto -x_4$ fix $p_1$ and force $\partial_3 S_{20}(p_1) = \partial_4 S_{20}(p_1) = 0$. Moreover, direct summation over $V_{60}$ gives $\partial_2 S_{20}(p_1) = 0$, and Euler's identity $x_1 \partial_1 S_{20} + x_2 \partial_2 S_{20} = 20 S_{20}$ then forces $\partial_1 S_{20}(p_1) = 0$.
+
+For the affine Hessian $H_{p_1}$ in the chart $x_1 = 1$, invariance under $s_{e_3}$ and $s_{e_4}$ immediately forces all off-diagonal entries to vanish: $\partial_{23} S_{20}(p_1) = \partial_{24} S_{20}(p_1) = \partial_{34} S_{20}(p_1) = 0$. Exact evaluation of the three diagonal second derivatives at $(1, 2, 0, 0)$ gives~\eqref{eq:H-p1}. Since $-\frac{92\,565}{512} \approx -180.791 < 0$ and
+\[
+  9\,466\,875^2 - 5 \cdot 3\,997\,125^2 = 9\,736\,680\,937\,500 > 0,
+\]
+the two remaining diagonal entries are both strictly positive ($\approx 516.633$ and $\approx 17{,}973.358$), certifying signature $(2,1)$ and
+\[
+  \det H_{p_1} = -\frac{92\,565}{512} \cdot \frac{9\,736\,680\,937\,500}{1\,024^2} = -\frac{225\,318\,967\,744\,921\,875}{134\,217\,728} \neq 0.
+\]
+
+Finally, checking $v \cdot p_1 = 0$ across all $v \in V_{60}$ shows that \emph{only} the two orthogonal roots $e_3 = (0,0,1,0)$ and $e_4 = (0,0,0,1)$ vanish on $p_1$ (the smallest nonzero normalized inner product is $\min_{v \neq e_3, e_4} |v \cdot p_1|/\|p_1\| = \frac{\sqrt{5}-2}{2\sqrt{5}} \approx 0.0528 > 0$, attained at $v = \frac{1}{2}(1, -\phi^{-1}, \phi, 0)$). By Steinberg's theorem for finite reflection groups, the stabilizer in $H_4$ of any vector $x \in \R^4$ is generated by the reflections across mirrors containing $x$, so $\Stab_{H_4}(p_1) = \langle s_{e_3}, s_{e_4} \rangle \cong A_1 \times A_1$ of order $4$. Moreover, if $g \in H_4$ satisfied $g(p_1) = -p_1$, then $(-I)g \in \Stab_{H_4}(p_1)$, so $g \in \pm \langle s_{e_3}, s_{e_4} \rangle$; hence the projective stabilizer $\Stab_{PH_4}(p_1) = \langle s_{e_3}, s_{e_4} \rangle \cong D_2$ has exact order $4$, giving $|\mathcal{O}_1| = 7{,}200 / 4 = 1{,}800$. Inside $PH_4^+$, the single non-trivial orientation-preserving element of $\Stab_{PH_4}(p_1)$ is $s_{e_3} s_{e_4} = \diag(1, 1, -1, -1)$ (realized in $2I \times 2I$ by $(q_L, q_R) = (\mathbf{i}, \mathbf{i})$ up to the $4$-element projective kernel $\{\pm(1,1),\pm(1,-1)\}$), so $|\Stab_{PH_4^+}(p_1)| = 2$ and $|\Stab_{2I \times 2I}(p_1)| = 8$, whence $PH_4^+ \cdot p_1$ already has cardinality $3{,}600 / 2 = 1{,}800 = |\mathcal{O}_1|$.
+\end{proof}
+
+\subsection{Orbit 2: $1{,}200$ real conical nodes}
+\begin{proposition}[Orbit 2]
+\label{prop:orb2}
+Let $p_2 = [2\sqrt{17} : \sqrt{5}-1 : 1+\sqrt{5} : 0] = [\sqrt{17} : \phi^{-1} : \phi : 0] \in \PP^3(\R)$. Then:
+\begin{enumerate}
+  \item $S_{20}(p_2) = 0$ and $\nabla S_{20}(p_2) = (0, 0, 0, 0)$.
+  \item In the affine chart $x_1 = 2\sqrt{17}$, the $3 \times 3$ Hessian matrix of $S_{20}(2\sqrt{17}, x_2, x_3, x_4)$ at $(\sqrt{5}-1, 1+\sqrt{5}, 0)$ has the block-diagonal closed form
+  \begin{equation}
+  \label{eq:H-p2}
+    H_{p_2} = \begin{pmatrix}
+      a + b\sqrt{5} & -2b & 0 \\
+      -2b & a - b\sqrt{5} & 0 \\
+      0 & 0 & a + 3b
+    \end{pmatrix},
+  \end{equation}
+  with exact integers $a = 14\,428\,623\,863\,808$ and $b = 10\,249\,687\,793\,664$. Its three eigenvalues are exact integers:
+  \[
+    \lambda_1 = a - 3b = -16\,320\,439\,517\,184 < 0, \qquad
+    \lambda_2 = \lambda_3 = a + 3b = 45\,177\,687\,244\,800 > 0,
+  \]
+  giving Sylvester signature $(2,1)$ and exact integer determinant
+  \[
+    \det H_{p_2} = -33\,310\,399\,357\,424\,043\,800\,395\,209\,080\,423\,055\,360\,000 \approx -3.3310 \times 10^{40} \neq 0.
+  \]
+  Thus $p_2$ is a real conical $A_1$ node of $X_{20}$.
+  \item The projective stabilizer of $p_2$ in $PH_4$ is $A_2 \cong S_3$ of order $6$ (generated by the three reflections across the mirrors $e_4^\perp$ and $v_{\pm}^\perp$, where $v_{\pm} = \frac{1}{2}(0, \phi, -\phi^{-1}, \pm 1) \in V_{60}$), and its stabilizer in $PH_4^+$ is $C_3$ of order $3$ (corresponding to $12$ elements of $2I \times 2I$). Hence $\mathcal{O}_2 = PH_4 \cdot p_2 = PH_4^+ \cdot p_2$ consists of exactly $7{,}200 / 6 = 3{,}600 / 3 = 1{,}200$ distinct real conical $A_1$ nodes.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+At $p_2 = (2\sqrt{17}, \sqrt{5}-1, 1+\sqrt{5}, 0)$, we have
+\[
+  I_2(p_2) = 4 \cdot 17 + (6 - 2\sqrt{5}) + (6 + 2\sqrt{5}) = 80,
+\]
+and exact evaluation of~\eqref{eq:invariants} over $\Q(\sqrt{5})$ yields the strictly rational invariant ratios
+\[
+  \frac{P_{12}(p_2)}{I_2(p_2)^6} = \frac{6\,172\,887}{3\,200\,000} = 1.9290271875, \qquad
+  \frac{P_{20}(p_2)}{I_2(p_2)^{10}} = \frac{45\,824\,618\,277}{51\,200\,000\,000} = 0.89501207572265625.
+\]
+Substituting into~\eqref{eq:S20} verifies $S_{20}(p_2) = 0$. Checking $v \cdot p_2 = 0$ across all $v \in V_{60}$ shows that exactly three root vectors are orthogonal to $p_2$:
+\[
+  v_0 = (0, 0, 0, 1), \qquad
+  v_+ = \frac{1}{2}(0, \phi, -\phi^{-1}, 1), \qquad
+  v_- = \frac{1}{2}(0, \phi, -\phi^{-1}, -1).
+\]
+Indeed, $v_{\pm} \cdot p_2 = \frac{1}{2}(\phi(\sqrt{5}-1) - \phi^{-1}(1+\sqrt{5})) = \frac{1}{2}(2 - 2) = 0$, and their pairwise inner products satisfy $v_0 \cdot v_+ = \frac{1}{2}$, $v_0 \cdot v_- = -\frac{1}{2}$, and $v_+ \cdot v_- = \frac{1}{4}(\phi^2 + \phi^{-2} - 1) = \frac{1}{2}$. Thus $\{v_0, -v_+, v_-\}$ forms a rank-$2$ root system of type $A_2$, generating the Weyl group $\langle s_{v_0}, s_{v_+} \rangle \cong S_3$ of order $6$.
+
+Because $S_3$ fixes $p_2$, the gradient $\nabla S_{20}(p_2)$ is orthogonal to $\operatorname{span}(v_0, v_+, v_-)$, which equals $\operatorname{span}\bigl(e_4,\, (0, \phi, -\phi^{-1}, 0)\bigr)$, leaving only two independent gradient directions; direct evaluation confirms $\partial_2 S_{20}(p_2) = \partial_3 S_{20}(p_2) = 0$, and Euler's identity then gives $\partial_1 S_{20}(p_2) = 0$.
+
+Similarly, reflection across $x_4 = 0$ decouples the $(x_2, x_3)$ block from $x_4$ in the affine Hessian $H_{p_2}$ (chart $x_1 = 2\sqrt{17}$), and exact summation over $V_{60}$ yields~\eqref{eq:H-p2}. The eigenvalues of the upper-left $2\times 2$ block are
+\[
+  a \pm \sqrt{(b\sqrt{5})^2 + (-2b)^2} = a \pm \sqrt{9 b^2} = a \pm 3b,
+\]
+so the three eigenvalues of $H_{p_2}$ are the exact integers $\lambda_1 = a - 3b < 0$ and $\lambda_2 = \lambda_3 = a + 3b > 0$ (the multiplicity-$2$ degeneracy of $a + 3b$ being a direct representation-theoretic consequence of the irreducible $2$-dimensional action of the $S_3$ stabilizer on $\operatorname{span}(v_0, v_+)$). Multiplying $\lambda_1 \lambda_2 \lambda_3 = (a - 3b)(a + 3b)^2$ produces the exact $41$-digit negative integer determinant $\det H_{p_2} \neq 0$, certifying signature $(2,1)$.
+
+By Steinberg's theorem, $\Stab_{H_4}(p_2) = \langle s_{v_0}, s_{v_+} \rangle \cong S_3$ of order $6$, and since no element of $H_4$ sends $p_2$ to $-p_2$ without lying in $-\Stab_{H_4}(p_2)$, we have $|\Stab_{PH_4}(p_2)| = 6$ and $|\mathcal{O}_2| = 7{,}200 / 6 = 1{,}200$. The orientation-preserving subgroup $\Stab_{PH_4^+}(p_2) = \langle s_{v_0} s_{v_+} \rangle \cong C_3$ has order $3$ (lifting to $3 \times 4 = 12$ pairs in $2I \times 2I$), so $PH_4^+ \cdot p_2$ already has cardinality $3{,}600 / 3 = 1{,}200 = |\mathcal{O}_2|$.
+\end{proof}
+
+\subsection{Orbit disjointness and summary}
+\begin{proposition}[Disjointness and exact count of constructed nodes]
+\label{prop:disjoint}
+The orbits $\mathcal{O}_1$ and $\mathcal{O}_2$ are disjoint: $\mathcal{O}_1 \cap \mathcal{O}_2 = \emptyset$. Consequently, $\mathcal{O}_1 \sqcup \mathcal{O}_2 \subset \Sing(X_{20})$ consists of exactly $1{,}800 + 1{,}200 = 3{,}000$ distinct real conical $A_1$ nodes of $X_{20}$.
+\end{proposition}
+
+\begin{proof}
+The rational function $P_{12}(x) / I_2(x)^6$ is well-defined on $\PP^3(\R)$ and constant on every $PH_4$-orbit. From Propositions~\ref{prop:orb1} and~\ref{prop:orb2},
+\[
+  \frac{P_{12}(p_1)}{I_2(p_1)^6} - \frac{P_{12}(p_2)}{I_2(p_2)^6} = \frac{1\,235\,787}{640\,000} - \frac{6\,172\,887}{3\,200\,000} = \frac{189}{100\,000} \neq 0.
+\]
+Hence $p_1$ and $p_2$ cannot lie in the same $PH_4$-orbit, so $\mathcal{O}_1 \cap \mathcal{O}_2 = \emptyset$ (disjointness also follows independently from their non-isomorphic stabilizers $D_2 \not\cong S_3$). Applying Proposition~\ref{prop:equivariance} completes the proof.
+\end{proof}
+
+Table~\ref{tab:orbits} collects all exact invariants, stabilizer orders, and Hessian data for both orbits.
+
+\begin{table}[ht]
+\centering
+\caption{Exact algebraic invariants, stabilizers, and affine Hessian data for the two $H_4$-orbits of real conical ordinary double points on $X_{20}$.}
+\label{tab:orbits}
+\footnotesize
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Property & Orbit 1 ($\mathcal{O}_1$) & Orbit 2 ($\mathcal{O}_2$) \\
+\midrule
+Representative & $p_1 = [1 : 2 : 0 : 0]$ & $p_2 = [2\sqrt{17} : \sqrt{5}-1 : 1+\sqrt{5} : 0]$ \\
+Weyl chamber location & $\mathrm{Edge}(W_1, W_2)$ & $\mathrm{Edge}(W_2, W_3)$ \\
+Mirrors containing $p_i$ & $2$ ($e_3^\perp, e_4^\perp$) & $3$ ($e_4^\perp, v_+^\perp, v_-^\perp$) \\
+Stabilizer in $PH_4$ ($7{,}200$) & $A_1 \times A_1 \cong D_2$ (order $4$) & $A_2 \cong S_3$ (order $6$) \\
+Stabilizer in $PH_4^+$ ($3{,}600$) & $C_2$ (order $2$) & $C_3$ (order $3$) \\
+Stabilizer in $2I \times 2I$ ($14{,}400$) & order $8$ & order $12$ \\
+Orbit cardinality in $\PP^3(\R)$ & $\mathbf{1{,}800}$ & $\mathbf{1{,}200}$ \\
+Nodes on single mirror $x_4 = 0$ & $60$ ($4$ per $H_3$ mirror) & $60$ ($1$ per $H_3$ chamber) \\
+$I_2(p_i)$ & $5$ & $80$ \\
+$P_{12}(p_i)/I_2(p_i)^6$ & $\frac{1{,}235{,}787}{640\,000} = 1.9309171875$ & $\frac{6{,}172{,}887}{3\,200\,000} = 1.9290271875$ \\
+$P_{20}(p_i)/I_2(p_i)^{10}$ & $\frac{47{,}223{,}513{,}189}{51\,200\,000\,000}$ & $\frac{45{,}824{,}618{,}277}{51\,200\,000\,000}$ \\
+Affine Hessian $\det H_{p_i}$ & $-\frac{225\,318\,967\,744\,921\,875}{134\,217\,728}$ & $-3.33104 \times 10^{40}$ (exact integer) \\
+Hessian signature & $(2,1)$ (real conical) & $(2,1)$ (real conical) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Global Completeness Proof via the Chevalley--Shephard--Todd Cascade}
+\label{sec:completeness}
+
+Proving $\mu_{\R}(20) \ge 3{,}000$ requires not only exhibiting $3{,}000$ distinct real $A_1$ nodes, but also proving \emph{global completeness} over $\C$: that $X_{20}$ has no hidden higher singularities, no one-dimensional singular components, and no complex non-real singularities anywhere in $\PP^3(\C)$. In this section, we establish global completeness purely algebraically through a three-stage invariant-theoretic descent:
+\[
+  \PP^3(\C) \xrightarrow{\;H_4\;} \{x_4 = 0\} \cong \PP^2(\C) \xrightarrow{\;H_3\;} \{x_3 = x_4 = 0\} \cong \PP^1(\C).
+\]
+
+\begin{theorem}[Global completeness in $\PP^3(\C)$]
+\label{thm:completeness}
+For every $x = [x_1 : x_2 : x_3 : x_4] \in \PP^3(\C)$, one has $S_{20}(x) = 0$ and $\nabla S_{20}(x) = 0$ if and only if $x \in \mathcal{O}_1 \sqcup \mathcal{O}_2$. Consequently, $|\Sing(X_{20})| = 3{,}000$ in $\PP^3(\C)$, and every singular point of $X_{20}$ is a real conical ordinary double point.
+\end{theorem}
+
+\begin{proof}
+The reverse implication ($\Leftarrow$) is established by Propositions~\ref{prop:equivariance}, \ref{prop:orb1}, and~\ref{prop:orb2}. For the forward implication ($\Rightarrow$), let $x \in \C^4 \setminus \{0\}$ satisfy $S_{20}(x) = 0$ and $\nabla S_{20}(x) = 0$.
+
+\medskip
+\noindent\textbf{Step 1 ($H_4$ descent to the mirror hyperplane $x_4 = 0$).}
+Differentiating~\eqref{eq:S20} yields
+\[
+  \nabla S_{20}(x) = \nabla P_{20}(x) + b^* I_2(x)^4\, \nabla P_{12}(x) + \bigl(4 b^* P_{12}(x) I_2(x)^3 + 10 c^* I_2(x)^9\bigr)\, \nabla I_2(x) = 0.
+\]
+This exhibits a nontrivial linear relation among the gradients $\nabla I_2(x)$, $\nabla P_{12}(x)$, and $\nabla P_{20}(x)$ (the coefficient of $\nabla P_{20}(x)$ being $1 \neq 0$). Consequently, the $4 \times 4$ Jacobian matrix $\frac{\partial(I_2, P_{12}, P_{20}, P_{30})}{\partial(x_1, x_2, x_3, x_4)}$ is singular at $x$. By the Steinberg--Chevalley identity~\eqref{eq:H4-jacobian},
+\[
+  \prod_{v \in V_{60}} (v \cdot x) = 0,
+\]
+so $x$ lies on at least one of the $60$ mirror hyperplanes $H_v$ ($v \in V_{60}$). Since $H_4$ acts transitively on the $60$ mirror hyperplanes and preserves $\Sing(X_{20})$, we may replace $x$ by an $H_4$-conjugate point lying on the coordinate mirror $H_{e_4} = \{x_4 = 0\}$.
+
+\medskip
+\noindent\textbf{Step 2 ($H_3$ invariant representation on $x_4 = 0$).}
+Let $R_{15} = \{v \in V_{60} : v_4 = 0\} \subset \R^3$ denote the $15$ projective unit roots of the icosahedral Coxeter group $H_3$ acting on the mirror hyperplane $\{x_4 = 0\} \cong \C^3$ (namely $(1,0,0)$, $(0,1,0)$, $(0,0,1)$, and the $12$ cyclic permutations of $\frac{1}{2}(\pm 1, \pm \phi, \pm \phi^{-1})$ with positive first entry). The fundamental $H_3$-invariants of degrees $2, 6, 10$ are the even power sums
+\[
+  J_k(x_1, x_2, x_3) = \sum_{r \in R_{15}} (r \cdot x)^k \qquad (k \in \{2, 6, 10\}),
+\]
+where $J_2(x_1, x_2, x_3) = 5(x_1^2 + x_2^2 + x_3^2) = 5 I_2(x_1, x_2, x_3, 0)$. By the Chevalley--Shephard--Todd theorem for $H_3$, $\C[x_1, x_2, x_3]^{H_3} = \C[J_2, J_6, J_{10}]$ with Jacobian identity
+\begin{equation}
+\label{eq:H3-jacobian}
+  \det \frac{\partial(J_2, J_6, J_{10})}{\partial(x_1, x_2, x_3)} = c_{H_3} \prod_{r \in R_{15}} (r \cdot x) \qquad (c_{H_3} \in \C^\times).
+\end{equation}
+Because $S_{20}(x_1, x_2, x_3, 0)$ is $H_3$-invariant of degree $20$, it is uniquely expressible as a linear combination of the seven weighted degree-$20$ monomials in $(J_2, J_6, J_{10})$. Solving the exact $7 \times 7$ linear system over $\Q(\sqrt{5})$ (and independently verifying on additional points) yields the exact rational $H_3$-restriction identities:
+\begin{align}
+  P_{12}(x_1, x_2, x_3, 0) &= \frac{12\,551}{16\,000\,000} J_2^6 - \frac{679}{10\,000} J_2^3 J_6 + \frac{7}{5} J_6^2 + \frac{21}{100} J_2 J_{10}, \label{eq:P12-H3}\\
+  P_{20}(x_1, x_2, x_3, 0) &= \frac{187}{500} J_{10}^2 + \frac{113\,781}{20\,000\,000} J_2^5 J_{10} - \frac{1\,683}{25\,000} J_2^2 J_6 J_{10} + \frac{187}{4\,500} J_2 J_6^3 \nonumber\\
+  &\quad + \frac{166\,447}{5\,000\,000} J_2^4 J_6^2 - \frac{4\,827\,881}{3\,000\,000\,000} J_2^7 J_6 + \frac{900\,754\,129}{57\,600\,000\,000\,000} J_2^{10}, \label{eq:P20-H3}
+\end{align}
+and combining $P_{20} + b^* P_{12} (J_2/5)^4 + c^* (J_2/5)^{10}$ yields the exact seven-term representation $S_{20}(x_1, x_2, x_3, 0) = \widetilde{S}_{20}(J_2, J_6, J_{10})$:
+\begin{equation}
+\label{eq:Stilde}
+\begin{aligned}
+  \widetilde{S}_{20}(J_2, J_6, J_{10}) &= \frac{187}{500}\, J_{10}^2 - \frac{1\,683}{25\,000}\, J_2^2 J_6 J_{10} + \frac{25\,993}{31\,250\,000}\, J_2^5 J_{10} + \frac{187}{4\,500}\, J_2 J_6^3 \\
+  &\quad + \frac{17\,017}{18\,750\,000}\, J_2^4 J_6^2 - \frac{5\,816\,261}{150\,000\,000\,000}\, J_2^7 J_6 + \frac{145\,160\,588\,023}{562\,500\,000\,000\,000\,000}\, J_2^{10}.
+\end{aligned}
+\end{equation}
+Note that $\partial_4 S_{20}(x_1, x_2, x_3, 0) \equiv 0$ identically by reflection symmetry $x_4 \mapsto -x_4$. Now let $x = (x_1, x_2, x_3, 0) \in \C^4 \setminus \{0\}$ be singular on $X_{20}$. By~\eqref{eq:H3-jacobian}, either $x$ lies on one of the $15$ $H_3$-mirrors ($\prod_{r \in R_{15}} (r \cdot x) = 0$, treated in Step~3), or $\det \frac{\partial(J_2, J_6, J_{10})}{\partial(x_1, x_2, x_3)}(x) \neq 0$, in which case the chain rule forces all three invariant partial derivatives to vanish simultaneously:
+\begin{equation}
+\label{eq:Stilde-crit}
+  \widetilde{S}_{20}(J_2, J_6, J_{10}) = \frac{\partial \widetilde{S}_{20}}{\partial J_2} = \frac{\partial \widetilde{S}_{20}}{\partial J_6} = \frac{\partial \widetilde{S}_{20}}{\partial J_{10}} = 0.
+\end{equation}
+We analyze~\eqref{eq:Stilde-crit} according to whether $J_2 = 0$ or $J_2 \neq 0$.
+
+\smallskip
+\emph{Case 2a (Complex isotropic conic $J_2 = 0$, off the $H_3$-mirrors).}
+Setting $J_2 = 0$ in~\eqref{eq:Stilde} immediately gives
+\[
+  \widetilde{S}_{20}(0, J_6, J_{10}) = \frac{187}{500}\, J_{10}^2 = 0 \implies J_{10} = 0.
+\]
+Substituting $J_2 = J_{10} = 0$ into $\partial_{J_2}\widetilde{S}_{20}$ then gives
+\[
+  \left.\frac{\partial \widetilde{S}_{20}}{\partial J_2}\right|_{J_2 = J_{10} = 0} = \frac{187}{4\,500}\, J_6^3 = 0 \implies J_6 = 0.
+\]
+Thus $J_2(x) = J_6(x) = J_{10}(x) = 0$. Since $J_2, J_6, J_{10}$ generate the invariant ring of the finite group $H_3$ acting linearly on $\C^3$, the only common zero of all positive-degree $H_3$-invariants is the origin $(0,0,0)$ (by Hilbert's Nullstellensatz, as $\C[x_1,x_2,x_3]$ is integral over $\C[J_2, J_6, J_{10}]$). This contradicts $x \neq 0$, ruling out Case~2a completely.
+
+\smallskip
+\emph{Case 2b (Off the $H_3$-mirrors with $J_2 \neq 0$).}
+By weighted homogeneity of $\widetilde{S}_{20}$, normalize $J_2 = 1$ by setting $j_6 = J_6/J_2^3$ and $j_{10} = J_{10}/J_2^5$. Since $\widetilde{S}_{20}(1, j_6, j_{10})$ is quadratic in $j_{10}$, the equation $\partial_{j_{10}}\widetilde{S}_{20}(1, j_6, j_{10}) = 0$ is \emph{linear} in $j_{10}$ and solves uniquely to
+\[
+  j_{10} = \frac{11\,250\, j_6 - 139}{125\,000}.
+\]
+Substituting this expression into $\partial_{j_6}\widetilde{S}_{20}(1, j_6, j_{10})$ and $\widetilde{S}_{20}(1, j_6, j_{10})$ yields the exact rational factorizations
+\begin{align*}
+  \left.\frac{\partial \widetilde{S}_{20}}{\partial j_6}\right|_{j_{10} = \frac{11250 j_6 - 139}{125000}}
+    &= \frac{187}{30\,000\,000\,000}\, (400 j_6 - 7)(50\,000 j_6 - 827), \\
+  \left.\widetilde{S}_{20}(1, j_6, j_{10})\right|_{j_{10} = \frac{11250 j_6 - 139}{125000}}
+    &= \frac{187}{562\,500\,000\,000\,000\,000}\, (50\,000 j_6 - 899)(50\,000 j_6 - 827)^2.
+\end{align*}
+Since the factors $400 j_6 - 7$ and $50\,000 j_6 - 899$ have distinct roots ($\frac{7}{400} = \frac{875}{50\,000} \neq \frac{899}{50\,000}$), the unique simultaneous complex solution of~\eqref{eq:Stilde-crit} with $J_2 \neq 0$ is
+\begin{equation}
+\label{eq:unique-j6-j10}
+  \left(\frac{J_6}{J_2^3},\; \frac{J_{10}}{J_2^5}\right) = \left(\frac{827}{50\,000},\; \frac{1\,883}{5\,000\,000}\right).
+\end{equation}
+Equivalently, $[x_1 : x_2 : x_3] \in \PP^2(\C)$ lies in the intersection of the degree-$6$ and degree-$10$ projective curves
+\begin{equation}
+\label{eq:F6-F10}
+\begin{aligned}
+  F_6^{\mathrm{hom}}(x_1, x_2, x_3) &:= 50\,000\, J_6 - 827\, J_2^3 = 0, \\
+  F_{10}^{\mathrm{hom}}(x_1, x_2, x_3) &:= 5\,000\,000\, J_{10} - 1\,883\, J_2^5 = 0.
+\end{aligned}
+\end{equation}
+We certify that $\{F_6^{\mathrm{hom}} = F_{10}^{\mathrm{hom}} = 0\} \subset \PP^2(\C)$ consists \emph{precisely} of the $60$-point $H_3$-orbit of $p_2 = [\sqrt{17} : \phi^{-1} : \phi : 0]$ in two complementary ways:
+
+First, by \emph{B\'ezout's theorem in $\PP^2(\C)$}: on the line $x_3 = 0$, direct exact computation in $\Q(\sqrt{5})[x_1, x_2]$ gives $F_6^{\mathrm{hom}}(1,0,0) = F_6^{\mathrm{hom}}(0,1,0) = 6\,000 \neq 0$, $F_{10}^{\mathrm{hom}}(1,0,0) = F_{10}^{\mathrm{hom}}(0,1,0) = 1\,537\,500 \neq 0$, and
+\[
+  \gcd\bigl(F_6^{\mathrm{hom}}(x_1, 1, 0),\; F_{10}^{\mathrm{hom}}(x_1, 1, 0)\bigr) = 1.
+\]
+Hence $F_6^{\mathrm{hom}}$ and $F_{10}^{\mathrm{hom}}$ have no common zero along $x_3 = 0$. Setting $x_3 = 1$, $u = x_1^2$, and $v = x_2^2$ (since $J_2, J_6, J_{10}$ are even in each coordinate separately), the resultant $\Res_v(F_6(u,v), F_{10}(u,v)) \in \Q(\sqrt{5})[u]$ is a nonzero polynomial of exact degree $15$ (Table~\ref{tab:resultant}), proving that $F_6^{\mathrm{hom}}$ and $F_{10}^{\mathrm{hom}}$ share no common component in $\PP^2(\C)$. By B\'ezout's theorem, $|\{F_6^{\mathrm{hom}} = F_{10}^{\mathrm{hom}} = 0\}| \le 6 \cdot 10 = 60$. On the other hand, $p_2 = [\sqrt{17} : \phi^{-1} : \phi : 0]$ satisfies~\eqref{eq:F6-F10} and lies strictly off all $15$ $H_3$-mirrors (its minimum inner product with $R_{15}$ has $|r \cdot p_2|/\|p_2\| \approx 0.007806 > 0$, corresponding to an angular offset of $0.447^\circ$ from the nearest $H_3$-mirror), so its stabilizer in $PH_3$ (order $60$) is trivial and its $PH_3$-orbit $PH_3 \cdot p_2 \subset \{x_4 = 0\}$ already supplies $60$ distinct real solutions of~\eqref{eq:F6-F10}. Therefore $\{F_6^{\mathrm{hom}} = F_{10}^{\mathrm{hom}} = 0\} = PH_3 \cdot p_2 \subset \mathcal{O}_2$ identically in $\PP^2(\C)$.
+
+Second, explicitly, the degree-$15$ resultant $\Res_v(F_6(u,v), F_{10}(u,v))$ factors completely over $\Q(\sqrt{5})$ into three irreducible linear factors (one of multiplicity $3$, corresponding to the three orbit pairs sharing $u = \phi^4 = \frac{7+3\sqrt{5}}{2}$) and five irreducible quadratic factors, listed in Table~\ref{tab:resultant}. Every discriminant is strictly positive and all $15$ roots $u > 0$ are real and positive, matching the $15$ distinct $(u,v)$ coordinate squares of the $60$-point orbit $PH_3 \cdot p_2$ (four sign patterns $[\pm\sqrt{u}:\pm\sqrt{v}:1:0]$ per pair, $15 \times 4 = 60$).
+
+\begin{table}[ht]
+\centering
+\caption{Exact irreducible factorization over $\Q(\sqrt{5})$ of the degree-$15$ resultant $\Res_v(F_6(u,v), F_{10}(u,v))$ (with $u = x_1^2/x_3^2$, $v = x_2^2/x_3^2$; leading coefficient $676\,282\,070\,344\,313\,979\,148\,864\,746\,093\,750\,000\sqrt{5}$). All $15$ roots (counted with multiplicity) are strictly positive real numbers realizing the $60 = 15 \times 4$ points of $PH_3 \cdot p_2 \subset \{x_4 = 0\}$.}
+\label{tab:resultant}
+\footnotesize
+\renewcommand{\arraystretch}{1.28}
+\begin{tabular}{@{}clcl@{}}
+\toprule
+Factor & Irreducible monic factor in $\Q(\sqrt{5})[u]$ & Mult. & Real positive root(s) $u$ \\
+\midrule
+$L_1$ & $u - \frac{3 - \sqrt{5}}{34}$ & $1$ & $0.022469$ \\
+$L_2$ & $u - \frac{51 - 17\sqrt{5}}{2}$ & $1$ & $6.493422$ \\
+$L_3$ & $u - \frac{7 + 3\sqrt{5}}{2}$ & $3$ & $6.854102$ (3 distinct $v$) \\
+$Q_1$ & $u^2 - (4059 + 1815\sqrt{5}) u + \frac{15127 + 6765\sqrt{5}}{2}$ & $1$ & $1.863941,\; 8115.599438$ \\
+$Q_2$ & $u^2 - \bigl(\frac{101}{9} - \frac{5\sqrt{5}}{3}\bigr) u + \frac{41}{6} - \frac{55\sqrt{5}}{18}$ & $1$ & $0.000121,\; 7.495322$ \\
+$Q_3$ & $u^2 - \frac{63 - 21\sqrt{5}}{8} u + \frac{7 - 3\sqrt{5}}{8}$ & $1$ & $0.018357,\; 1.986965$ \\
+$Q_4$ & $u^2 - \frac{63 - 21\sqrt{5}}{2} u + 14 - 6\sqrt{5}$ & $1$ & $0.073428,\; 7.947859$ \\
+$Q_5$ & $u^2 - (4149 - 1855\sqrt{5}) u + \frac{1107 - 495\sqrt{5}}{2}$ & $1$ & $0.071578,\; 1.022324$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\medskip
+\noindent\textbf{Step 3 (On the $15$ $H_3$-mirrors: reduction to $\{x_3 = x_4 = 0\}$).}
+It remains to treat the case where $x = (x_1, x_2, x_3, 0) \neq 0$ lies on one of the $15$ $H_3$-mirrors $\{r \cdot x = 0\}$ ($r \in R_{15}$). Because $H_3$ acts transitively on its $15$ mirror planes inside $\{x_4 = 0\}$, we may replace $x$ by an $H_3$-conjugate point lying on the coordinate intersection $\{x_3 = x_4 = 0\} \cong \PP^1(\C)$.
+
+If $x_1 = 0$, then $x = [0 : 1 : 0 : 0]$, where direct evaluation gives
+\[
+  S_{20}(0, 1, 0, 0) = \frac{138\,567}{400\,000\,000} \neq 0,
+\]
+so $[0:1:0:0] \notin X_{20}$. If $x_1 \neq 0$, scale to $x = (1, y, 0, 0)$ with $y \in \C$. A necessary condition for $S_{20}(1, y, 0, 0) = \partial_2 S_{20}(1, y, 0, 0) = 0$ is that $y$ be a multiple root of the univariate degree-$20$ polynomial $S_{20}(1, y, 0, 0) \in \Q[y]$. Exact expansion and factorization over $\Q$ yield
+\begin{equation}
+\label{eq:line-factor}
+  S_{20}(1, y, 0, 0) = \frac{187}{6\,400\,000\,000}\, (y^2 - 4)^2\, (4y^2 - 1)^2\, C_{6,a}(y)\, C_{6,b}(y),
+\end{equation}
+where
+\[
+  C_{6,a}(y) = 13 y^6 - 131 y^4 + 174 y^2 - 57, \qquad
+  C_{6,b}(y) = 57 y^6 - 174 y^4 + 131 y^2 - 13.
+\]
+Direct exact computation in $\Z$ gives the nonzero discriminants and resultant
+\begin{align*}
+  \Delta(C_{6,a}) = \Delta(C_{6,b}) &= 23\,510\,830\,078\,125\,000\,000 \neq 0, \\
+  \Res_y(C_{6,a}, C_{6,b}) &= 2\,867\,465\,972\,900\,390\,625 \neq 0,
+\end{align*}
+together with the nonvanishing evaluations $C_{6,a}(\pm 2) = -625$, $C_{6,a}(\pm \tfrac{1}{2}) = -\frac{1\,375}{64}$, $C_{6,b}(\pm 2) = 1\,375$, and $C_{6,b}(\pm \tfrac{1}{2}) = \frac{625}{64}$. Consequently, the degree-$12$ cofactor $C_{6,a}(y) C_{6,b}(y)$ is squarefree over $\C$ and coprime to $(y^2 - 4)(4y^2 - 1)$. Thus the \emph{only} multiple roots of $S_{20}(1, y, 0, 0)$ in $\C$ are
+\[
+  y \in \left\{2,\; -2,\; \tfrac{1}{2},\; -\tfrac{1}{2}\right\},
+\]
+corresponding to the four projective points $[1 : \pm 2 : 0 : 0]$ and $[2 : \pm 1 : 0 : 0]$. All four belong to the $PH_4^+$-orbit $\mathcal{O}_1$ of $p_1 = 1 + 2\mathbf{i} \in \HH$: the unit quaternion pairs $(\mathbf{j}, \mathbf{j})$, $(\mathbf{j}, \mathbf{k})$, and $(\mathbf{i}, 1)$ in $2I \times 2I$ map $1 + 2\mathbf{i}$ respectively to $\mathbf{j}(1+2\mathbf{i})(-\mathbf{j}) = 1 - 2\mathbf{i}$, $\mathbf{j}(1+2\mathbf{i})(-\mathbf{k}) = -2 - \mathbf{i}$, and $\mathbf{i}(1+2\mathbf{i}) = -2 + \mathbf{i}$, realizing $[1:-2:0:0]$, $[2:1:0:0]$, and $[2:-1:0:0]$ in $\PP^3(\R)$.
+
+Combining Steps~1, 2, and~3 proves that every singular point of $X_{20}$ in $\PP^3(\C)$ is $H_4$-conjugate to either $p_1$ or $p_2$, hence lies in $\mathcal{O}_1 \sqcup \mathcal{O}_2$.
+\end{proof}
+
+Figure~\ref{fig:mirror} visualizes the entire $H_3$ mirror-section geometry proved in Steps~2 and~3: on $\{x_4 = 0\} \cong \PP^2(\R)$, the real curve $\{S_{20}(x_1, x_2, x_3, 0) = 0\}$ exhibits exact icosahedral symmetry and carries $120$ real nodes---$60$ Orbit~1 nodes sitting directly on the $15$ $H_3$-mirrors ($4$ per mirror, corresponding to $y \in \{\pm 2, \pm 1/2\}$) and $60$ Orbit~2 nodes arranged as $30$ tight mirror-twin pairs straddling the $15$ $H_3$-mirrors at an angular offset of $0.447^\circ$ (precisely one node in the interior of each of the $60$ open $H_3$ Weyl chambers).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_mirror_section.pdf}
+\caption{(a)~Lambert equal-area projection of the real mirror section $\{S_{20}(x_1, x_2, x_3, 0) = 0\} \subset \PP^2(\R)$ centered on a $5$-fold $H_3$ axis, showing the $15$ dashed $H_3$ mirror lines, all $60$ Orbit~1 nodes on the mirrors ($4$ per mirror), and all $60$ Orbit~2 nodes strictly inside the $60$ open $H_3$ chambers ($30$ mirror-twin pairs). (b)~Local contour portrait around $p_1 = [1:2:0:0]$ in the plane $x_1 = 1$, $x_4 = 0$, displaying the symmetric saddle crossing along the $x_3 = 0$ mirror. (c)~Local contour portrait around $p_2$ and its $H_3$-mirror twin $r(p_2)$ in the plane $x_1 = 2\sqrt{17}$, $x_4 = 0$, visibly straddling the nearest $H_3$ mirror at an angular offset of $0.447^\circ$.}
+\label{fig:mirror}
+\end{figure}
+
+\begin{corollary}[Irreducibility and reducedness]
+\label{cor:irred}
+The projective surface $X_{20} = \{S_{20} = 0\} \subset \PP^3(\C)$ is reduced and irreducible over $\C$.
+\end{corollary}
+
+\begin{proof}
+Suppose $S_{20} = F \cdot G$ for non-constant homogeneous polynomials $F, G \in \C[x_1, x_2, x_3, x_4]$. If $F$ and $G$ share a common factor, then $\{F = 0\}$ is a $2$-dimensional component of $\Sing(X_{20})$; if $F$ and $G$ are coprime, then by B\'ezout's theorem in $\PP^3(\C)$ the intersection $\{F = G = 0\} \subset \Sing(X_{20})$ is a projective curve of dimension $1$ (degree $\deg F \cdot \deg G \ge 1$). Either case contradicts Theorem~\ref{thm:completeness}, which establishes $\dim \Sing(X_{20}) = 0$.
+\end{proof}
+
+\section{Exact Symbolic Verification and Lean 4 Formalization Architecture}
+\label{sec:verification}
+
+Because high-degree nodal surface constructions are susceptible to subtle algebraic degeneracies (hidden complex singularities off real mirrors, coalescing orbits, or transcription errors in large rational constants), we accompany the paper with two complementary machine-verification artifacts archived in the public repository \url{https://github.com/ivan-fr/icosic-3000-nodes}:
+
+\subsection{Standalone exact symbolic verifier}
+The script \texttt{verify\_3000.py} (Python/SymPy) executes every step of Sections~\ref{sec:H4}--\ref{sec:completeness} in exact arithmetic over $\Q(\sqrt{5})$, with zero floating-point approximations for any algebraic assertion:
+\begin{enumerate}
+  \item Constructs the $60$ projective unit roots $V_{60}$, checks $\|v\|^2 = 1$ for every $v \in V_{60}$, and verifies that $\Phi(H_4) = V_{60} \sqcup (-V_{60})$ closes under Hamilton quaternion multiplication to form the binary icosahedral group $2I$ of order $120$.
+  \item Evaluates $I_2$, $P_{12}$, $P_{20}$, $S_{20}$, $\nabla S_{20}$, and the $3\times 3$ affine Hessians $H_{p_1}$ and $H_{p_2}$ exactly, confirming $S_{20}(p_i) = 0$, $\nabla S_{20}(p_i) = 0$, the closed-form Hessians~\eqref{eq:H-p1}--\eqref{eq:H-p2}, their exact nonzero determinants, and their Sylvester signatures $(2,1)$.
+  \item Enumerates the full $PH_4^+$ action of $2I \times 2I$ on $p_1$ and $p_2$, confirming exact orbit cardinalities $1{,}800$ and $1{,}200$, exact stabilizer orders $8$ and $12$ in $2I \times 2I$, and orbit disjointness via $P_{12}(p_1)/I_2(p_1)^6 - P_{12}(p_2)/I_2(p_2)^6 = \frac{189}{100\,000}$.
+  \item Certifies the exact $H_3$ restriction identities~\eqref{eq:P12-H3}--\eqref{eq:Stilde}, the isotropic-conic elimination of Case~2a, the unique critical ratio~\eqref{eq:unique-j6-j10} of Case~2b, the coprimality $\gcd(F_6^{\mathrm{hom}}(x_1,1,0), F_{10}^{\mathrm{hom}}(x_1,1,0)) = 1$, the exact degree-$15$ resultant factorization in Table~\ref{tab:resultant}, and the exact univariate factorization~\eqref{eq:line-factor} with nonzero discriminants and resultant along $\{x_3 = x_4 = 0\}$.
+\end{enumerate}
+
+\subsection{Machine-checked Lean~4.36.0 formalization}
+To eliminate computer-algebra trust assumptions end-to-end, the entire proof of Theorem~\ref{thm:main}---both existence of all $3{,}000$ real conical $A_1$ nodes and global completeness over $\PP^3(\C)$---has been formally machine-checked in Lean~4.36.0/Mathlib~\cite{deMouraUllrich2021} in the companion library \texttt{lean/Icosic3000/}, organized across seven modules mirroring Sections~\ref{sec:H4}--\ref{sec:completeness}:
+\begin{itemize}
+  \item \emph{Exact algebraic arithmetic and $2I$ closure (\texttt{Q5.lean}):} Defines exact arithmetic in $\Z[\sqrt{5}]$ and $\Z[\sqrt{5},\sqrt{17}]$ with canonical embeddings into $\R$ and $\C$, the $60$-element root list $V_{60}$, and pure-kernel closure of the $120$-element binary icosahedral group $2I$ under Hamilton quaternion multiplication.
+  \item \emph{Surface definition, analytic derivatives, and symmetry (\texttt{Surface.lean}):} Proves degree-$20$ homogeneity (\texttt{S20\_homog}), exact $(2I \times 2I)$-invariance (\texttt{S20\_T\_act}), analytic first and second partial derivatives via Mathlib's \texttt{HasDerivAt} (\texttt{hasDerivAt\_S20}, \texttt{hasDerivAt\_S20\_d}), and invariance of the coordinate-free real conical $A_1$ node predicate (\texttt{IsRealConicalA1Node\_T\_act}).
+  \item \emph{Exact $3{,}000$-node certification (\texttt{Orbits.lean}):} Proves \texttt{p1\_\allowbreak isRealConicalA1Node} and \texttt{p2\_\allowbreak isRealConicalA1Node} with exact affine $3 \times 3$ Hessian determinants and $(2,1)$ signatures, proves exact stabilizer orders $8$ and $12$ yielding \texttt{orbit1\_card} ($= 1{,}800$) and \texttt{orbit2\_card} ($= 1{,}200$), and proves \texttt{orbit1\_\allowbreak disjoint\_\allowbreak orbit2} via $P_{12}/I_2^6$, giving \texttt{all3000Nodes\_card} ($= 3{,}000$).
+  \item \emph{Chevalley--Shephard--Todd global completeness (\texttt{H4Jacobian.lean}, \texttt{H3Poly.lean}, \texttt{H3Cases.lean}, \texttt{Main.lean}):} Formalizes Steps~1--3 of Theorem~\ref{thm:completeness}---the expansion-free $H_4$ Jacobian mirror reduction (\texttt{det\_J\_H4\_\allowbreak eq\_zero\_\allowbreak imp\_mirror}), the seven-term $H_3$ restriction identity~\eqref{eq:Stilde} and $H_3$ Jacobian factorization (\texttt{det\_J\_H3\_\allowbreak eq\_zero\_\allowbreak imp\_mirror}), and all three exhaustive cases (\texttt{case2A\_\allowbreak impossible}, \texttt{case2B\_\allowbreak mem\_orbit2}, \texttt{case2C\_\allowbreak mem\_orbit1})---culminating in the flagship theorem \texttt{icosic\_exact\_\allowbreak 3000\_A1\_nodes}.
+\end{itemize}
+An automated axiom audit (\texttt{lean/check\_axioms.lean}, executed on every commit in continuous integration) confirms that all $15$ exported theorems depend strictly on Lean's three standard logical axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with zero \texttt{sorryAx}, zero \texttt{native\_decide}, and zero custom axioms.
+
+\section{Concluding Remarks}
+\label{sec:concluding}
+
+The $H_4$-symmetric icosic surface $X_{20}$ establishes $3{,}000 \le \mu_{\R}(20) \le \mu(20) \le 3{,}208$, breaking Chmutov's $1992$ folding-polynomial lower bound for the first time at a degree $d > 12$ and closing more than one quarter ($26.2\%$) of the previously open Chmutov--Miyaoka interval. Remarkably, the surface achieves $93.5\%$ of Miyaoka's upper bound---higher in normalized efficiency than Sarti's celebrated $600$-nodal dodecic ($93.0\%$) and within $0.25$ percentage points of Chmutov's asymptotic $d \to \infty$ ratio $\frac{15}{16} = 93.75\%$---while simultaneously realizing every single one of its $3{,}000$ singularities as a real conical ordinary double point in $\PP^3(\R)$ via a three-term equation with rational parameters.
+
+Two natural directions arise from this construction:
+\begin{enumerate}
+  \item \emph{Closing the remaining degree-$20$ corridor ($3{,}000$ to $3{,}208$).} Inside the three-dimensional $H_4$-invariant linear system~\eqref{eq:pencil}, $X_{20}$ is rigid (codimension $2$ in the projective plane of parameters). Breaking symmetry from $H_4$ to a proper subgroup---such as $H_3 \times C_2$ (order $240$), the Weyl subgroup $D_4$ (order $192$), or the binary tetrahedral product $2T \times 2T$ inside $2I \times 2I$---or perturbing $X_{20}$ equivariantly could reveal whether $\mu(20)$ lies strictly above $3{,}000$.
+  \item \emph{The next $H_4$ fundamental degree $d = 30$.} At degree $d = 30$, the space of $H_4$-invariant homogeneous polynomials is five-dimensional, spanned by $\{P_{30},\; P_{20} I_2^5,\; P_{12} I_2^9,\; P_{12}^2 I_2^3,\; I_2^{15}\}$. With four projective parameters available, it becomes possible in principle to make up to four distinct edges or mirror faces of the fundamental $H_4$ Weyl chamber simultaneously nodal---potentially including a generic $2$-dimensional mirror-face orbit of cardinality $3{,}600$. Investigating whether the four-parameter $H_4$ family at $d = 30$ surpasses Chmutov's degree-$30$ construction toward Miyaoka's ceiling $\lfloor \frac{4}{9} \cdot 30 \cdot 29^2 \rfloor = 11{,}213$ is an enticing open problem.
+\end{enumerate}
+
+\section*{Data and Code Availability}
+
+The exact symbolic SymPy verifier (\texttt{verify\_3000.py}), the machine-checked Lean~4.36.0 formalization library (\texttt{lean/Icosic3000/}), continuous-integration workflows, and the LaTeX source of this paper are publicly available under an open license at \url{https://github.com/ivan-fr/icosic-3000-nodes}.
+
+\section*{Acknowledgements}
+
+The author thanks the Lean~4 and Mathlib communities for maintaining the formal verification ecosystem, and acknowledges computational assistance from Google Gemini during the preparation of the exact algebraic certificates.
+
+\begin{thebibliography}{99}
+
+\bibitem{Barth1996}
+W.~Barth, \emph{Two projective surfaces with many nodes, admitting the symmetries of the icosahedron}, J.\ Algebraic Geom.\ \textbf{5} (1996), no.~1, 173--186.
+
+\bibitem{Beauville1980}
+A.~Beauville, \emph{Sur le nombre maximum de points doubles d'une surface dans $\PP^3$ ($\mu(5)=31$)}, in: Journ\'ees de G\'eom\'etrie Alg\'ebrique d'Angers 1979, Sijthoff \& Noordhoff, Alphen aan den Rijn, 1980, pp.~207--215.
+
+\bibitem{Besevic2026}
+I.~Be\v{s}evi\'{c}, \emph{A projective undecic surface with $430$ ordinary double points}, preprint (2026), HexagonMath \texttt{2612.00368v1}; Zenodo \href{https://doi.org/10.5281/zenodo.24801511}{DOI: 10.5281/zenodo.24801511}.
+
+\bibitem{Bonnafe2018}
+C.~Bonnaf\'e, \emph{Some singular curves and surfaces arising from invariants of complex reflection groups}, Exp.\ Math.\ \textbf{30} (2021), no.~3, 429--440; arXiv:1802.07577.
+
+\bibitem{BonnafeSarti2023}
+C.~Bonnaf\'e and A.~Sarti, \emph{Complex reflection groups and K3 surfaces II. The groups $G_{29}$, $G_{30}$ and $G_{31}$}, J.\ Pure Appl.\ Algebra \textbf{227} (2023), no.~5, 107268; arXiv:1906.03989.
+
+\bibitem{BreskeLabsVanStraten2007}
+S.~Breske, O.~Labs, and D.~van~Straten, \emph{Real line arrangements and surfaces with many real nodes}, in: Geometric Modeling and Algebraic Geometry (B.~J\"uttler and R.~Piene, eds.), Springer, Berlin, 2007, pp.~47--54; arXiv:math/0507234.
+
+\bibitem{Cayley1869}
+A.~Cayley, \emph{A memoir on cubic surfaces}, Philos.\ Trans.\ R.\ Soc.\ Lond.\ \textbf{159} (1869), 231--326.
+
+\bibitem{Chevalley1955}
+C.~Chevalley, \emph{Invariants of finite groups generated by reflections}, Amer.\ J.\ Math.\ \textbf{77} (1955), no.~4, 778--782.
+
+\bibitem{Chmutov1992}
+S.~V.~Chmutov, \emph{Examples of projective surfaces with many singularities}, J.\ Algebraic Geom.\ \textbf{1} (1992), no.~2, 191--196.
+
+\bibitem{Coxeter1973}
+H.~S.~M.~Coxeter, \emph{Regular Polytopes}, 3rd ed., Dover Publications, New York, 1973.
+
+\bibitem{deMouraUllrich2021}
+L.~de~Moura and S.~Ullrich, \emph{The Lean~4 theorem prover and programming language}, in: Automated Deduction---CADE~28 (A.~Platzer and G.~Sutcliffe, eds.), Lecture Notes in Comput.\ Sci.\ \textbf{12699}, Springer, Cham, 2021, pp.~625--635.
+
+\bibitem{Endrass1997}
+S.~Endra\ss{}, \emph{A projective surface of degree eight with $168$ nodes}, J.\ Algebraic Geom.\ \textbf{6} (1997), no.~2, 325--334.
+
+\bibitem{Escudero2016}
+J.~G.~Escudero, \emph{A construction of algebraic surfaces with many real nodes}, Ann.\ Mat.\ Pura Appl.\ (4) \textbf{195} (2016), no.~2, 571--583; arXiv:1107.3401.
+
+\bibitem{JaffeRuberman1997}
+D.~B.~Jaffe and D.~Ruberman, \emph{A sextic surface cannot have $66$ nodes}, J.\ Algebraic Geom.\ \textbf{6} (1997), no.~1, 151--168.
+
+\bibitem{Kummer1864}
+E.~E.~Kummer, \emph{\"Uber die Fl\"achen vierten Grades mit sechzehn singul\"aren Punkten}, Monatsber.\ K\"onigl.\ Preu\ss.\ Akad.\ Wiss.\ Berlin (1864), 246--260.
+
+\bibitem{Labs2005}
+O.~Labs, \emph{Hypersurfaces with many singularities: History, constructions, algorithms, visualizations}, Ph.D.\ dissertation, Johannes Gutenberg-Universit\"at Mainz, 2005.
+
+\bibitem{Labs2006}
+O.~Labs, \emph{A septic with $99$ real nodes}, Rend.\ Sem.\ Mat.\ Univ.\ Padova \textbf{116} (2006), 299--313; arXiv:math/0409348.
+
+\bibitem{Miyaoka1984}
+Y.~Miyaoka, \emph{The maximal number of quotient singularities on surfaces with given numerical invariants}, Math.\ Ann.\ \textbf{268} (1984), no.~2, 159--171.
+
+\bibitem{Sarti2001}
+A.~Sarti, \emph{Pencils of symmetric surfaces in $\PP_3$}, J.\ Algebraic Geom.\ \textbf{10} (2001), no.~4, 621--651.
+
+\bibitem{ShephardTodd1954}
+G.~C.~Shephard and J.~A.~Todd, \emph{Finite unitary reflection groups}, Canadian J.\ Math.\ \textbf{6} (1954), 274--304.
+
+\bibitem{Togliatti1940}
+E.~G.~Togliatti, \emph{Una notevole superficie di $5^\circ$ ordine con soli punti doppi isolati}, Beiblatt (Festschrift Rudolf Fueter) zur Vierteljschr.\ Naturforsch.\ Ges.\ Z\"urich \textbf{85} (1940), 127--132.
+
+\bibitem{Varchenko1983}
+A.~N.~Varchenko, \emph{On the semicontinuity of the spectrum and an upper bound for the number of singular points of the projective hypersurface}, Dokl.\ Akad.\ Nauk SSSR \textbf{270} (1983), no.~6, 1294--1297 (Russian); English transl., Soviet Math.\ Dokl.\ \textbf{27} (1983), 735--739.
+
+\end{thebibliography}
+
+\end{document}
