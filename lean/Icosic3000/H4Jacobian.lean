@@ -1,8 +1,6 @@
 import Icosic3000.Surface
 import Mathlib.Algebra.Polynomial.Roots
-import Mathlib.Algebra.Polynomial.Eval.RingHom
 import Mathlib.Data.Set.Finite.Basic
-import Mathlib.Data.Complex.Cardinality
 
 /-!
 # Step 1 of Global Completeness: `H₄` Chevalley–Shephard–Todd Reduction to `{x₄ = 0}`
@@ -314,6 +312,7 @@ theorem det_J_H4_eq_zero_imp_mirror {x : C4} (hdet : (J_H4_mat x).det = 0) :
     field_simp [h1ne]
     linear_combination hj
   -- Form the finite union of all roots in ℂ
+  haveI : Infinite ℂ := Infinite.of_injective (Nat.cast : ℕ → ℂ) Nat.cast_injective
   let badFinset : Finset ℂ :=
     P_det.roots.toFinset
       ∪ Finset.univ.biUnion (fun w : Fin 60 => (P_mir w).roots.toFinset)

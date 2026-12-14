@@ -1,7 +1,5 @@
 import Icosic3000.Orbits
 import Mathlib.Algebra.Polynomial.Roots
-import Mathlib.Algebra.Polynomial.Eval.RingHom
-import Mathlib.Data.Complex.Cardinality
 
 /-!
 # Step 2 (Part A): Exact `H₃` Invariant Reduction on `{x₄ = 0}` and `H₃` Jacobian Mirror Theorem
@@ -1365,6 +1363,7 @@ theorem det_J_H3_eq_zero_imp_mirror {x : C3} (hdet : (J_H3_mat x).det = 0) :
     refine ⟨qdot3 (R15_C w2) x / qdot3 (R15_C w1) x, fun j => ?_⟩
     have hj := hcoeff j; have h1ne := hno w1
     field_simp [h1ne]; linear_combination hj
+  haveI : Infinite ℂ := Infinite.of_injective (Nat.cast : ℕ → ℂ) Nat.cast_injective
   let badFinset : Finset ℂ :=
     P_det.roots.toFinset
       ∪ Finset.univ.biUnion (fun w : Fin 15 => (P_mir w).roots.toFinset)
