@@ -664,7 +664,7 @@ private lemma p1_conj_Z5_toC (u : Fin 120) (i : Fin 4) :
     have hp1 : (fun k => ((⟨⟨1, 0⟩, ⟨2, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩⟩ : Q4Z5).coord k).toC) = p1C := by
       ext k; fin_cases k <;> simp [Q4Z5.coord, p1C_val, Z5.toC, Z5.toR]
     have hp1c : (fun k => (((⟨⟨1, 0⟩, ⟨2, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩⟩ : Q4Z5).qconj).coord k).toC) = qconjC p1C := by
-      ext k; fin_cases k <;> simp [Q4Z5.qconj, Q4Z5.coord, qconjC, p1C_val, Z5.toC_neg, Z5.toC, Z5.toR]
+      ext k; fin_cases k <;> simp [Q4Z5.qconj, Q4Z5.coord, qconjC, p1C_val, Z5.toC, Z5.toR, Neg.neg, Z5.neg]
     have hu : (fun k => ((G120_Z5 u).coord k).toC) = fun k => 4 * G120_C u k := by
       ext k; rw [G120_C, Q4Z5.toC4_eq]; ring
     rw [hp1, hp1c, hu, qmulC_smul_right, qmulC_smul_left]
@@ -739,7 +739,7 @@ lemma stab1_iff (u v : Fin 120) :
       ext i
       simp only [G120_C, Q4Z5.toC4_eq, qnegC, hcoord_eq i, Z5.toC_neg]; ring
   · rintro ⟨hu, hv | hv⟩
-    · subst hv
+    · rw [hv]
       have hcomm := p1_conj_comm_of_mem u hu
       have hq : qmulC (qmulC (qconjC p1C) (G120_C u)) p1C = fun i => 5 * G120_C u i := by
         ext i
@@ -752,12 +752,12 @@ lemma stab1_iff (u v : Fin 120) :
         rw [← qmulC_assoc, ← qmulC_assoc, qmulC_smul_right] at h1
         have hp : qmulC p1C (qconjC p1C) = fun k => 5 * G120_C idx_1 k := by
           rw [G120_C_idx_1]; ext k; fin_cases k <;> simp [qmulC, qconjC, p1C_val] <;> norm_num
-        rw [hp, qmulC_smul_left, qmulC_idx_1_left] at h1
+        rw [hp, qmulC_smul_left, qmulC_smul_left, qmulC_idx_1_left] at h1
         ext k; have hk := congrFun h1 k; linear_combination hk / 5
       have hT : T_act u u p1C = p1C := by
         unfold T_act; rw [hmul, qmulC_qconj_right (G120_C u) (G120_qnorm2C u) p1C]
       rw [hT]; ring
-    · subst hv
+    · rw [hv]
       have hcomm := p1_conj_comm_of_mem u hu
       have hq : qmulC (qmulC (qconjC p1C) (G120_C u)) p1C = fun i => 5 * G120_C u i := by
         ext i
@@ -769,7 +769,7 @@ lemma stab1_iff (u v : Fin 120) :
         rw [← qmulC_assoc, ← qmulC_assoc, qmulC_smul_right] at h1
         have hp : qmulC p1C (qconjC p1C) = fun k => 5 * G120_C idx_1 k := by
           rw [G120_C_idx_1]; ext k; fin_cases k <;> simp [qmulC, qconjC, p1C_val] <;> norm_num
-        rw [hp, qmulC_smul_left, qmulC_idx_1_left] at h1
+        rw [hp, qmulC_smul_left, qmulC_smul_left, qmulC_idx_1_left] at h1
         ext k; have hk := congrFun h1 k; linear_combination hk / 5
       have hT : T_act u (gneg u) p1C = fun k => -1 * p1C k := by
         unfold T_act
@@ -911,7 +911,7 @@ lemma stab2_iff (u v : Fin 120) :
       ext i
       simp only [G120_C, Q4Z5.toC4_eq, qnegC, hcoord_eq i, Z5.toC_neg]; ring
   · rintro ⟨hu, hv | hv⟩
-    · subst hv
+    · rw [hv]
       have hcomm := p2_conj_comm_of_mem u hu
       have hq : qmulC (qmulC (qconjC p2C) (G120_C u)) p2C = fun i => 80 * G120_C u i := by
         ext i
@@ -930,12 +930,12 @@ lemma stab2_iff (u v : Fin 120) :
           · ring
           · ring
           · ring
-        rw [hp, qmulC_smul_left, qmulC_idx_1_left] at h1
+        rw [hp, qmulC_smul_left, qmulC_smul_left, qmulC_idx_1_left] at h1
         ext k; have hk := congrFun h1 k; linear_combination hk / 80
       have hT : T_act u u p2C = p2C := by
         unfold T_act; rw [hmul, qmulC_qconj_right (G120_C u) (G120_qnorm2C u) p2C]
       rw [hT]; ring
-    · subst hv
+    · rw [hv]
       have hcomm := p2_conj_comm_of_mem u hu
       have hq : qmulC (qmulC (qconjC p2C) (G120_C u)) p2C = fun i => 80 * G120_C u i := by
         ext i
@@ -954,7 +954,7 @@ lemma stab2_iff (u v : Fin 120) :
           · ring
           · ring
           · ring
-        rw [hp, qmulC_smul_left, qmulC_idx_1_left] at h1
+        rw [hp, qmulC_smul_left, qmulC_smul_left, qmulC_idx_1_left] at h1
         ext k; have hk := congrFun h1 k; linear_combination hk / 80
       have hT : T_act u (gneg u) p2C = fun k => -1 * p2C k := by
         unfold T_act
@@ -991,9 +991,7 @@ lemma orbitOf_card_mul_stab {p : C4} {k : ℕ}
       rwa [T_act_comp, T_act_inv] at h1
     · intro g1 _ g2 _ heq
       simp only [Prod.mk.injEq] at heq
-      ext
-      · exact (gmul_left_bijective (gconj u0)).1 heq.1
-      · exact (gmul_left_bijective (gconj v0)).1 heq.2
+      exact Prod.ext ((gmul_left_bijective (gconj u0)).1 heq.1) ((gmul_left_bijective (gconj v0)).1 heq.2)
     · intro h hh
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hh
       refine ⟨(gmul u0 h.1, gmul v0 h.2), ?_, ?_⟩
